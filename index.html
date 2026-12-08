@@ -1438,7 +1438,7 @@
         <div class="field date-field" id="dateField">
           <label>日期</label>
           <button type="button" class="select-btn date-btn" id="dateBtn" aria-haspopup="dialog" aria-expanded="false">
-            <span id="dateLabel">12-08</span>
+            <span id="dateLabel">12-09</span>
             <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </button>
           <div class="date-menu" id="dateMenu" hidden>
@@ -1707,6 +1707,10 @@
   const EMU_COMPLETE = (DATA.meta && DATA.meta.emuComplete) !== false;
   const BUILD_STATUS = (DATA.meta && DATA.meta.status) || "temp";
 
+  function hasEmuData() {
+    return TRAINS.some((t) => (t.emuCodes || []).length > 0);
+  }
+
   function setEmuStatus(text, error = false) {
     const el = $("emuUpdated");
     if (!el) return;
@@ -1716,7 +1720,7 @@
 
   function updateEmuStatus() {
     if (!EMU_URL) return;
-    if (!EMU_COMPLETE) {
+    if (!EMU_COMPLETE && !hasEmuData()) {
       setEmuStatus(BUILD_STATUS === "skeleton" ? "初版页面 · 车底更新中" : "车底更新中（未定版）");
       return;
     }
@@ -1780,7 +1784,7 @@
       const snapshot = await response.json();
       const changed = applyEmuSnapshot(snapshot);
       const label = emuTimeLabel(emuLastUpdated);
-      if (!EMU_COMPLETE) {
+      if (!EMU_COMPLETE && !hasEmuData()) {
         setEmuStatus(changed ? `车底更新中 · 本次补到 ${changed} 趟` : "初版页面 · 车底更新中");
       } else {
         setEmuStatus(changed ? `车底更新于 ${label} · ${changed} 趟` : `车底更新于 ${label} · 已是最新`);
