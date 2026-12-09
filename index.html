@@ -628,16 +628,30 @@
     margin-top:10px;
     padding-top:9px;
     border-top:1px dashed var(--line);
-    display:flex;
-    flex-wrap:wrap;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    column-gap:14px;
     align-items:center;
-    gap:5px 8px;
     font-size:13px;
     line-height:1.7;
   }
+  .drawer-ops-main{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    min-width:0;
+  }
+  .drawer-ops-station{
+    grid-column:2;
+    grid-row:1;
+    align-self:center;
+    color:var(--muted);
+    font-size:12px;
+    font-weight:500;
+    white-space:nowrap;
+  }
   .drawer-ops:empty{display:none;}
   .drawer-ops-label{color:var(--ink);font-size:13.5px;font-weight:700;letter-spacing:.04em;}
-  .drawer-ops-hint{color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap;}
   .drawer-ops-list{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0;}
   .ops-code{
     border:1px solid var(--accent-border);
@@ -659,10 +673,10 @@
   .ops-empty{color:var(--faint);}
   .drawer-ops-row{
     display:flex;
-    flex:0 0 100%;
     flex-wrap:wrap;
     align-items:center;
     gap:5px 8px;
+    min-height:30px;
   }
   .peer-side{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
   .peer-dir{color:var(--muted);font-size:12px;}
@@ -913,6 +927,8 @@
     .drawer{width:100%;border-left:0;}
     body.drawer-open{overflow:hidden;}
     .drawer-head{padding:18px 16px 13px;}
+    .drawer-ops{grid-template-columns:minmax(0,1fr);}
+    .drawer-ops-station{grid-column:1;grid-row:2;justify-self:end;margin-top:2px;}
     .drawer-code{font-size:26px;}
     .drawer-body{padding:4px 16px 24px;}
     .tl-row{grid-template-columns:58px 16px 1fr;gap:8px;min-height:56px;}
@@ -2426,35 +2442,36 @@ async function refreshDates() {
 
   function drawerPeersHTML(train) {
     const neighbors = sameDirectionNeighbors(train);
-    if (!neighbors || (!neighbors.prev && !neighbors.next)) return "";
-    return `<div class="drawer-ops-row"><span class="drawer-ops-label">同向邻车：</span>${peerPart(neighbors.prev, "前")}${peerPart(neighbors.next, "后")}</div>`;
+    const prev = neighbors ? neighbors.prev : null;
+    const next = neighbors ? neighbors.next : null;
+    return `<div class="drawer-ops-row"><span class="drawer-ops-label">同向邻车：</span>${peerPart(prev, "前")}${peerPart(next, "后")}</div>`;
   }
 
   function drawerOpsHTML(train) {
     const relation = overtakeRelation(train);
-    let html = "";
+    let rows = "";
     if (relation) {
-      const label = relation.kind === "wait" ? "待避" : "踩车";
+      const label = relation.kind === "wait" ? "同向待避" : "同向踩车";
       const codes = relation.peers.length
         ? relation.peers.map((peer, index) =>
           `${index ? '<span class="ops-sep">、</span>' : ""}<button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button>`
         ).join("")
         : '<span class="ops-empty">无</span>';
-      html += `<div class="drawer-ops-row"><span class="drawer-ops-label">${label}：</span><span class="drawer-ops-list">${codes}</span><span class="drawer-ops-hint">${state.station}</span></div>`;
+      rows += `<div class="drawer-ops-row"><span class="drawer-ops-label">${label}：</span><span class="drawer-ops-list">${codes}</span></div>`;
     }
     const reverse = reverseRelation(train);
     if (reverse) {
-      const label = reverse.kind === "pass" ? "对面停站" : "对面通过";
+      const label = reverse.kind === "pass" ? "对向停站" : "对向通过";
       const codes = reverse.peers.length
         ? reverse.peers.map((peer, index) => {
           const clock = clockFromMinute(peer.time);
           return `${index ? '<span class="ops-sep">、</span>' : ""}<button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button><span class="peer-time">${fmtTime(clock.time, clock.day)}</span>`;
         }).join("")
         : '<span class="ops-empty">无</span>';
-      html += `<div class="drawer-ops-row"><span class="drawer-ops-label">${label}：</span><span class="drawer-ops-list">${codes}</span><span class="drawer-ops-hint">${state.station}</span></div>`;
+      rows += `<div class="drawer-ops-row"><span class="drawer-ops-label">${label}：</span><span class="drawer-ops-list">${codes}</span></div>`;
     }
-    html += drawerPeersHTML(train);
-    return html;
+    rows += drawerPeersHTML(train);
+    return `<div class="drawer-ops-main">${rows}</div><span class="drawer-ops-station">${state.station}</span>`;
   }
 
   function dwellMinutes(arr, dep, arrDay, depDay) {
