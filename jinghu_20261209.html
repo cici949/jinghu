@@ -85,6 +85,7 @@
     letter-spacing:.14em;
     white-space:nowrap;
   }
+  .emu-dash{display:inline-block;width:.5em;height:1px;background:currentColor;vertical-align:middle;margin:0 .14em;border-radius:1px;opacity:.8;}
   .emu-refresh-wrap{
     position:static;
     transform:none;
@@ -1714,9 +1715,9 @@ async function refreshDates() {
     if (!parts.length) return "UNKNOWN";
     const parsed = parts.map((p) => p.match(/^(.+)-([0-9]+)$/));
     if (parsed.every(Boolean) && parsed.every((p) => p[1] === parsed[0][1])) {
-      return `${parsed[0][1]}·${parsed.map((p) => p[2]).join("&")}`;
+      return `${parsed[0][1].replace(/-/g, '<i class="emu-dash"></i>')}<i class="emu-dash"></i>${parsed.map((p) => p[2]).join(" &amp; ")}`;
     }
-    return parts.join("&").replace(/-([0-9]+)(?=(&|$))/g, "·$1");
+    return parts.map((p) => p.replace(/-/g, '<i class="emu-dash"></i>')).join(" &amp; ");
   };
   const EMU_URL = (DATA.meta && DATA.meta.emuUrl) || "";
   let emuLastUpdated = (DATA.meta && DATA.meta.emuBuiltAt) || "";
@@ -1781,7 +1782,7 @@ async function refreshDates() {
       render();
       if (state.selected) {
         const selected = TRAINS.find((t) => t.code === state.selected || (t.aliases || []).includes(state.selected));
-        if (selected) $("drawerEmu").textContent = formatEmu(selected.emu);
+        if (selected) $("drawerEmu").innerHTML = formatEmu(selected.emu);
       }
     }
     return changed;
@@ -2787,7 +2788,7 @@ async function refreshDates() {
 
     $("drawerCode").textContent = displayCode(train);
     $("drawerOd").innerHTML = `${train.origin} <span class="t">${fmtTime(train.originTime, train.originDay)}</span><span class="arrow">→</span>${train.dest} <span class="t">${fmtTime(train.destTime, train.destDay)}</span>`;
-    $("drawerEmu").textContent = formatEmu(train.emu);
+    $("drawerEmu").innerHTML = formatEmu(train.emu);
     $("drawerOps").innerHTML = drawerOpsHTML(train);
     $("timeline").innerHTML = timelineHTML(train);
     $("drawerBody").scrollTop = 0;
