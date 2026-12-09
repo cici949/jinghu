@@ -1,0 +1,3439 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>京沪高铁运行查询</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<link id="emuPreload" rel="preload" href="./emu_20261210.json" as="fetch" crossorigin>
+<style>
+  :root{
+    --bg:#F3F4F0;
+    --surface:#FFFFFF;
+    --surface-2:#FAFBF8;
+    --ink:#171A18;
+    --muted:#5E6560;
+    --faint:#858C86;
+    --line:#D9DED8;
+    --line-strong:#C7CEC8;
+    --accent:#0B7A6E;
+    --accent-soft:#E9F3F0;
+    --accent-border:#B9DAD3;
+    --warn:#A96500;
+    --pass:#858C86;
+    --sans:"Noto Sans SC","Source Han Sans SC","Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    --mono:"Noto Sans SC","Source Han Sans SC","Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html{background:var(--bg);max-width:100%;overflow-x:hidden;scrollbar-gutter:stable;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    max-width:100%;
+    overflow-x:hidden;
+  }
+  button,input{font:inherit;}
+  button{color:inherit;}
+  button:focus-visible,input:focus-visible,[tabindex]:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+
+  .page{
+    max-width:1120px;
+    width:100%;
+    margin:0 auto;
+    padding:20px 24px 42px;
+  }
+
+  /* ===== 控制卡 ===== */
+  .control-card{
+    position:sticky;
+    top:12px;
+    z-index:50;
+    width:100%;
+    max-width:100%;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    box-shadow:0 1px 2px rgba(20,24,20,.04), 0 10px 28px rgba(20,24,20,.035);
+    padding:15px 18px 14px;
+  }
+
+  .control-top{
+    position:relative;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:18px;
+    padding-bottom:9px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:10px;
+  }
+  .control-title{
+    grid-column:2;
+    color:var(--ink);
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:.14em;
+    white-space:nowrap;
+  }
+  .emu-refresh-wrap{
+    position:static;
+    transform:none;
+    grid-column:3;
+    justify-self:end;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+  }
+  .emu-updated{
+    font-size:11px;
+    color:var(--muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width:240px;
+  }
+  .emu-refresh-btn{
+    flex:0 0 auto;
+    border:1px solid var(--accent-border);
+    background:var(--accent-soft);
+    color:var(--accent);
+    border-radius:6px;
+    padding:4px 9px;
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .emu-refresh-btn:hover{background:#DCEFEB;}
+  .emu-refresh-btn:disabled{opacity:.55;cursor:wait;}
+  .emu-updated.error{color:var(--warn);}
+  .snapshot{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:.02em;
+    white-space:nowrap;
+  }
+  .segment{
+    color:var(--muted);
+    font-size:12.5px;
+    text-align:right;
+    white-space:nowrap;
+  }
+
+  .filters-wrap{display:grid;gap:12px;width:100%;max-width:100%;min-width:0;}
+  .control-grid{display:grid;gap:12px 16px;align-items:end;width:100%;max-width:100%;min-width:0;}
+  .primary{
+    grid-template-columns:100px 180px 156px 156px 156px 236px;
+    gap:12px 10px;
+  }
+  .secondary{grid-template-columns:minmax(340px,430px) minmax(0,1fr);}
+  @media (max-width:1120px){
+    .primary{grid-template-columns:repeat(3,minmax(0,1fr));}
+  }
+  @media (min-width:961px) and (max-width:1120px){
+    .primary{
+      grid-template-columns:minmax(78px,.7fr) minmax(120px,1.2fr) repeat(3,minmax(96px,1fr)) minmax(210px,1.5fr);
+    }
+  }
+  @media (min-width:721px) and (max-width:960px){
+    .date-field{grid-column:1;grid-row:1;}
+    .station-field{grid-column:2;grid-row:1;}
+    .train-field{grid-column:3;grid-row:1;}
+    .stop-field{grid-column:1;grid-row:2;}
+    .direction-field{grid-column:2;grid-row:2;}
+    .type-field{grid-column:3;grid-row:2;}
+  }
+  @media (max-width:960px){
+    .secondary{grid-template-columns:1fr 1fr;}
+  }
+
+  .field{min-width:0;max-width:100%;}
+  .field label{
+    display:block;
+    color:var(--muted);
+    font-size:11.5px;
+    letter-spacing:.1em;
+    margin-bottom:6px;
+  }
+
+  .select-btn{
+    width:100%;
+    height:36px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:0 10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--surface);
+    color:var(--ink);
+    font-size:13.5px;
+    cursor:pointer;
+    text-align:left;
+  }
+  .select-btn:hover{border-color:var(--line-strong);}
+  .chev{
+    width:18px;
+    height:18px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--faint);
+    flex:0 0 auto;
+  }
+  .chev svg{width:14px;height:14px;display:block;}
+
+  .station-picker{position:relative;}
+  .station-menu{
+    display:none;
+    position:absolute;
+    top:calc(100% + 6px);
+    left:0;
+    right:0;
+    z-index:120;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+    box-shadow:0 12px 30px rgba(20,24,20,.12);
+    padding:8px;
+  }
+  .station-menu.open{display:block;}
+  .station-search{
+    width:100%;
+    height:32px;
+    border:1px solid var(--line);
+    border-radius:5px;
+    padding:0 8px;
+    margin:8px 0 6px;
+    font-size:13px;
+    color:var(--ink);
+    background:var(--surface);
+  }
+  .station-list{
+    max-height:221px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:4px 12px 6px 0;
+    border-top:1px solid var(--line);
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+  }
+  .station-list::-webkit-scrollbar{display:none;}
+  .station-option{
+    width:100%;
+    height:30px;
+    line-height:30px;
+    border:0;
+    background:transparent;
+    color:var(--muted);
+    text-align:center;
+    padding:0;
+    border-radius:4px;
+    font-size:13.5px;
+    cursor:pointer;
+  }
+  .station-option:hover{background:var(--surface-2);color:var(--ink);}
+  .station-option.active{color:var(--accent);background:var(--accent-soft);font-weight:600;}
+  .station-menu:not(.train-prefix-menu) .station-option.active{
+    color:var(--ink);
+    background:transparent;
+    font-weight:600;
+  }
+  .station-search:focus,
+  .station-search:focus-visible{
+    outline:0;
+    border-color:var(--line-strong);
+    box-shadow:none;
+  }
+
+  .seg{
+    display:grid;
+    grid-auto-flow:column;
+    grid-auto-columns:minmax(0,1fr);
+    width:100%;
+    min-width:0;
+    height:36px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+    background:var(--surface);
+  }
+  .seg button{
+    flex:1 1 0;
+    min-width:0;
+    height:100%;
+    border:0;
+    border-right:1px solid var(--line);
+    background:transparent;
+    color:var(--muted);
+    font-size:13.5px;
+    padding:0;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .seg button:last-child{border-right:0;}
+  .seg button.active{
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-weight:600;
+  }
+
+  .chips{display:flex;gap:1px;width:100%;min-width:0;}
+  .chip{
+    flex:1 1 0;
+    min-width:0;
+    width:auto;
+    height:36px;
+    padding:0;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--surface);
+    color:var(--muted);
+    font-family:var(--mono);
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .chip.active{
+    border-color:var(--accent-border);
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+
+  .time-range{display:flex;align-items:center;gap:8px;min-width:0;}
+  .time-range input[type="time"]{
+    width:106px;
+    height:36px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:0 8px;
+    background:var(--surface);
+    color:var(--ink);
+    font-family:var(--mono);
+    font-size:13.5px;
+  }
+  .dash{color:var(--faint);font-family:var(--mono);font-size:13px;}
+  .link-btn{
+    border:0;
+    background:none;
+    color:var(--muted);
+    font-size:12px;
+    cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:2px;
+    padding:4px 2px;
+  }
+  .link-btn:hover{color:var(--accent);}
+
+  .stats-field{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    gap:16px;
+    min-height:36px;
+  }
+  .stats-main{display:flex;flex-direction:row;align-items:center;gap:8px;}
+  .stats-main strong{
+    font-family:var(--mono);
+    font-size:14px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .stats-sub{
+    color:var(--muted);
+    font-size:12px;
+    white-space:nowrap;
+  }
+  .reset-btn{
+    border:0;
+    background:none;
+    color:var(--muted);
+    font-size:12px;
+    cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:2px;
+    white-space:nowrap;
+  }
+  .reset-btn:hover{color:var(--accent);}
+
+  .mobile-summary{display:none;}
+
+  /* ===== 结果 ===== */
+  .results{margin-top:20px;}
+  .results-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:12px;
+    margin:0 2px 10px;
+    color:var(--muted);
+    font-size:13px;
+  }
+  .results-head .station-name{color:var(--ink);font-weight:600;font-size:14px;}
+  .results-head .date{color:var(--muted);font-family:var(--mono);font-size:12.5px;}
+  .sort-note{color:var(--faint);font-size:12px;text-align:right;}
+
+  .list{display:flex;flex-direction:column;gap:11px;}
+  @media (min-width:900px){
+    .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  }
+  .train-card{
+    width:100%;
+    min-height:104px;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    padding:12px 15px 11px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--surface);
+    text-align:left;
+    cursor:pointer;
+    position:relative;
+    transition:background .15s ease,border-color .15s ease,box-shadow .15s ease;
+  }
+  .train-card:hover{
+    background:#FCFDFB;
+    border-color:var(--line-strong);
+  }
+  .train-card.selected{
+    background:var(--accent-soft);
+    border-color:var(--accent-border);
+    box-shadow:inset 3px 0 0 var(--accent);
+  }
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:16px;
+  }
+  .code{
+    font-family:var(--mono);
+    font-size:22px;
+    font-weight:600;
+    letter-spacing:.015em;
+    line-height:1.08;
+    white-space:nowrap;
+  }
+  .od{
+    min-width:0;
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.35;
+    text-align:right;
+  }
+  .od .t{font-family:var(--mono);color:var(--ink);font-size:13.5px;}
+  .od .arrow{color:var(--faint);padding:0 4px;}
+
+  .card-mid{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:16px;
+  }
+  .station-line{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:14.5px;
+    font-weight:600;
+    line-height:1.4;
+  }
+  .dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    display:inline-block;
+    flex:0 0 auto;
+  }
+  .dot.stop{background:var(--accent);}
+  .dot.pass{background:transparent;border:1px solid var(--pass);}
+  .status-label{
+    font-weight:400;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .time-line{
+    font-family:var(--mono);
+    font-size:14.5px;
+    color:var(--ink);
+    white-space:nowrap;
+    text-align:right;
+    line-height:1.4;
+  }
+  .time-line .est{
+    color:var(--warn);
+    font-family:var(--sans);
+    font-size:12px;
+    margin-right:5px;
+  }
+  .card-bottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:12px;
+    margin-top:2px;
+    padding-top:6px;
+    border-top:1px solid #EEF1EC;
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--muted);
+    letter-spacing:.01em;
+    line-height:1.4;
+  }
+  .card-bottom .card-note{
+    font-family:var(--sans);
+    font-size:12px;
+    color:var(--faint);
+    white-space:nowrap;
+  }
+  .card-bottom .card-note.crossing{
+    color:var(--muted);
+    letter-spacing:.01em;
+  }
+  .card-bottom.unknown{letter-spacing:.08em;}
+
+  /* ===== 空状态 ===== */
+  .empty{
+    padding:58px 20px 62px;
+    border:1px dashed var(--line);
+    border-radius:10px;
+    background:rgba(255,255,255,.45);
+    text-align:center;
+  }
+  .empty-icon{width:76px;height:30px;margin:0 auto 12px;display:block;opacity:.75;}
+  .empty-title{font-size:14px;font-weight:600;}
+  .empty-direct{
+    margin-top:15px;
+    border:1px solid var(--accent-border);
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-size:12.5px;
+    font-weight:600;
+    padding:5px 12px;
+    border-radius:5px;
+    cursor:pointer;
+  }
+  .empty-direct:hover{background:var(--surface);border-color:var(--accent);}
+  .empty-direct[hidden]{display:none;}
+  .empty .reset-btn{margin-top:14px;font-size:12.5px;}
+  .empty-direct + .reset-btn{margin-top:9px;}
+
+  /* ===== 页脚 ===== */
+  .footer{
+    text-align:center;
+    margin-top:34px;
+    border-top:1px solid var(--line);
+    padding-top:13px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.7;
+  }
+
+  /* ===== 抽屉 ===== */
+  .drawer{
+    position:fixed;
+    top:0;
+    right:0;
+    width:min(460px,42vw);
+    height:100vh;
+    background:var(--surface);
+    border-left:1px solid var(--line);
+    box-shadow:-18px 0 44px rgba(20,24,20,.10);
+    z-index:90;
+    transform:translateX(100%);
+    transition:transform .22s ease;
+    display:flex;
+    flex-direction:column;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{
+    padding:18px 20px 14px;
+    border-bottom:1px solid var(--line);
+  }
+  .drawer-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+  }
+  .drawer-code{
+    font-family:var(--mono);
+    font-size:28px;
+    font-weight:700;
+    line-height:1;
+    letter-spacing:.01em;
+  }
+  .close-btn{
+    width:32px;
+    height:32px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--surface);
+    color:var(--muted);
+    font-size:18px;
+    line-height:1;
+    cursor:pointer;
+  }
+  .close-btn:hover{border-color:var(--line-strong);color:var(--ink);}
+  .drawer-back{
+    margin-top:9px;
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    border:1px solid var(--accent-border);
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-family:var(--sans);
+    font-size:12.5px;
+    font-weight:600;
+    line-height:1.65;
+    padding:2px 8px;
+    border-radius:4px;
+    cursor:pointer;
+  }
+  .drawer-back:hover{border-color:var(--accent);background:var(--surface);}
+  .drawer-back[hidden]{display:none;}
+  .drawer-od{
+    margin-top:8px;
+    color:var(--muted);
+    font-size:13.5px;
+    line-height:1.5;
+  }
+  .drawer-od .t{font-family:var(--mono);color:var(--ink);}
+  .drawer-od .arrow{color:var(--faint);padding:0 4px;}
+  .drawer-emu{
+    margin-top:8px;
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--ink);
+    letter-spacing:.01em;
+  }
+  .drawer-ops{
+    margin-top:10px;
+    padding-top:9px;
+    border-top:1px dashed var(--line);
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    column-gap:14px;
+    align-items:center;
+    font-size:13px;
+    line-height:1.7;
+  }
+  .drawer-ops-main{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    min-width:0;
+  }
+  .drawer-ops-station{
+    grid-column:2;
+    grid-row:1;
+    align-self:center;
+    color:var(--muted);
+    font-size:12px;
+    font-weight:500;
+    white-space:nowrap;
+  }
+  .drawer-ops:empty{display:none;}
+  .drawer-ops-label{color:var(--ink);font-size:13.5px;font-weight:700;letter-spacing:.04em;}
+  .drawer-ops-list{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0;}
+  .ops-code{
+    border:1px solid var(--accent-border);
+    background:var(--accent-soft);
+    color:var(--accent);
+    font-family:var(--mono);
+    font-size:13px;
+    font-weight:600;
+    line-height:1.65;
+    padding:2px 8px;
+    border-radius:4px;
+    cursor:pointer;
+  }
+  .ops-code:hover{
+    border-color:var(--accent);
+    background:var(--surface);
+  }
+  .ops-sep{color:var(--faint);font-size:12px;line-height:1;padding:0 3px;}
+  .ops-empty{color:var(--faint);}
+  .drawer-ops-row{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:5px 8px;
+    min-height:30px;
+  }
+  .peer-side{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+  .peer-dir{color:var(--muted);font-size:12px;}
+  .peer-time{font-family:var(--mono);font-size:12px;color:var(--muted);}
+  .drawer-ops-list .peer-time{margin-left:4px;}
+  .drawer-meet{
+    margin-bottom:10px;
+  }
+  .drawer-meet-btn{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:8px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--surface);
+    color:var(--ink);
+    font-family:inherit;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.04em;
+    cursor:pointer;
+    transition:border-color .15s ease,background .15s ease;
+  }
+  .drawer-meet-btn:hover{border-color:var(--ink);}
+  .drawer-meet-btn.open{border-color:var(--ink);background:#fff;}
+  .drawer-meet-btn .meet-count{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);}
+  .drawer-meet-btn.open .meet-count{color:var(--ink);}
+  .drawer-meet-list{
+    margin-top:8px;
+    max-height:min(46vh,320px);
+    overflow-y:auto;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+  }
+  .meet-row{
+    display:grid;
+    grid-template-columns:60px minmax(0,1fr) auto;
+    align-items:center;
+    gap:10px;
+    padding:7px 12px;
+    border-bottom:1px dashed var(--line);
+    font-size:12px;
+  }
+  .meet-row:last-child{border-bottom:0;}
+  .meet-time{font-family:var(--mono);color:var(--ink);font-size:12.5px;}
+  .meet-interval{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .meet-empty{padding:12px;color:var(--muted);font-size:12px;}
+  .drawer-body{
+    overflow-y:auto;
+    padding:6px 20px 28px;
+  }
+  .timeline-head{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:.1em;
+    padding:12px 0 8px;
+  }
+  .timeline{position:relative;}
+
+  .tl-row{
+    display:grid;
+    grid-template-columns:64px 18px 1fr;
+    gap:10px;
+    min-height:58px;
+    align-items:start;
+    position:relative;
+  }
+  .tl-row.is-query-station{
+    background:linear-gradient(90deg, rgba(11,122,110,.06), rgba(11,122,110,.015));
+    border-radius:5px;
+  }
+  .tl-time{
+    font-family:var(--mono);
+    font-size:12.5px;
+    line-height:1.5;
+    padding-top:2px;
+    color:var(--muted);
+    display:flex;
+    flex-direction:column;
+  }
+  .tl-time .main{color:var(--ink);}
+  .tl-time .sub{color:var(--muted);font-size:11.5px;}
+  .tl-rail{
+    position:relative;
+    height:100%;
+    display:flex;
+    justify-content:center;
+  }
+  .tl-rail::before{
+    content:"";
+    position:absolute;
+    top:5px;
+    bottom:-8px;
+    width:1px;
+    background:var(--line);
+  }
+  .tl-row:last-child .tl-rail::before{height:9px;bottom:auto;}
+  .tl-dot{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    margin-top:3px;
+    position:relative;
+    z-index:1;
+    background:var(--surface);
+    flex:0 0 auto;
+  }
+  .tl-dot.stop{background:var(--accent);border:1px solid var(--accent);}
+  .tl-dot.pass{background:var(--surface);border:1px solid var(--pass);}
+  .tl-dot.terminal{width:11px;height:11px;margin-top:2px;background:var(--ink);border:1px solid var(--ink);}
+  .tl-body{padding-bottom:4px;}
+  .tl-station{
+    font-size:15px;
+    font-weight:600;
+    line-height:1.4;
+  }
+  .tl-badge{
+    font-size:12px;
+    font-weight:400;
+    color:var(--muted);
+    margin-left:6px;
+  }
+  .tl-sub{
+    font-size:12.5px;
+    color:var(--muted);
+    margin-top:2px;
+    line-height:1.5;
+  }
+  .tl-sub .warn{color:var(--warn);}
+  .tl-seg{
+    display:grid;
+    grid-template-columns:64px 18px 1fr;
+    gap:10px;
+    height:18px;
+    align-items:center;
+  }
+  .tl-seg-rail{
+    position:relative;
+    height:100%;
+    display:flex;
+    justify-content:center;
+  }
+  .tl-seg-rail::before{
+    content:"";
+    position:absolute;
+    top:-8px;
+    bottom:-8px;
+    width:1px;
+    background:var(--line);
+  }
+  .tl-seg-body{
+    position:relative;
+    font-size:11.5px;
+    color:var(--muted);
+    line-height:1;
+    text-align:left;
+    letter-spacing:.01em;
+  }
+  .tl-seg-body::before{
+    content:"";
+    position:absolute;
+    left:var(--seg-tick-left, -10px);
+    top:50%;
+    width:var(--seg-tick-width, 10px);
+    height:1px;
+    background:var(--line-strong);
+    transform:translateY(-50%);
+  }
+
+  .drawer-open-note{display:none;}
+
+  @media (max-width:720px){
+    .page{padding:12px 14px 34px;}
+    .control-card{top:8px;padding:13px 14px 12px;}
+    .control-top{
+      display:flex;
+      justify-content:center;
+      padding-bottom:10px;
+      margin-bottom:10px;
+      flex-wrap:wrap;
+      gap:6px 12px;
+    }
+    .emu-refresh-wrap{
+      position:static;
+      transform:none;
+      width:100%;
+      justify-content:center;
+      margin-top:2px;
+    }
+    .emu-updated{max-width:calc(100vw - 120px);}
+    .segment{font-size:11.5px;white-space:normal;text-align:left;}
+    .snapshot{font-size:12.5px;}
+
+    .mobile-summary{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto auto;
+      align-items:center;
+      gap:9px;
+    }
+    .mobile-summary .station-menu{
+      right:auto;
+      width:260px;
+      max-width:calc(100vw - 44px);
+    }
+    .mobile-summary .station-picker{min-width:0;}
+    .mobile-summary .select-btn{height:38px;min-width:0;}
+    .mobile-summary .select-btn span:first-child{
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .mobile-stats{
+      display:flex;
+      flex-direction:column;
+      gap:1px;
+      flex:0 0 auto;
+      min-width:52px;
+    }
+    .mobile-stats strong{font-family:var(--mono);font-size:12.5px;white-space:nowrap;}
+    .mobile-stats span{font-size:11px;color:var(--muted);white-space:nowrap;}
+    .filter-toggle{
+      height:38px;
+      border:1px solid var(--line);
+      border-radius:6px;
+      background:var(--surface);
+      color:var(--muted);
+      padding:0 8px;
+      font-size:12px;
+      white-space:nowrap;
+      cursor:pointer;
+    }
+    .filter-toggle.active{color:var(--accent);border-color:var(--accent-border);background:var(--accent-soft);}
+
+    .filters-wrap{display:none;margin-top:12px;}
+    .control-card.filter-open .filters-wrap{display:grid;}
+    .control-card.filter-open .station-field{display:none;}
+    .primary{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .secondary{grid-template-columns:minmax(0,1fr);}
+    .station-field{grid-column:1/-1;}
+    .stats-field{
+      order:0;
+      grid-column:auto;
+      justify-content:flex-end;
+      min-height:0;
+    }
+    .stats-main{display:none;}
+    .time-layout{width:100%;}
+    .time-range{
+      flex:1 1 0;
+      min-width:0;
+      gap:6px;
+    }
+    .time-btn{
+      width:auto;
+      flex:1 1 0;
+      min-width:0;
+      padding:0 4px;
+      gap:4px;
+    }
+
+    .results{margin-top:16px;}
+    .results-head{font-size:12px;}
+    .results-head .station-name{font-size:13px;}
+    .sort-note{font-size:11.5px;}
+
+    .train-card{padding:12px 13px 11px;min-height:0;gap:5px;}
+    .card-top{gap:10px;align-items:flex-start;}
+    .code{font-size:20px;}
+    .od{
+      font-size:13px;
+      flex:1 1 auto;
+      min-width:0;
+      max-width:none;
+      text-align:right;
+      line-height:1.45;
+      overflow-wrap:anywhere;
+    }
+    .od .t{font-size:12.5px;}
+    .card-mid{gap:10px;align-items:flex-start;}
+    .station-line{font-size:14px;}
+    .time-line{font-size:13.5px;white-space:normal;max-width:52%;}
+    .time-line .est{font-size:11.5px;margin-right:4px;}
+    .card-bottom{font-size:12px;flex-wrap:wrap;gap:3px 10px;}
+    .card-bottom .card-note{font-size:11px;}
+
+    .footer{font-size:11.5px;}
+
+    .drawer{width:100%;border-left:0;}
+    body.drawer-open{overflow:hidden;}
+    .drawer-head{padding:18px 16px 13px;}
+    .drawer-ops{grid-template-columns:minmax(0,1fr);}
+    .drawer-ops-station{grid-column:1;grid-row:2;justify-self:end;margin-top:2px;}
+    .drawer-code{font-size:26px;}
+    .drawer-body{padding:4px 16px 24px;}
+    .tl-row{grid-template-columns:58px 16px 1fr;gap:8px;min-height:56px;}
+    .tl-seg{grid-template-columns:58px 16px 1fr;gap:8px;}
+    .tl-seg-body::before{left:-16px;width:16px;}
+    .tl-time{font-size:12px;}
+    .tl-station{font-size:14.5px;}
+
+    .empty{padding:48px 16px 52px;}
+    .empty-icon{width:64px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto !important;transition:none !important;}
+  }
+  .daymark{
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--warn);
+    vertical-align:super;
+    margin-left:1px;
+  }
+  .station-list{scrollbar-width:none;scrollbar-color:var(--line-strong) transparent;}
+  .station-list::-webkit-scrollbar{display:none;}
+  .station-list::-webkit-scrollbar-thumb:hover{background:var(--faint);}
+  .time-field{position:relative;}
+  .time-btn{
+    height:36px;
+    width:118px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    padding:0 8px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--surface);
+    color:var(--ink);
+    cursor:pointer;
+    text-align:center;
+  }
+  .time-btn:hover{border-color:var(--line-strong);}
+  .time-btn.active{border-color:var(--line-strong);background:var(--surface);}
+  .time-kind{color:var(--faint);font-size:11px;white-space:nowrap;line-height:1;}
+  .time-value{font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:500;white-space:nowrap;line-height:1;}
+  .time-sep{color:var(--faint);font-size:11px;line-height:1;}
+  .time-menu{
+    position:absolute;
+    top:calc(100% + 7px);
+    left:0;
+    z-index:80;
+    width:266px;
+    padding:10px 10px 8px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--surface);
+    box-shadow:0 12px 30px rgba(20,24,20,.12);
+  }
+  .time-menu[hidden]{display:none;}
+  .date-field{position:relative;}
+  .date-btn,
+  .station-field .select-btn,
+  .mobile-summary .select-btn{
+    position:relative;
+    justify-content:center;
+    padding:0;
+  }
+  .date-btn > span:first-child,
+  .station-field .select-btn > span:first-child,
+  .mobile-summary .select-btn > span:first-child{
+    position:absolute;
+    left:0;
+    right:20px;
+    top:0;
+    bottom:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    pointer-events:none;
+  }
+  .date-btn .chev,
+  .station-field .select-btn .chev,
+  .mobile-summary .select-btn .chev{
+    position:absolute;
+    right:4px;
+    top:50%;
+    transform:translateY(-50%);
+  }
+  .date-btn > span:first-child{
+    font-family:var(--mono);
+    font-size:13.5px;
+    letter-spacing:.02em;
+  }
+  .date-menu{
+    position:absolute;
+    top:calc(100% + 7px);
+    left:0;
+    z-index:130;
+    width:206px;
+    padding:10px 10px 8px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--surface);
+    box-shadow:0 12px 30px rgba(20,24,20,.12);
+  }
+  .date-menu[hidden]{display:none;}
+  .date-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+  .date-list{
+    height:180px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:4px 12px 6px 0;
+    border-top:1px solid var(--line);
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+  }
+  .date-list::-webkit-scrollbar{display:none;}
+  .date-option{
+    display:block;
+    width:100%;
+    height:30px;
+    border:0;
+    border-radius:4px;
+    background:none;
+    color:var(--muted);
+    padding:0;
+    text-align:center;
+    font-family:var(--sans);
+    font-variant-numeric:tabular-nums;
+    font-size:13.5px;
+    cursor:pointer;
+  }
+  .date-option:hover{background:var(--surface-2);color:var(--ink);}
+  .date-option.selected{background:transparent;color:var(--ink);font-weight:600;}
+  .date-option:disabled{opacity:.28;cursor:default;pointer-events:none;}
+  .time-menu-head{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    padding:0 2px 8px;
+    border-bottom:1px solid var(--line);
+    color:var(--ink);
+    font-size:13px;
+    font-weight:600;
+  }
+  .time-menu-head > span:first-child{
+    grid-column:2;
+    text-align:center;
+  }
+  .time-menu-close{
+    grid-column:3;
+    justify-self:end;
+    border:0;
+    background:none;
+    color:var(--ink);
+    font-size:12px;
+    cursor:pointer;
+    padding:4px 2px;
+  }
+  .time-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+  .time-picker{position:relative;overflow:hidden;}
+  .time-col-head{
+    color:var(--faint);
+    font-size:11px;
+    padding:0 12px 5px 0;
+    text-align:center;
+  }
+  .time-list{
+    position:relative;
+    height:196px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+    padding:4px 12px 6px 0;
+    border-top:1px solid var(--line);
+  }
+  .time-list::-webkit-scrollbar{display:none;}
+  .time-scroll{
+    position:absolute;
+    right:1px;
+    top:4px;
+    bottom:6px;
+    width:9px;
+    z-index:2;
+    cursor:pointer;
+    touch-action:none;
+  }
+  .time-scroll::before{
+    content:"";
+    position:absolute;
+    left:4px;
+    top:0;
+    bottom:0;
+    width:2px;
+    border-radius:2px;
+    background:var(--line);
+  }
+  .time-scroll-thumb{
+    position:absolute;
+    left:2px;
+    width:6px;
+    height:34px;
+    border-radius:3px;
+    background:var(--line-strong);
+    cursor:grab;
+  }
+  .time-scroll-thumb:hover,
+  .time-scroll-thumb.dragging{background:var(--faint);cursor:grabbing;}
+  .time-option{
+    display:block;
+    width:100%;
+    height:30px;
+    border:0;
+    border-radius:4px;
+    background:none;
+    color:var(--muted);
+    padding:0;
+    text-align:center;
+    font-family:var(--sans);
+    font-variant-numeric:tabular-nums;
+    font-size:13.5px;
+    cursor:pointer;
+  }
+  .time-option:hover{background:var(--surface-2);color:var(--ink);}
+  .time-option.selected{background:transparent;color:var(--ink);font-weight:600;}
+  @media (max-width:720px){
+    .results-head{
+      flex-direction:column;
+      align-items:flex-start;
+      gap:4px;
+    }
+    .results-head .date{white-space:nowrap;}
+    .sort-note{text-align:left;}
+    .time-menu{width:250px;}
+  }
+  .field-head{
+    display:flex;
+    align-items:center;
+    color:var(--muted);
+    font-size:11.5px;
+    letter-spacing:.1em;
+    margin-bottom:6px;
+  }
+  .now-btn{
+    width:44px;
+    height:17px;
+    padding:0;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:var(--surface);
+    color:var(--muted);
+    font-family:var(--sans);
+    font-size:11px;
+    letter-spacing:0;
+    cursor:pointer;
+  }
+  .now-btn:hover{
+    border-color:var(--accent-border);
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+  .time-layout{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+    max-width:100%;
+  }
+  .time-presets{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    flex:0 0 44px;
+  }
+  .train-field{max-width:none;}
+  .train-search{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    height:36px;
+    width:100%;
+    max-width:236px;
+  }
+  .train-prefix-picker{
+    position:relative;
+    flex:0 0 64px;
+    height:36px;
+  }
+  .train-prefix-btn{
+    position:relative;
+    width:64px;
+    height:36px;
+    justify-content:center;
+    padding:0;
+    font-size:13.5px;
+    font-weight:600;
+    text-align:center;
+  }
+  .train-prefix-btn > span:first-child{
+    position:absolute;
+    left:0;
+    right:20px;
+    top:0;
+    bottom:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    pointer-events:none;
+  }
+  .train-prefix-btn .chev{
+    position:absolute;
+    right:4px;
+    top:50%;
+    width:18px;
+    height:18px;
+    transform:translateY(-50%);
+  }
+  .train-prefix-menu{
+    left:0;
+    right:auto;
+    width:64px;
+    padding:4px;
+  }
+  .train-prefix-menu .station-option{
+    padding:0;
+    font-size:13.5px;
+    text-align:center;
+  }
+  .train-number{
+    flex:1 1 0;
+    min-width:0;
+    width:auto;
+    height:36px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--surface);
+    padding:0 8px;
+    font-family:var(--sans);
+    font-variant-numeric:tabular-nums;
+    font-size:13.5px;
+    color:var(--ink);
+    letter-spacing:.01em;
+    outline:none;
+  }
+  .train-number:focus{
+    outline:0;
+    border-color:var(--line-strong);
+  }
+  .train-number::placeholder{
+    color:var(--faint);
+    font-size:12px;
+  }
+  .train-confirm,
+  .train-clear{
+    flex:0 0 32px;
+    width:32px;
+    height:36px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--surface);
+    color:var(--muted);
+    cursor:pointer;
+  }
+  .train-confirm:hover,
+  .train-clear:hover{
+    border-color:var(--accent-border);
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+  .train-confirm svg,
+  .train-clear svg{width:14px;height:14px;}
+  .next-board{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    margin:0 2px 10px;
+  }
+  .next-board[hidden]{display:none;}
+  .next-row{
+    display:grid;
+    grid-template-columns:72px minmax(0,1fr);
+    gap:6px;
+    align-items:stretch;
+  }
+  .next-row-label{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    color:var(--muted);
+    font-size:11px;
+    letter-spacing:.04em;
+  }
+  .next-dot{
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:var(--accent);
+    flex:0 0 auto;
+  }
+  .next-dot.pass{background:var(--pass);}
+  .next-items{
+    display:flex;
+    gap:6px;
+    min-width:0;
+  }
+  .next-item{
+    flex:1 1 0;
+    min-width:0;
+    display:flex;
+    flex-direction:row;
+    align-items:baseline;
+    gap:7px;
+    padding:2px 8px;
+    border:1px solid var(--accent-border);
+    border-radius:5px;
+    background:var(--accent-soft);
+    font-family:var(--sans);
+    text-align:left;
+    cursor:pointer;
+  }
+  .next-item:hover{background:#E1F0EC;}
+  .next-code{
+    flex:1 1 auto;
+    max-width:100%;
+    overflow:hidden;
+    color:var(--accent);
+    font-size:11.5px;
+    font-weight:600;
+    line-height:1.35;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+  }
+  .next-meta{
+    flex:0 0 auto;
+    display:flex;
+    align-items:baseline;
+    gap:4px;
+    color:var(--faint);
+    font-size:10px;
+    line-height:1.35;
+  }
+  .next-time{
+    color:var(--ink);
+    font-size:10.5px;
+    font-variant-numeric:tabular-nums;
+  }
+  .next-dir{color:var(--muted);font-size:10px;}
+  .next-empty{
+    flex:1;
+    padding:2px 8px;
+    border:1px dashed var(--line);
+    border-radius:5px;
+    color:var(--faint);
+    font-size:11px;
+  }
+  @media (max-width:720px){
+    .train-field{max-width:none;grid-column:1/-1;}
+    .next-row{grid-template-columns:1fr;gap:3px;}
+    .next-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:5px;}
+  }
+  @media (max-width:360px){
+    .seg button{font-size:12.5px;}
+    .time-presets{flex:0 0 34px;}
+    .now-btn{width:34px;font-size:10px;}
+    .time-layout{gap:4px;}
+    .time-range{gap:4px;}
+    .time-btn{padding:0 2px;gap:2px;}
+    .time-kind{font-size:10.5px;}
+    .time-value{font-size:12px;}
+    .time-menu{width:calc(100vw - 36px);max-width:250px;}
+    .train-search{gap:4px;}
+    .train-prefix-picker{flex:0 0 52px;}
+    .train-prefix-btn{width:52px;font-size:12.5px;}
+    .train-prefix-btn .chev{right:2px;}
+    .train-confirm,.train-clear{flex:0 0 28px;width:28px;}
+    .train-number{padding:0 6px;}
+  }
+  .data-notice{background:#FFF4D6;border:1px solid #E4C36A;color:#6B4E00;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:13px;line-height:1.55}
+  .data-notice strong{font-weight:700}
+    </style>
+</head>
+<body>
+<div class="page">
+  <div class="data-notice" id="dataNotice" role="status" hidden></div>
+
+  <!-- ===== 控制卡 ===== -->
+  <section class="control-card" id="controlCard" aria-label="筛选条件">
+    <div class="control-top">
+      <div class="control-title">京沪高铁运行查询</div>
+      <div class="emu-refresh-wrap" id="emuRefreshWrap" hidden>
+        <span class="emu-updated" id="emuUpdated">车底未更新</span>
+        <button type="button" class="emu-refresh-btn" id="emuRefreshBtn">刷新车底</button>
+      </div>
+    </div>
+
+    <!-- 手机端折叠摘要 -->
+    <div class="mobile-summary">
+      <div class="station-picker">
+        <button class="select-btn" id="mobileStationBtn" aria-haspopup="listbox" aria-expanded="false">
+          <span id="mobileStationLabel">南京南</span>
+          <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <div class="station-menu" id="mobileStationMenu">
+          <div class="time-menu-head">
+            <span>选择车站</span>
+            <button type="button" class="time-menu-close" id="mobileStationMenuClose">完成</button>
+          </div>
+          <input class="station-search" id="mobileStationSearch" placeholder="输入车站名" autocomplete="off">
+          <div class="time-picker">
+            <div class="station-list" id="mobileStationList"></div>
+            <div class="time-scroll" data-scroll="mobileStationList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="mobile-stats">
+        <strong id="mobileTotal">4 趟</strong>
+        <span id="mobileDetail">停1 · 跨3</span>
+      </div>
+      <button class="filter-toggle" id="filterToggle" aria-expanded="false">筛选</button>
+    </div>
+
+    <div class="filters-wrap" id="filtersWrap">
+      <div class="control-grid primary">
+        <div class="field date-field" id="dateField">
+          <label>日期</label>
+          <button type="button" class="select-btn date-btn" id="dateBtn" aria-haspopup="dialog" aria-expanded="false">
+            <span id="dateLabel">12-10</span>
+            <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="date-menu" id="dateMenu" hidden>
+            <div class="time-menu-head">
+              <span>选择日期</span>
+              <button type="button" class="time-menu-close" id="dateMenuClose">完成</button>
+            </div>
+            <div class="date-cols">
+              <div>
+                <div class="time-col-head">月</div>
+                <div class="time-picker">
+                  <div class="date-list" id="monthList" role="listbox" aria-label="月份"></div>
+                  <div class="time-scroll" data-scroll="monthList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+                </div>
+              </div>
+              <div>
+                <div class="time-col-head">日</div>
+                <div class="time-picker">
+                  <div class="date-list" id="dayList" role="listbox" aria-label="日期"></div>
+                  <div class="time-scroll" data-scroll="dayList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field station-field">
+          <label>车站</label>
+          <div class="station-picker">
+            <button class="select-btn" id="stationBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span id="stationLabel">南京南</span>
+              <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+            <div class="station-menu" id="stationMenu">
+              <div class="time-menu-head">
+                <span>选择车站</span>
+                <button type="button" class="time-menu-close" id="stationMenuClose">完成</button>
+              </div>
+              <input class="station-search" id="stationSearch" placeholder="输入车站名" autocomplete="off">
+              <div class="time-picker">
+                <div class="station-list" id="stationList"></div>
+                <div class="time-scroll" data-scroll="stationList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field stop-field">
+          <label>类型</label>
+          <div class="seg" id="stopSeg">
+            <button type="button" data-value="all" class="active">全部</button>
+            <button type="button" data-value="stop">停站</button>
+            <button type="button" data-value="pass">跨站</button>
+          </div>
+        </div>
+
+        <div class="field direction-field">
+          <label>方向</label>
+          <div class="seg" id="directionSeg">
+            <button type="button" data-value="all" class="active">全部</button>
+            <button type="button" data-value="up">上行</button>
+            <button type="button" data-value="down">下行</button>
+          </div>
+        </div>
+
+        <div class="field type-field">
+          <label>车种</label>
+          <div class="chips" id="trainTypeChips">
+            <button type="button" class="chip active" data-value="G">G</button>
+            <button type="button" class="chip active" data-value="D">D</button>
+            <button type="button" class="chip active" data-value="C">C</button>
+          </div>
+        </div>
+
+        <div class="field train-field">
+          <label>车次查询</label>
+          <div class="train-search">
+            <div class="station-picker train-prefix-picker">
+              <button type="button" class="select-btn train-prefix-btn" id="trainPrefixBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="trainPrefixLabel">G</span>
+                <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </button>
+              <div class="station-menu train-prefix-menu" id="trainPrefixMenu">
+                <button type="button" class="station-option active" data-prefix="G">G</button>
+                <button type="button" class="station-option" data-prefix="D">D</button>
+                <button type="button" class="station-option" data-prefix="C">C</button>
+              </div>
+            </div>
+            <input class="train-number" id="trainNumber" inputmode="numeric" maxlength="4" placeholder="车次号" autocomplete="off" aria-label="车次号">
+            <button type="button" class="train-confirm" id="trainConfirm" aria-label="确认车次筛选">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="train-clear" id="trainClear" aria-label="清空车次查询">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4 4 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-grid secondary">
+        <div class="field time-field" id="timeField">
+          <div class="field-head"><span>时间</span></div>
+          <div class="time-layout">
+            <div class="time-presets">
+              <button type="button" class="now-btn" id="nowBtn">现在</button>
+              <button type="button" class="now-btn" id="allDayBtn">全天</button>
+            </div>
+            <div class="time-range">
+              <button type="button" class="time-btn" id="timeStartBtn" aria-haspopup="dialog" aria-expanded="false">
+                <span class="time-kind">开始</span><span class="time-value" id="timeStartLabel">00:00</span>
+              </button>
+              <span class="dash">—</span>
+              <button type="button" class="time-btn" id="timeEndBtn" aria-haspopup="dialog" aria-expanded="false">
+                <span class="time-kind">结束</span><span class="time-value" id="timeEndLabel">23:59</span>
+              </button>
+            </div>
+          </div>
+          <div class="time-menu" id="timeMenu" hidden>
+            <div class="time-menu-head">
+              <span id="timeMenuTitle">开始时间</span>
+              <button type="button" class="time-menu-close" id="timeMenuClose">完成</button>
+            </div>
+            <div class="time-cols">
+              <div class="time-col">
+                <div class="time-col-head">小时</div>
+                <div class="time-picker">
+                  <div class="time-list" id="hourList" role="listbox" aria-label="小时"></div>
+                  <div class="time-scroll" data-scroll="hourList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+                </div>
+              </div>
+              <div class="time-col">
+                <div class="time-col-head">分钟</div>
+                <div class="time-picker">
+                  <div class="time-list" id="minuteList" role="listbox" aria-label="分钟"></div>
+                  <div class="time-scroll" data-scroll="minuteList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-field">
+          <div class="stats-main">
+            <strong id="statTotal">共 4 趟</strong>
+            <span class="stats-sub" id="statDetail">停 1 · 跨 3</span>
+          </div>
+          <button type="button" class="reset-btn" id="resetBtn">重置</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 结果 ===== -->
+  <section class="results" aria-live="polite">
+    <div class="next-board" id="nextBoard"></div>
+
+    <div class="list" id="list"></div>
+
+    <div class="empty" id="empty" hidden>
+      <svg class="empty-icon" viewBox="0 0 76 30" aria-hidden="true">
+        <line x1="8" y1="15" x2="68" y2="15" stroke="#D9DED8" stroke-width="1"/>
+        <circle cx="8" cy="15" r="3.5" fill="#FFFFFF" stroke="#858C86" stroke-width="1"/>
+        <circle cx="38" cy="15" r="3.5" fill="#FFFFFF" stroke="#858C86" stroke-width="1"/>
+        <circle cx="68" cy="15" r="3.5" fill="#FFFFFF" stroke="#0B7A6E" stroke-width="1"/>
+      </svg>
+      <div class="empty-title">当前筛选没有车次</div>
+      <button type="button" class="empty-direct" id="emptyDirect" hidden></button>
+      <button type="button" class="reset-btn" id="emptyReset">重置筛选</button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="sources">数据来源：中国铁路12306 · OpenCRHTracker · RailGo · 客里表里程</div>
+  </footer>
+</div>
+
+<!-- ===== 车次详情抽屉 ===== -->
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="车次详情">
+  <div class="drawer-head">
+    <div class="drawer-top">
+      <div class="drawer-code" id="drawerCode"></div>
+      <button type="button" class="close-btn" id="drawerClose" aria-label="关闭详情">×</button>
+    </div>
+    <button type="button" class="drawer-back" id="drawerBack" hidden></button>
+    <div class="drawer-od" id="drawerOd"></div>
+    <div class="drawer-emu" id="drawerEmu"></div>
+    <div class="drawer-ops" id="drawerOps"></div>
+  </div>
+  <div class="drawer-body" id="drawerBody">
+    <div class="drawer-meet" id="drawerMeet">
+      <button type="button" class="drawer-meet-btn" id="drawerMeetBtn" aria-expanded="false">
+        <span>交会详情</span>
+        <span class="meet-count" id="meetCount"></span>
+      </button>
+      <div class="drawer-meet-list" id="meetList" hidden></div>
+    </div>
+    <div class="timeline-head">
+      <span>车站序列</span>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+</aside>
+
+<script id="dataPackage" src="./DATA_20261210.js"></script>
+<script>
+(async function(){
+  "use strict";
+
+  const DATA = window.__PAGE_DATA__;
+  const STATIONS = DATA.stations;
+  const STATION_KM = {"北京南":0,"廊坊":60,"天津南":122,"沧州西":210,"德州东":314,"济南西":406,"泰安":465,"曲阜东":535,"滕州东":591,"枣庄":627,"徐州东":692,"宿州东":760,"蚌埠南":848,"定远":902,"滁州":964,"南京南":1023,"镇江南":1088,"丹阳北":1120,"常州北":1153,"无锡东":1210,"苏州北":1237,"昆山南":1268,"上海虹桥":1318};
+  const TRAINS = DATA.trains;
+  const STATION_TRAINS = new Map();
+  STATIONS.forEach((name) => STATION_TRAINS.set(name, []));
+  TRAINS.forEach((train) => {
+    (train.timeline || []).forEach((node) => {
+      const bucket = STATION_TRAINS.get(node.station);
+      if (bucket) bucket.push(train);
+    });
+  });
+  const DATA_DATE = DATA.date;
+  let DATA_DATES = (Array.isArray(DATA.dates) && DATA.dates.length ? DATA.dates.slice() : [DATA_DATE]).sort();
+
+async function refreshDates() {
+  try {
+    const r = await fetch("./dates.json", { cache: "no-store" });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (Array.isArray(j.dates) && j.dates.length) {
+      const keys = j.dates.map((x) => {
+        if (typeof x === "string") return x;
+        const t = x.tag || "";
+        return t.length === 8 ? t.slice(0, 4) + "-" + t.slice(4, 6) + "-" + t.slice(6, 8) : "";
+      }).filter(Boolean);
+      if (keys.length) { DATA_DATES = keys.sort(); }
+    }
+  } catch (e) {}
+}
+  const LATEST_DATE = DATA_DATES[DATA_DATES.length - 1];
+  const shortDate = (key) => key.slice(5);
+  const todayKey = () => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  };
+  const defaultDate = () => (DATA_DATES.includes(todayKey()) ? todayKey() : LATEST_DATE);
+
+  const state = {
+    date: defaultDate(),
+    station: "南京南",
+    direction: "all",
+    trainTypes: new Set(["G", "D", "C"]),
+    stopType: "all",
+    start: "00:00",
+    end: "23:59",
+    trainPrefix: "G",
+    trainNumber: "",
+    trainDraft: "",
+    selected: null
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const toMin = (t) => {
+    if (!t) return null;
+    const parts = String(t).split(":");
+    if (parts.length !== 2) return null;
+    return Number(parts[0]) * 60 + Number(parts[1]);
+  };
+  const dayMin = (t, day) => {
+    const m = toMin(t);
+    return m === null ? null : m + (Number(day) || 0) * 1440;
+  };
+  const fmtTime = (t, day) => {
+    if (!t) return "—";
+    return day ? `${t}<span class="daymark">+${day}</span>` : t;
+  };
+  const formatEmu = (emu) => {
+    if (!emu || emu === "UNKNOWN") return "UNKNOWN";
+    const parts = String(emu).split("&").filter(Boolean);
+    if (!parts.length) return "UNKNOWN";
+    const parsed = parts.map((p) => p.match(/^(.+)-([0-9]+)$/));
+    if (parsed.every(Boolean) && parsed.every((p) => p[1] === parsed[0][1])) {
+      return `${parsed[0][1]}-${parsed.map((p) => p[2]).join("&")}`;
+    }
+    return parts.join("&");
+  };
+  const EMU_URL = (DATA.meta && DATA.meta.emuUrl) || "";
+  let emuLastUpdated = (DATA.meta && DATA.meta.emuBuiltAt) || "";
+  let emuLoading = false;
+  const EMU_COMPLETE = (DATA.meta && DATA.meta.emuComplete) !== false;
+  const BUILD_STATUS = (DATA.meta && DATA.meta.status) || "temp";
+
+  function hasEmuData() {
+    return TRAINS.some((t) => (t.emuCodes || []).length > 0);
+  }
+
+  function setEmuStatus(text, error = false) {
+    const el = $("emuUpdated");
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle("error", Boolean(error));
+  }
+
+  function updateEmuStatus() {
+    if (!EMU_URL) return;
+    if (!EMU_COMPLETE && !hasEmuData()) {
+      setEmuStatus(BUILD_STATUS === "skeleton" ? "初版页面 · 车底更新中" : "车底更新中（未定版）");
+      return;
+    }
+    setEmuStatus(emuLastUpdated ? `车底更新于 ${emuTimeLabel(emuLastUpdated)}` : "车底未更新");
+  }
+
+  function emuTimeLabel(value) {
+    const match = String(value || "").match(/\d{2}:\d{2}/);
+    return match ? match[0] : (value || "刚刚");
+  }
+
+  function snapshotMap(snapshot) {
+    if (!snapshot) return {};
+    return snapshot.emu || snapshot.emuByCode || snapshot.trains || {};
+  }
+
+  function applyEmuSnapshot(snapshot) {
+    const map = snapshotMap(snapshot);
+    let changed = 0;
+    TRAINS.forEach((train) => {
+      const keys = [train.code, ...(train.codes || []), ...(train.aliases || [])];
+      let next = null;
+      for (const key of keys) {
+        if (Object.prototype.hasOwnProperty.call(map, key)) {
+          next = Array.isArray(map[key]) ? map[key] : [];
+          break;
+        }
+      }
+      if (next === null) return;
+      const before = (train.emuCodes || []).join("&");
+      const after = next.filter(Boolean).join("&");
+      if (before !== after) {
+        train.emuCodes = next.filter(Boolean);
+        train.emu = after || "UNKNOWN";
+        changed += 1;
+      }
+    });
+    emuLastUpdated = snapshot.builtAt || snapshot.updatedAt || "";
+    updateEmuStatus();
+    if (changed) {
+      render();
+      if (state.selected) {
+        const selected = TRAINS.find((t) => t.code === state.selected || (t.aliases || []).includes(state.selected));
+        if (selected) $("drawerEmu").textContent = formatEmu(selected.emu);
+      }
+    }
+    return changed;
+  }
+
+  async function refreshEmu(manual = false) {
+    if (!EMU_URL || emuLoading) return;
+    const now = Date.now();
+    emuLoading = true;
+    const button = $("emuRefreshBtn");
+    if (button) button.disabled = true;
+    setEmuStatus("车底更新中…");
+    try {
+      const sep = EMU_URL.includes("?") ? "&" : "?";
+      const response = await fetch(`${EMU_URL}${sep}v=${now}`, { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const snapshot = await response.json();
+      const changed = applyEmuSnapshot(snapshot);
+      const label = emuTimeLabel(emuLastUpdated);
+      if (!EMU_COMPLETE && !hasEmuData()) {
+        setEmuStatus(changed ? `车底更新中 · 本次补到 ${changed} 趟` : "初版页面 · 车底更新中");
+      } else {
+        setEmuStatus(`车底更新于 ${label}`);
+      }
+    } catch (error) {
+      setEmuStatus(location.protocol === "file:" ? "本地文件模式：车底需 HTTP 访问" : "车底快照暂不可用", true);
+    } finally {
+      emuLoading = false;
+      if (button) button.disabled = false;
+    }
+  }
+
+  function initEmuRefresh() {
+    if (!EMU_URL) return;
+    const wrap = $("emuRefreshWrap");
+    if (wrap) wrap.hidden = false;
+    updateEmuStatus();
+    const button = $("emuRefreshBtn");
+    if (button) button.addEventListener("click", () => refreshEmu(true));
+    return refreshEmu(false);
+  }
+  const displayCode = (train) => {
+    const codes = train.codes || [train.code, ...(train.aliases || [])];
+    return codes.join("/");
+  };
+  const trainNoParts = (code) => {
+    const match = String(code || "").toUpperCase().match(/^([A-Z]+)([0-9]+)$/);
+    return match ? { prefix: match[1], number: match[2] } : null;
+  };
+  function matchesTrainNo(train) {
+    const query = state.trainNumber.trim().replace(/[^0-9]/g, "");
+    if (!query) return true;
+    const codes = train.codes || [train.code, ...(train.aliases || [])];
+    return codes.some((code) => {
+      const parts = trainNoParts(code);
+      if (!parts || parts.prefix !== state.trainPrefix) return false;
+      return parts.number === query;
+    });
+  }
+
+  function exactTrainByQuery() {
+    const number = state.trainNumber.trim().replace(/[^0-9]/g, "").replace(/^0+/, "");
+    if (!number) return null;
+    return TRAINS.find((train) => {
+      const codes = train.codes || [train.code, ...(train.aliases || [])];
+      return codes.some((code) => {
+        const parts = trainNoParts(code);
+        return parts && parts.prefix === state.trainPrefix && parts.number.replace(/^0+/, "") === number;
+      });
+    }) || null;
+  }
+  let timeTarget = "start";
+  let timeHour = 0;
+  let timeMinute = 0;
+  let timeRenderTimer = null;
+  let dateYear = Number(state.date.slice(0, 4));
+  let dateMonth = Number(state.date.slice(5, 7));
+  let dateDay = Number(state.date.slice(8, 10));
+
+  const pad2 = (n) => String(n).padStart(2, "0");
+
+  function syncTimeLabels() {
+    $("timeStartLabel").textContent = state.start;
+    $("timeEndLabel").textContent = state.end;
+  }
+
+  function syncDateLabels() {
+    $("dateLabel").textContent = shortDate(state.date);
+    document.title = `京沪高铁运行查询 · ${state.date}`;
+  }
+
+  function updateDataNotice() {
+    const notice = $("dataNotice");
+    if (!notice) return;
+    const today = todayKey();
+    if (DATA_DATES.includes(today)) {
+      notice.hidden = true;
+      notice.textContent = "";
+      return;
+    }
+    notice.innerHTML = `今日数据未生成（${today}），当前显示最近可用日期 <strong>${shortDate(LATEST_DATE)}</strong>。`;
+    notice.hidden = false;
+  }
+
+  function scheduleTimeRender() {
+    clearTimeout(timeRenderTimer);
+    timeRenderTimer = setTimeout(() => render(), 80);
+  }
+
+  function buildTimeLists() {
+    const hours = Array.from({ length: 24 }, (_, i) =>
+      `<button type="button" class="time-option" role="option" data-value="${i}">${pad2(i)}</button>`
+    ).join("");
+    const minutes = Array.from({ length: 60 }, (_, i) =>
+      `<button type="button" class="time-option" role="option" data-value="${i}">${pad2(i)}</button>`
+    ).join("");
+    $("hourList").innerHTML = hours;
+    $("minuteList").innerHTML = minutes;
+    $("hourList").querySelectorAll(".time-option").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectTimePart("hour", Number(button.dataset.value));
+        scrollSelectedTime();
+      });
+    });
+    $("minuteList").querySelectorAll(".time-option").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectTimePart("minute", Number(button.dataset.value));
+        scrollSelectedTime();
+      });
+    });
+    bindTimeWheel($("hourList"));
+    bindTimeWheel($("minuteList"));
+    document.querySelectorAll(".time-scroll").forEach(bindTimeScrollbar);
+    window.addEventListener("resize", updateTimeScrollbars);
+  }
+
+  function markTimeOptions() {
+    [$("hourList"), $("minuteList")].forEach((list) => {
+      list.querySelectorAll(".time-option").forEach((button) => {
+        const selected = Number(button.dataset.value) ===
+          (list.id === "hourList" ? timeHour : timeMinute);
+        button.classList.toggle("selected", selected);
+        button.setAttribute("aria-selected", String(selected));
+      });
+    });
+  }
+
+  function scrollSelectedTime() {
+    [$("hourList"), $("minuteList")].forEach((list) => {
+      const value = list.id === "hourList" ? timeHour : timeMinute;
+      const row = list.querySelector(`.time-option[data-value="${value}"]`);
+      if (!row) return;
+      const top = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
+      list.scrollTop = Math.max(0, Math.min(list.scrollHeight - list.clientHeight, top));
+    });
+  }
+
+  function openTimePicker(kind) {
+    const menu = $("timeMenu");
+    if (!menu.hidden && timeTarget === kind) {
+      closeTimePicker();
+      return;
+    }
+    closeStationMenus();
+    closeDateMenu();
+    closeTrainPrefixMenu();
+    timeTarget = kind;
+    const [h, m] = state[kind].split(":").map(Number);
+    timeHour = h;
+    timeMinute = m;
+    $("timeMenuTitle").textContent = kind === "start" ? "开始时间" : "结束时间";
+    $("timeStartBtn").classList.toggle("active", kind === "start");
+    $("timeEndBtn").classList.toggle("active", kind === "end");
+    $("timeStartBtn").setAttribute("aria-expanded", String(kind === "start"));
+    $("timeEndBtn").setAttribute("aria-expanded", String(kind === "end"));
+    menu.hidden = false;
+    markTimeOptions();
+    setTimeout(async () => {
+      scrollSelectedTime();
+      updateTimeScrollbars();
+    }, 0);
+  }
+
+  function closeTimePicker() {
+    const menu = $("timeMenu");
+    if (!menu) return;
+    menu.hidden = true;
+    $("timeStartBtn").classList.remove("active");
+    $("timeEndBtn").classList.remove("active");
+    $("timeStartBtn").setAttribute("aria-expanded", "false");
+    $("timeEndBtn").setAttribute("aria-expanded", "false");
+  }
+
+  function selectTimePart(part, value) {
+    if (part === "hour") {
+      timeHour = Math.max(0, Math.min(23, value));
+    } else {
+      timeMinute = Math.max(0, Math.min(59, value));
+    }
+    state[timeTarget] = `${pad2(timeHour)}:${pad2(timeMinute)}`;
+    syncTimeLabels();
+    markTimeOptions();
+    scheduleTimeRender();
+  }
+
+  function stepTime(part, delta) {
+    const current = part === "hour" ? timeHour : timeMinute;
+    const next = part === "hour"
+      ? Math.max(0, Math.min(23, current + delta))
+      : Math.max(0, Math.min(59, current + delta));
+    if (next === current) return;
+    selectTimePart(part, next);
+    scrollSelectedTime();
+  }
+
+  function updateTimeScrollbars() {
+    document.querySelectorAll(".time-scroll").forEach((scrollbar) => {
+      const list = $(scrollbar.dataset.scroll);
+      const thumb = scrollbar.querySelector(".time-scroll-thumb");
+      if (!list || !thumb) return;
+      const track = scrollbar.clientHeight;
+      if (!track) return;
+      const thumbHeight = Math.max(28, Math.min(track, track * list.clientHeight / list.scrollHeight));
+      const maxThumb = track - thumbHeight;
+      const maxScroll = Math.max(0, list.scrollHeight - list.clientHeight);
+      thumb.style.height = `${thumbHeight}px`;
+      thumb.style.top = `${maxScroll > 0 ? list.scrollTop / maxScroll * maxThumb : 0}px`;
+    });
+  }
+
+  function bindTimeScrollbar(scrollbar) {
+    const list = $(scrollbar.dataset.scroll);
+    const thumb = scrollbar.querySelector(".time-scroll-thumb");
+    if (!list || !thumb) return;
+    let dragging = false;
+    let startY = 0;
+    let startScroll = 0;
+    let maxScroll = 0;
+
+    thumb.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      dragging = true;
+      startY = event.clientY;
+      startScroll = list.scrollTop;
+      maxScroll = Math.max(0, list.scrollHeight - list.clientHeight);
+      thumb.classList.add("dragging");
+      thumb.setPointerCapture(event.pointerId);
+    });
+
+    thumb.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+      const track = scrollbar.clientHeight;
+      const maxThumb = Math.max(1, track - thumb.offsetHeight);
+      const next = startScroll + (event.clientY - startY) / maxThumb * maxScroll;
+      list.scrollTop = Math.max(0, Math.min(maxScroll, next));
+    });
+
+    const endDrag = (event) => {
+      if (!dragging) return;
+      dragging = false;
+      thumb.classList.remove("dragging");
+      if (thumb.hasPointerCapture(event.pointerId)) thumb.releasePointerCapture(event.pointerId);
+    };
+    thumb.addEventListener("pointerup", endDrag);
+    thumb.addEventListener("pointercancel", endDrag);
+
+    scrollbar.addEventListener("pointerdown", (event) => {
+      if (event.target === thumb) return;
+      const rect = scrollbar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+      const maxScrollNow = Math.max(0, list.scrollHeight - list.clientHeight);
+      list.scrollTop = Math.max(0, ratio * maxScrollNow - list.clientHeight / 2);
+    });
+
+    list.addEventListener("scroll", updateTimeScrollbars, { passive: true });
+  }
+
+  function bindTimeWheel(list) {
+    const part = list.id === "hourList" ? "hour" : "minute";
+    let accumulated = 0;
+    list.addEventListener("wheel", (event) => {
+      if (!event.deltaY) return;
+      event.preventDefault();
+      accumulated += event.deltaY;
+      if (Math.abs(accumulated) < 25) return;
+      const direction = accumulated > 0 ? 1 : -1;
+      accumulated = 0;
+      const rowHeight = list.querySelector(".time-option")?.offsetHeight || 30;
+      const step = part === "minute" ? 5 : 1;
+      const maxTop = list.scrollHeight - list.clientHeight;
+      list.scrollTop = Math.max(0, Math.min(maxTop, list.scrollTop + direction * rowHeight * step));
+    }, { passive: false });
+    list.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      stepTime(part, event.key === "ArrowDown" ? 1 : -1);
+    });
+  }
+
+  function bindStationWheel(list) {
+    let accumulated = 0;
+    list.addEventListener("wheel", (event) => {
+      if (!event.deltaY) return;
+      if (list.scrollHeight <= list.clientHeight) return;
+      event.preventDefault();
+      accumulated += event.deltaY;
+      const threshold = event.deltaMode === 1 ? 3 : event.deltaMode === 2 ? 1 : 40;
+      if (Math.abs(accumulated) < threshold) return;
+      const direction = accumulated > 0 ? 1 : -1;
+      accumulated = 0;
+      const rowHeight = list.querySelector(".station-option")?.offsetHeight || 30;
+      const maxTop = list.scrollHeight - list.clientHeight;
+      list.scrollTop = Math.max(0, Math.min(maxTop, list.scrollTop + direction * rowHeight * 3));
+    }, { passive: false });
+  }
+
+  function daysInMonth(month) {
+    return new Date(dateYear, month, 0).getDate();
+  }
+
+  function availableDays(year, month) {
+    return DATA_DATES
+      .filter((key) => Number(key.slice(0, 4)) === year && Number(key.slice(5, 7)) === month)
+      .map((key) => Number(key.slice(8, 10)));
+  }
+
+  function nearestDay(days, target) {
+    return days.reduce((best, day) => (Math.abs(day - target) < Math.abs(best - target) ? day : best), days[0]);
+  }
+
+  function yearForMonth(month) {
+    const years = DATA_DATES
+      .filter((key) => Number(key.slice(5, 7)) === month)
+      .map((key) => Number(key.slice(0, 4)));
+    if (!years.length) return dateYear;
+    return years.includes(dateYear) ? dateYear : years[0];
+  }
+
+  function dateOptionHTML(value, enabled) {
+    const attrs = enabled ? "" : ' disabled aria-disabled="true"';
+    return `<button type="button" class="date-option" role="option" data-value="${value}"${attrs}>${pad2(value)}</button>`;
+  }
+
+  function buildMonthList() {
+    const months = new Set(DATA_DATES.map((key) => Number(key.slice(5, 7))));
+    $("monthList").innerHTML = Array.from({ length: 12 }, (_, i) => dateOptionHTML(i + 1, months.has(i + 1))).join("");
+  }
+
+  function buildDayList() {
+    const days = new Set(availableDays(dateYear, dateMonth));
+    $("dayList").innerHTML = Array.from({ length: daysInMonth(dateMonth) }, (_, i) => dateOptionHTML(i + 1, days.has(i + 1))).join("");
+  }
+
+  function bindDateWheel(list, part) {
+    let accumulated = 0;
+    list.addEventListener("wheel", (event) => {
+      if (!event.deltaY) return;
+      event.preventDefault();
+      accumulated += event.deltaY;
+      if (Math.abs(accumulated) < 25) return;
+      const direction = accumulated > 0 ? 1 : -1;
+      accumulated = 0;
+      const rowHeight = list.querySelector(".date-option")?.offsetHeight || 30;
+      const step = part === "month" ? 1 : 3;
+      const maxTop = list.scrollHeight - list.clientHeight;
+      list.scrollTop = Math.max(0, Math.min(maxTop, list.scrollTop + direction * rowHeight * step));
+    }, { passive: false });
+  }
+
+  function buildDateLists() {
+    buildMonthList();
+    buildDayList();
+    $("monthList").addEventListener("click", (event) => {
+      const button = event.target.closest(".date-option");
+      if (button) selectDatePart("month", Number(button.dataset.value));
+    });
+    $("dayList").addEventListener("click", (event) => {
+      const button = event.target.closest(".date-option");
+      if (button) selectDatePart("day", Number(button.dataset.value));
+    });
+    bindDateWheel($("monthList"), "month");
+    bindDateWheel($("dayList"), "day");
+  }
+
+  function markDateOptions() {
+    [$("monthList"), $("dayList")].forEach((list) => {
+      const selected = list.id === "monthList" ? dateMonth : dateDay;
+      list.querySelectorAll(".date-option").forEach((button) => {
+        if (button.disabled) return;
+        const isSelected = Number(button.dataset.value) === selected;
+        button.classList.toggle("selected", isSelected);
+        button.setAttribute("aria-selected", String(isSelected));
+      });
+    });
+  }
+
+  function scrollDateLists() {
+    [$("monthList"), $("dayList")].forEach((list) => {
+      const selected = list.id === "monthList" ? dateMonth : dateDay;
+      const option = list.querySelector(`.date-option[data-value="${selected}"]`);
+      if (!option) return;
+      const top = option.offsetTop - (list.clientHeight - option.offsetHeight) / 2;
+      list.scrollTop = Math.max(0, Math.min(list.scrollHeight - list.clientHeight, top));
+    });
+    updateTimeScrollbars();
+  }
+
+  function openDateMenu() {
+    const parts = state.date.split("-").map(Number);
+    dateYear = parts[0];
+    dateMonth = parts[1];
+    dateDay = parts[2];
+    buildDayList();
+    markDateOptions();
+    closeStationMenus();
+    closeTrainPrefixMenu();
+    closeTimePicker();
+    $("dateMenu").hidden = false;
+    $("dateBtn").setAttribute("aria-expanded", "true");
+    setTimeout(() => {
+      scrollDateLists();
+      updateTimeScrollbars();
+    }, 0);
+  }
+
+  function closeDateMenu() {
+    $("dateMenu").hidden = true;
+    $("dateBtn").setAttribute("aria-expanded", "false");
+  }
+
+  function selectDatePart(part, value) {
+    if (part === "month") {
+      const year = yearForMonth(value);
+      const days = availableDays(year, value);
+      if (!days.length) return;
+      dateMonth = value;
+      dateYear = year;
+      dateDay = days.includes(dateDay) ? dateDay : nearestDay(days, dateDay);
+      buildDayList();
+      markDateOptions();
+      scrollDateLists();
+      return;
+    }
+    if (!availableDays(dateYear, dateMonth).includes(value)) return;
+    dateDay = value;
+    state.date = `${dateYear}-${pad2(dateMonth)}-${pad2(dateDay)}`;
+    syncDateLabels();
+    markDateOptions();
+    scrollDateLists();
+    const _tag = state.date.replace(/-/g, "");
+    if (_tag !== DATA_DATE.replace(/-/g, "")) {
+      closeDateMenu();
+      location.href = "./jinghu_" + _tag + ".html";
+      return;
+    }
+    render();
+  }
+
+  function atFor(train, stationName) {
+    const node = train.timeline.find((n) => n.station === stationName);
+    if (!node) return null;
+    if (node.status === "pass") {
+      return {
+        station: stationName,
+        status: "pass",
+        ref: node.ref || null,
+        refDay: node.refDay || 0,
+        prev: node.prev || "",
+        next: node.next || "",
+        note: node.note || ""
+      };
+    }
+    if (node.status === "origin") {
+      return {
+        station: stationName,
+        status: "stop",
+        arr: node.dep,
+        dep: node.dep,
+        arrDay: node.depDay || 0,
+        depDay: node.depDay || 0,
+        kind: "origin"
+      };
+    }
+    if (node.status === "dest") {
+      return {
+        station: stationName,
+        status: "stop",
+        arr: node.arr,
+        dep: node.arr,
+        arrDay: node.arrDay || 0,
+        depDay: node.arrDay || 0,
+        kind: "dest"
+      };
+    }
+    return {
+      station: stationName,
+      status: "stop",
+      arr: node.arr,
+      dep: node.dep,
+      arrDay: node.arrDay || 0,
+      depDay: node.depDay || 0,
+      kind: "stop"
+    };
+  }
+
+  let runInfoCacheKey = "";
+  let runInfoCache = new Map();
+
+  function stationRunInfo(train, stationName) {
+    const cacheKey = `${state.date}|${stationName}`;
+    if (runInfoCacheKey !== cacheKey) {
+      runInfoCacheKey = cacheKey;
+      runInfoCache = new Map();
+    }
+    if (runInfoCache.has(train.code)) return runInfoCache.get(train.code);
+    const at = atFor(train, stationName);
+    let result = null;
+    if (at && at.status === "stop") {
+      result = {
+        kind: "stop",
+        start: dayMin(at.arr, at.arrDay),
+        end: dayMin(at.dep, at.depDay),
+        at
+      };
+    } else if (at && at.status === "pass" && at.ref) {
+      result = { kind: "pass", time: dayMin(at.ref, at.refDay), at };
+    }
+    runInfoCache.set(train.code, result);
+    return result;
+  }
+
+  function overtakeRelation(train) {
+    const self = stationRunInfo(train, state.station);
+    if (!self) return null;
+    const peers = [];
+    (STATION_TRAINS.get(state.station) || []).forEach((other) => {
+      if (other === train) return;
+      if (other.dir !== train.dir) return;
+      if (!["G", "D", "C"].includes(other.type)) return;
+      const otherInfo = stationRunInfo(other, state.station);
+      if (!otherInfo) return;
+      let time = null;
+      if (self.kind === "stop") {
+        if (self.start !== null && self.end !== null && self.end > self.start) {
+          if (otherInfo.kind === "pass" && otherInfo.time > self.start && otherInfo.time < self.end) {
+            time = otherInfo.time;
+          } else if (otherInfo.kind === "stop" &&
+            otherInfo.start !== null && otherInfo.end !== null &&
+            otherInfo.start > self.start && otherInfo.end < self.end) {
+            time = otherInfo.start;
+          }
+        }
+      } else if (self.kind === "pass" && self.time !== null &&
+        otherInfo.kind === "stop" &&
+        otherInfo.start !== null && otherInfo.end !== null &&
+        otherInfo.start < self.time && self.time < otherInfo.end) {
+        time = otherInfo.start;
+      }
+      if (time !== null) peers.push({ train: other, time });
+    });
+    peers.sort((a, b) => a.time - b.time || a.train.code.localeCompare(b.train.code));
+    return { kind: self.kind === "stop" ? "wait" : "pass", peers };
+  }
+
+  function reverseRelation(train) {
+    const self = stationRunInfo(train, state.station);
+    if (!self) return null;
+    const peers = [];
+    (STATION_TRAINS.get(state.station) || []).forEach((other) => {
+      if (other === train) return;
+      if (other.dir === train.dir) return;
+      if (!["G", "D", "C"].includes(other.type)) return;
+      const otherInfo = stationRunInfo(other, state.station);
+      if (!otherInfo) return;
+      let time = null;
+      if (self.kind === "pass" && self.time !== null &&
+        otherInfo.kind === "stop" &&
+        otherInfo.start !== null && otherInfo.end !== null &&
+        otherInfo.start <= self.time && self.time <= otherInfo.end) {
+        time = otherInfo.start;
+      } else if (self.kind === "stop" && self.start !== null && self.end !== null && self.end > self.start &&
+        otherInfo.kind === "pass" && otherInfo.time !== null &&
+        otherInfo.time >= self.start && otherInfo.time <= self.end) {
+        time = otherInfo.time;
+      }
+      if (time !== null) peers.push({ train: other, time });
+    });
+    peers.sort((a, b) => a.time - b.time || a.train.code.localeCompare(b.train.code));
+    return { kind: self.kind, peers };
+  }
+
+  function stationTimeMinute(train) {
+    const info = stationRunInfo(train, state.station);
+    if (!info) return null;
+    return info.kind === "pass" ? info.time : info.start;
+  }
+
+  function clockFromMinute(minute) {
+    if (minute === null) return null;
+    const day = Math.floor(minute / 1440);
+    const rest = ((minute % 1440) + 1440) % 1440;
+    return { time: `${pad2(Math.floor(rest / 60))}:${pad2(rest % 60)}`, day };
+  }
+
+  function sameDirectionNeighbors(train) {
+    const selected = stationTimeMinute(train);
+    if (selected === null) return null;
+    const board = (STATION_TRAINS.get(state.station) || [])
+      .filter((other) => other.dir === train.dir)
+      .map((other) => ({ train: other, minute: stationTimeMinute(other) }))
+      .filter((item) => item.minute !== null)
+      .sort((a, b) => a.minute - b.minute || a.train.code.localeCompare(b.train.code));
+    const index = board.findIndex((item) => item.train.code === train.code);
+    if (index < 0) return null;
+    let prev = null;
+    let next = null;
+    for (let i = index - 1; i >= 0; i -= 1) {
+      if (board[i].minute < selected) {
+        prev = board[i];
+        break;
+      }
+    }
+    for (let i = index + 1; i < board.length; i += 1) {
+      if (board[i].minute > selected) {
+        next = board[i];
+        break;
+      }
+    }
+    return { prev, next };
+  }
+
+  function peerPart(peer, label) {
+    if (!peer) return `<span class="peer-side"><span class="peer-dir">${label}</span><span class="ops-empty">无</span></span>`;
+    const clock = clockFromMinute(peer.minute);
+    return `<span class="peer-side"><span class="peer-dir">${label}</span><button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button><span class="peer-time">${fmtTime(clock.time, clock.day)}</span></span>`;
+  }
+
+  function drawerPeersHTML(train) {
+    const neighbors = sameDirectionNeighbors(train);
+    const prev = neighbors ? neighbors.prev : null;
+    const next = neighbors ? neighbors.next : null;
+    return `<div class="drawer-ops-row"><span class="drawer-ops-label">同向邻车：</span>${peerPart(prev, "前")}${peerPart(next, "后")}</div>`;
+  }
+
+  function drawerOpsHTML(train) {
+    const relation = overtakeRelation(train);
+    let rows = "";
+    if (relation) {
+      const label = relation.kind === "wait" ? "同向待避" : "同向踩车";
+      const codes = relation.peers.length
+        ? relation.peers.map((peer, index) =>
+          `${index ? '<span class="ops-sep">、</span>' : ""}<button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button>`
+        ).join("")
+        : '<span class="ops-empty">无</span>';
+      rows += `<div class="drawer-ops-row"><span class="drawer-ops-label">${label}：</span><span class="drawer-ops-list">${codes}</span></div>`;
+    }
+    const reverse = reverseRelation(train);
+    if (reverse) {
+      const label = reverse.kind === "pass" ? "对向停站" : "对向通过";
+      const codes = reverse.peers.length
+        ? reverse.peers.map((peer, index) => {
+          const clock = clockFromMinute(peer.time);
+          return `${index ? '<span class="ops-sep">、</span>' : ""}<button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button><span class="peer-time">${fmtTime(clock.time, clock.day)}</span>`;
+        }).join("")
+        : '<span class="ops-empty">无</span>';
+      rows += `<div class="drawer-ops-row"><span class="drawer-ops-label">${label}：</span><span class="drawer-ops-list">${codes}</span></div>`;
+    }
+    rows += drawerPeersHTML(train);
+    return `<div class="drawer-ops-main">${rows}</div><span class="drawer-ops-station">${state.station}</span>`;
+  }
+
+  const MEET_GRID = new WeakMap();
+
+  function corridorGrid(train) {
+    if (MEET_GRID.has(train)) return MEET_GRID.get(train);
+    const n = STATIONS.length;
+    const grid = new Array(n).fill(null);
+    train.timeline.forEach((at) => {
+      const idx = STATIONS.indexOf(at.station);
+      if (idx < 0) return;
+      const arr = at.arr ? dayMin(at.arr, at.arrDay) : null;
+      const dep = at.dep ? dayMin(at.dep, at.depDay) : null;
+      const ref = at.ref ? dayMin(at.ref, at.refDay) : null;
+      const enter = dep !== null ? dep : (ref !== null ? ref : arr);
+      const exit = arr !== null ? arr : (ref !== null ? ref : dep);
+      if (enter === null || exit === null) return;
+      grid[idx] = { enter, exit };
+    });
+    const ids = [];
+    for (let i = 0; i < n; i += 1) {
+      if (grid[i]) ids.push(i);
+    }
+    for (let k = 1; k < ids.length; k += 1) {
+      const L = ids[k - 1];
+      const R = ids[k];
+      const kmL = STATION_KM[STATIONS[L]];
+      const kmR = STATION_KM[STATIONS[R]];
+      for (let c = L + 1; c < R; c += 1) {
+        const ratio = (STATION_KM[STATIONS[c]] - kmL) / (kmR - kmL);
+        const t = grid[L].exit + (grid[R].enter - grid[L].exit) * ratio;
+        grid[c] = { enter: t, exit: t };
+      }
+    }
+    MEET_GRID.set(train, grid);
+    return grid;
+  }
+
+  function meetAll(train) {
+    const my = corridorGrid(train);
+    const down = train.dir === "down";
+    const meets = [];
+    TRAINS.forEach((other) => {
+      if (other === train || other.dir === train.dir) return;
+      if (!["G", "D", "C"].includes(other.type)) return;
+      const og = corridorGrid(other);
+      const odown = other.dir === "down";
+      for (let c = 0; c < STATIONS.length - 1; c += 1) {
+        const A0 = my[c], A1 = my[c + 1], B0 = og[c], B1 = og[c + 1];
+        if (!A0 || !A1 || !B0 || !B1) continue;
+        const As = down ? A0.enter : A1.enter;
+        const Ae = down ? A1.exit : A0.exit;
+        const Bs = odown ? B0.enter : B1.enter;
+        const Be = odown ? B1.exit : B0.exit;
+        if (Ae <= As || Be <= Bs) continue;
+        const den = (Ae - As) + (Be - Bs);
+        const t = (Be * (Ae - As) + As * (Be - Bs)) / den;
+        if (t > Math.max(As, Bs) && t < Math.min(Ae, Be)) {
+          meets.push({ t, c, train: other, dir: train.dir });
+        }
+      }
+    });
+    meets.sort((a, b) => a.t - b.t || a.train.code.localeCompare(b.train.code));
+    return meets;
+  }
+
+  function meetRowHTML(item) {
+    const clock = clockFromMinute(Math.round(item.t));
+    const a = STATIONS[item.c];
+    const b = STATIONS[item.c + 1];
+    const interval = item.dir === "up" ? `${b}—${a}` : `${a}—${b}`;
+    return `<div class="meet-row"><span class="meet-time">${fmtTime(clock.time, clock.day)}</span><span class="meet-interval">${interval}</span><button type="button" class="ops-code" data-code="${item.train.code}">${displayCode(item.train)}</button></div>`;
+  }
+
+  function renderMeetPanel(train) {
+    const listEl = $("meetList");
+    if (!listEl || listEl.dataset.code === train.code) return;
+    const meets = meetAll(train);
+    $("meetCount").textContent = meets.length ? `${meets.length} 次` : "无";
+    listEl.innerHTML = meets.length
+      ? meets.map(meetRowHTML).join("")
+      : '<div class="meet-empty">本车次全程无区间交会</div>';
+    listEl.dataset.code = train.code;
+  }
+
+  function dwellMinutes(arr, dep, arrDay, depDay) {
+    const a = dayMin(arr, arrDay);
+    const d = dayMin(dep, depDay);
+    if (a === null || d === null) return 0;
+    return Math.max(0, d - a);
+  }
+
+  function atInterval(train) {
+    const at = atFor(train, state.station);
+    if (!at) return null;
+    if (at.status === "stop") {
+      return [dayMin(at.arr, at.arrDay), dayMin(at.dep, at.depDay)];
+    }
+    if (at.status === "pass" && at.ref) {
+      const m = dayMin(at.ref, at.refDay);
+      return [m, m];
+    }
+    return null;
+  }
+
+  function sortRef(train) {
+    const at = atFor(train, state.station);
+    if (!at) return null;
+    if (at.status === "stop") return dayMin(at.arr, at.arrDay);
+    if (at.status === "pass") return dayMin(at.ref, at.refDay);
+    return null;
+  }
+
+  function passesFilters(train) {
+    if (!DATA_DATES.includes(state.date)) return false;
+    const at = atFor(train, state.station);
+    if (!at) return false;
+    if (state.direction !== "all" && train.dir !== state.direction) return false;
+    if (!state.trainTypes.has(train.type)) return false;
+    if (!matchesTrainNo(train)) return false;
+    if (state.stopType !== "all" && at.status !== state.stopType) return false;
+
+    const noTimeFilter = (!state.start && !state.end) ||
+      (state.start === "00:00" && state.end === "23:59");
+    if (!noTimeFilter && (state.start || state.end)) {
+      const interval = atInterval(train);
+      if (!interval) return false;
+      const start = state.start ? toMin(state.start) : 0;
+      const end = state.end ? toMin(state.end) : 24 * 60;
+      if (interval[1] < start || interval[0] > end) return false;
+    }
+    return true;
+  }
+
+  function filteredTrains() {
+    return TRAINS
+      .filter(passesFilters)
+      .sort((a, b) => {
+        const ra = sortRef(a), rb = sortRef(b);
+        if (ra === null && rb === null) return a.code.localeCompare(b.code);
+        if (ra === null) return 1;
+        if (rb === null) return -1;
+        return ra - rb || a.code.localeCompare(b.code);
+      });
+  }
+
+  function currentClockMinutes() {
+    const now = new Date();
+    return now.getHours() * 60 + now.getMinutes();
+  }
+
+  function renderNextBoard() {
+    const el = $("nextBoard");
+    if (state.trainNumber.trim()) {
+      el.hidden = true;
+      el.innerHTML = "";
+      return;
+    }
+    el.hidden = false;
+    const reference = Math.max(currentClockMinutes(), toMin(state.start) || 0);
+    const rows = { stop: [], pass: [] };
+    TRAINS.forEach((train) => {
+      if (!DATA_DATES.includes(state.date)) return;
+      if (!state.trainTypes.has(train.type)) return;
+      if (!matchesTrainNo(train)) return;
+      if (state.direction !== "all" && train.dir !== state.direction) return;
+      const at = atFor(train, state.station);
+      if (!at) return;
+      let time = null;
+      if (at.status === "stop") {
+        time = at.kind === "origin" ? dayMin(at.dep, at.depDay) : dayMin(at.arr, at.arrDay);
+      } else if (at.status === "pass" && at.ref) {
+        time = dayMin(at.ref, at.refDay);
+      }
+      if (time === null || time < reference) return;
+      rows[at.status].push({ train, at, time });
+    });
+    Object.values(rows).forEach((items) => {
+      items.sort((a, b) => a.time - b.time || a.train.code.localeCompare(b.train.code));
+    });
+
+    const itemHTML = (entry, status) => {
+      const time = status === "stop"
+        ? (entry.at.kind === "origin" ? entry.at.dep : entry.at.arr)
+        : entry.at.ref;
+      const day = status === "stop"
+        ? (entry.at.kind === "origin" ? entry.at.depDay : entry.at.arrDay)
+        : entry.at.refDay;
+      const dir = entry.train.dir === "up" ? "↑上行" : "↓下行";
+      return `
+        <button type="button" class="next-item" data-code="${entry.train.code}">
+          <span class="next-code">${displayCode(entry.train)}</span>
+          <span class="next-meta"><span class="next-time">${fmtTime(time, day)}</span><span class="next-dir">${dir}</span></span>
+        </button>`;
+    };
+    const rowHTML = (label, status, dotClass) => {
+      const items = rows[status].slice(0, 6);
+      return `
+        <div class="next-row">
+          <div class="next-row-label"><span class="next-dot ${dotClass}"></span>${label}</div>
+          <div class="next-items">${items.length ? items.map((entry) => itemHTML(entry, status)).join("") : '<div class="next-empty">无</div>'}</div>
+        </div>`;
+    };
+    el.innerHTML = rowHTML("即将停靠", "stop", "stop") + rowHTML("即将跨越", "pass", "pass");
+  }
+
+  function cardHTML(train) {
+    const at = atFor(train, state.station);
+    if (!at) return "";
+    const dotClass = at.status === "stop" ? "stop" : "pass";
+    const statusText = at.status === "stop" ? "停站" : "跨站";
+    let timeHTML = "";
+    if (at.status === "stop") {
+      if (at.kind === "origin") {
+        timeHTML = fmtTime(at.dep, at.depDay);
+      } else if (at.kind === "dest") {
+        timeHTML = fmtTime(at.arr, at.arrDay);
+      } else {
+        timeHTML = `${fmtTime(at.arr, at.arrDay)}–${fmtTime(at.dep, at.depDay)}`;
+      }
+    } else {
+      timeHTML = `<span class="est">预计跨越</span>${fmtTime(at.ref, at.refDay)}`;
+    }
+    const note = at.status === "stop"
+      ? (at.kind === "origin" ? "始发" : at.kind === "dest" ? "终到"
+        : `停 ${dwellMinutes(at.arr, at.dep, at.arrDay, at.depDay)} 分`)
+      : (at.prev && at.next ? `${at.prev} — ${at.next}` : "");
+    const selected = state.selected === train.code ? " selected" : "";
+    const emu = formatEmu(train.emu);
+    const shownCode = displayCode(train);
+    return `
+      <article class="train-card${selected}" data-code="${train.code}" tabindex="0" role="button" aria-label="${shownCode} ${train.origin}到${train.dest}，${at.station}${statusText}">
+        <div class="card-top">
+          <div class="code">${shownCode}</div>
+          <div class="od">${train.origin} <span class="t">${fmtTime(train.originTime, train.originDay)}</span><span class="arrow">→</span>${train.dest} <span class="t">${fmtTime(train.destTime, train.destDay)}</span></div>
+        </div>
+        <div class="card-mid">
+          <div class="station-line">
+            <span class="dot ${dotClass}"></span>
+            <span>${at.station}</span>
+            <span class="status-label">${statusText}</span>
+          </div>
+          <div class="time-line">${timeHTML}</div>
+        </div>
+        <div class="card-bottom${emu === "UNKNOWN" ? " unknown" : ""}">
+          <span>${emu}</span>
+          <span class="card-note${at.status === "pass" ? " crossing" : ""}">${note}</span>
+        </div>
+      </article>
+    `;
+  }
+
+  function render() {
+    const filtered = filteredTrains();
+    const total = filtered.length;
+    let stopCount = 0;
+    filtered.forEach((t) => {
+      const at = atFor(t, state.station);
+      if (at && at.status === "stop") stopCount += 1;
+    });
+    const passCount = total - stopCount;
+
+    $("statTotal").textContent = `共 ${total} 趟`;
+    $("statDetail").textContent = `停 ${stopCount} · 跨 ${passCount}`;
+    $("mobileTotal").textContent = `${total} 趟`;
+    $("mobileDetail").textContent = `停${stopCount} · 跨${passCount}`;
+    $("stationLabel").textContent = state.station;
+    $("mobileStationLabel").textContent = state.station;
+    syncTimeLabels();
+    syncDateLabels();
+    refreshStationMenus();
+    renderNextBoard();
+
+    const list = $("list");
+    list.innerHTML = filtered.map(cardHTML).join("");
+    const exact = exactTrainByQuery();
+    const direct = $("emptyDirect");
+    if (total === 0 && exact) {
+      direct.hidden = false;
+      direct.textContent = `打开 ${displayCode(exact)} 全程详情`;
+      direct.dataset.code = exact.code;
+    } else {
+      direct.hidden = true;
+      direct.textContent = "";
+      delete direct.dataset.code;
+    }
+    $("empty").hidden = total > 0;
+    list.hidden = total === 0;
+  }
+
+  $("list").addEventListener("click", (event) => {
+    const card = event.target.closest(".train-card");
+    if (!card || !card.dataset.code) return;
+    openDrawer(card.dataset.code, { fresh: true });
+  });
+  $("list").addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const card = event.target.closest(".train-card");
+    if (!card || !card.dataset.code) return;
+    event.preventDefault();
+    openDrawer(card.dataset.code, { fresh: true });
+  });
+
+  function badgeText(item) {
+    if (item.status === "origin") return "始发";
+    if (item.status === "dest") return "终到";
+    if (item.status === "stop") return `停 ${dwellMinutes(item.arr, item.dep, item.arrDay, item.depDay)} 分`;
+    return "跨站";
+  }
+
+  function stationEntryMinute(at) {
+    if (at.status === "stop" || at.status === "dest") return dayMin(at.arr, at.arrDay);
+    if (at.status === "pass") return dayMin(at.ref, at.refDay);
+    return null;
+  }
+
+  function stationExitMinute(at) {
+    if (at.status === "stop" || at.status === "origin") return dayMin(at.dep, at.depDay);
+    if (at.status === "pass") return dayMin(at.ref, at.refDay);
+    return null;
+  }
+
+  function segmentHTML(fromStation, toStation, index) {
+    if (!fromStation) return "";
+    const from = stationExitMinute(fromStation);
+    const to = stationEntryMinute(toStation);
+    if (from === null || to === null || to < from) return "";
+    const run = to - from;
+    const fromKm = STATION_KM[fromStation.station];
+    const toKm = STATION_KM[toStation.station];
+    const km = (typeof fromKm === "number" && typeof toKm === "number") ? Math.abs(toKm - fromKm) : null;
+    const approx = fromStation.status === "pass" || toStation.status === "pass";
+    return `<div class="tl-seg" data-seg="${index}"><span aria-hidden="true"></span><div class="tl-seg-rail"></div><div class="tl-seg-body">运行${approx ? "约" : ""} ${run} 分${km === null ? "" : ` · ${km} km`}</div></div>`;
+  }
+
+  function timelineHTML(train) {
+    return train.timeline.map((item, index) => {
+      let mainTime = "";
+      let subTime = "";
+      let detail = "";
+      if (item.status === "origin") {
+        mainTime = fmtTime(item.dep, item.depDay);
+        subTime = "始发";
+      } else if (item.status === "dest") {
+        mainTime = fmtTime(item.arr, item.arrDay);
+        subTime = "终到";
+      } else if (item.status === "pass") {
+        mainTime = fmtTime(item.ref, item.refDay);
+        subTime = item.ref ? "预计跨越" : "跨越";
+        detail = item.ref ? "" : "时刻未知";
+      } else {
+        mainTime = fmtTime(item.arr, item.arrDay);
+        subTime = fmtTime(item.dep, item.depDay);
+      }
+      const dotClass = item.status === "pass" ? "pass"
+        : (item.status === "origin" || item.status === "dest" ? "terminal" : "stop");
+      const isQueryStation = item.station === state.station;
+      return `
+        <div class="tl-row${isQueryStation ? " is-query-station" : ""}"${isQueryStation ? ' aria-current="true"' : ""}>
+          <div class="tl-time">
+            <span class="main">${mainTime}</span>
+            <span class="sub">${subTime}</span>
+          </div>
+          <div class="tl-rail"><span class="tl-dot ${dotClass}"></span></div>
+          <div class="tl-body">
+            <div class="tl-station">${item.station}<span class="tl-badge">${badgeText(item)}</span></div>
+            ${detail ? `<div class="tl-sub">${detail}</div>` : ""}
+          </div>
+        </div>
+        ${index < train.timeline.length - 1 ? segmentHTML(item, train.timeline[index + 1], index) : ""}
+      `;
+    }).join("");
+  }
+
+  function layoutTimelineSegments() {
+    const timeline = $("timeline");
+    const rows = [...timeline.querySelectorAll(".tl-row")];
+    const segs = [...timeline.querySelectorAll(".tl-seg")];
+    if (!rows.length || !segs.length) return;
+    const timelineRect = timeline.getBoundingClientRect();
+    segs.forEach((seg) => {
+      seg.querySelector(".tl-seg-body").style.transform = "none";
+    });
+    segs.forEach((seg) => {
+      const index = Number(seg.dataset.seg);
+      const fromRow = rows[index];
+      const toRow = rows[index + 1];
+      if (!fromRow || !toRow) return;
+      const fromDot = fromRow.querySelector(".tl-dot").getBoundingClientRect();
+      const toDot = toRow.querySelector(".tl-dot").getBoundingClientRect();
+      const midpoint = ((fromDot.top + fromDot.height / 2) + (toDot.top + toDot.height / 2)) / 2 - timelineRect.top;
+      const body = seg.querySelector(".tl-seg-body");
+      const bodyHeight = body.getBoundingClientRect().height;
+      const sourceBottom = fromRow.querySelector(".tl-body").getBoundingClientRect().bottom - timelineRect.top;
+      const destTop = toRow.getBoundingClientRect().top - timelineRect.top;
+      const minCenter = sourceBottom + bodyHeight / 2 + 2;
+      const maxCenter = destTop - bodyHeight / 2 - 2;
+      let target = midpoint;
+      if (minCenter <= maxCenter) target = Math.min(Math.max(target, minCenter), maxCenter);
+      const naturalCenter = body.getBoundingClientRect().top + bodyHeight / 2 - timelineRect.top;
+      body.style.transform = `translateY(${target - naturalCenter}px)`;
+      const bodyRect = body.getBoundingClientRect();
+      const axisX = fromDot.left + fromDot.width / 2;
+      body.style.setProperty("--seg-tick-left", `${axisX - bodyRect.left - 1}px`);
+      body.style.setProperty("--seg-tick-width", `${Math.max(2, bodyRect.left - axisX + 1)}px`);
+    });
+  }
+
+  let drawerHistoryActive = false;
+  let closingHistory = false;
+  let lastDrawerCloseAt = 0;
+  let drawerStack = [];
+
+  function renderDrawerBack() {
+    const button = $("drawerBack");
+    if (drawerStack.length <= 1) {
+      button.hidden = true;
+      button.textContent = "";
+      delete button.dataset.code;
+      return;
+    }
+    const code = drawerStack[drawerStack.length - 2];
+    const train = TRAINS.find((item) => item.code === code || (item.aliases || []).includes(code));
+    if (!train) {
+      button.hidden = true;
+      button.textContent = "";
+      delete button.dataset.code;
+      return;
+    }
+    button.hidden = false;
+    button.innerHTML = `<span aria-hidden="true">←</span><span>返回 ${displayCode(train)}</span>`;
+    button.dataset.code = train.code;
+  }
+
+  function openDrawer(code, options = {}) {
+    const train = TRAINS.find((t) => t.code === code || (t.aliases || []).includes(code));
+    if (!train) return;
+    const drawer = $("drawer");
+    const wasOpen = drawer.classList.contains("open");
+    if (!wasOpen) {
+      drawerStack = [train.code];
+      drawerHistoryActive = true;
+      history.pushState({ drawer: true, depth: 1 }, "");
+    } else if (options.fresh) {
+      drawerStack = [train.code];
+      if (drawerHistoryActive) {
+        history.replaceState({ drawer: true, depth: 1 }, "");
+      } else {
+        drawerHistoryActive = true;
+        history.pushState({ drawer: true, depth: 1 }, "");
+      }
+    } else if (!options.fromBack) {
+      const current = drawerStack[drawerStack.length - 1];
+      if (current !== train.code) {
+        drawerStack.push(train.code);
+        if (drawerHistoryActive) {
+          history.pushState({ drawer: true, depth: drawerStack.length }, "");
+        }
+      }
+    } else if (!drawerStack.length) {
+      drawerStack = [train.code];
+    }
+    state.selected = train.code;
+    render();
+
+    $("drawerCode").textContent = displayCode(train);
+    $("drawerOd").innerHTML = `${train.origin} <span class="t">${fmtTime(train.originTime, train.originDay)}</span><span class="arrow">→</span>${train.dest} <span class="t">${fmtTime(train.destTime, train.destDay)}</span>`;
+    $("drawerEmu").textContent = formatEmu(train.emu);
+    $("drawerOps").innerHTML = drawerOpsHTML(train);
+    const meetListEl = $("meetList");
+    if (meetListEl) {
+      meetListEl.hidden = true;
+      meetListEl.dataset.code = "";
+      meetListEl.innerHTML = "";
+    }
+    $("drawerMeetBtn").classList.remove("open");
+    $("drawerMeetBtn").setAttribute("aria-expanded", "false");
+    $("meetCount").textContent = "";
+    $("timeline").innerHTML = timelineHTML(train);
+    renderMeetPanel(train);
+    $("drawerBody").scrollTop = 0;
+    renderDrawerBack();
+
+    drawer.classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+    document.body.classList.add("drawer-open");
+    requestAnimationFrame(layoutTimelineSegments);
+    setTimeout(() => $("drawerClose").focus(), 60);
+  }
+
+  function closeDrawer(fromPop = false) {
+    const fromPopState = fromPop === true;
+    const drawer = $("drawer");
+    const wasOpen = drawer.classList.contains("open");
+    const depth = drawerStack.length;
+    drawer.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("drawer-open");
+    state.selected = null;
+    drawerStack = [];
+    renderDrawerBack();
+    render();
+    if (!fromPopState && wasOpen && drawerHistoryActive) {
+      drawerHistoryActive = false;
+      if (depth > 0) {
+        closingHistory = true;
+        lastDrawerCloseAt = Date.now();
+        history.go(-depth);
+      }
+    } else if (fromPopState) {
+      drawerHistoryActive = false;
+    }
+  }
+
+  window.addEventListener("popstate", (event) => {
+    const drawer = $("drawer");
+    if (!drawer.classList.contains("open")) {
+      closingHistory = false;
+      return;
+    }
+    const stateIsDrawer = Boolean(event.state && event.state.drawer);
+    if (stateIsDrawer) {
+      if (drawerStack.length > 1) {
+        drawerStack.pop();
+        openDrawer(drawerStack[drawerStack.length - 1], { fromBack: true });
+      }
+      return;
+    }
+    if (closingHistory && Date.now() - lastDrawerCloseAt < 3000) {
+      closingHistory = false;
+      drawerHistoryActive = true;
+      history.pushState({ drawer: true, depth: drawerStack.length || 1 }, "");
+      return;
+    }
+    closingHistory = false;
+    drawerHistoryActive = false;
+    closeDrawer(true);
+  });
+
+  window.addEventListener("resize", () => {
+    if ($("drawer").classList.contains("open")) layoutTimelineSegments();
+  });
+
+  function buildStationMenus() {
+    const html = STATIONS.map((station) =>
+      `<button type="button" class="station-option${station === state.station ? " active" : ""}" data-station="${station}">${station}</button>`
+    ).join("");
+    $("stationList").innerHTML = html;
+    $("mobileStationList").innerHTML = html;
+    [$("stationList"), $("mobileStationList")].forEach((list) => {
+      list.querySelectorAll(".station-option").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.station = button.dataset.station;
+          render();
+        });
+      });
+    });
+  }
+
+  function refreshStationMenus() {
+    [$("stationList"), $("mobileStationList")].forEach((list) => {
+      list.querySelectorAll(".station-option").forEach((button) => {
+        button.classList.toggle("active", button.dataset.station === state.station);
+      });
+    });
+  }
+
+  function openStationMenu(menu, button, search) {
+    closeStationMenus();
+    menu.classList.add("open");
+    button.setAttribute("aria-expanded", "true");
+    search.value = "";
+    filterStationList(search.value);
+    const list = menu.querySelector(".station-list");
+    const active = list && list.querySelector(".station-option.active");
+    if (active) {
+      const ar = active.getBoundingClientRect();
+      const lr = list.getBoundingClientRect();
+      list.scrollTop += ar.top - lr.top - (lr.height - ar.height) / 2;
+    }
+    setTimeout(() => {
+      search.focus();
+      updateTimeScrollbars();
+    }, 40);
+  }
+
+  function closeStationMenus() {
+    $("stationMenu").classList.remove("open");
+    $("mobileStationMenu").classList.remove("open");
+    $("stationBtn").setAttribute("aria-expanded", "false");
+    $("mobileStationBtn").setAttribute("aria-expanded", "false");
+  }
+
+  function filterStationList(query) {
+    const normalized = query.trim().toLowerCase();
+    [$("stationList"), $("mobileStationList")].forEach((list) => {
+      list.querySelectorAll(".station-option").forEach((button) => {
+        button.hidden = normalized && !button.dataset.station.toLowerCase().includes(normalized);
+      });
+    });
+    updateTimeScrollbars();
+  }
+
+  function openTrainPrefixMenu() {
+    closeStationMenus();
+    closeDateMenu();
+    $("trainPrefixMenu").classList.add("open");
+    $("trainPrefixBtn").setAttribute("aria-expanded", "true");
+  }
+
+  function closeTrainPrefixMenu() {
+    $("trainPrefixMenu").classList.remove("open");
+    $("trainPrefixBtn").setAttribute("aria-expanded", "false");
+  }
+
+  function setTrainPrefix(prefix) {
+    state.trainPrefix = prefix;
+    state.trainNumber = "";
+    state.trainDraft = "";
+    state.trainTypes.add(prefix);
+    $("trainPrefixLabel").textContent = prefix;
+    $("trainNumber").value = "";
+    $("trainPrefixMenu").querySelectorAll(".station-option").forEach((button) => {
+      button.classList.toggle("active", button.dataset.prefix === prefix);
+    });
+    $("trainTypeChips").querySelectorAll(".chip").forEach((button) => {
+      button.classList.toggle("active", state.trainTypes.has(button.dataset.value));
+    });
+    closeTrainPrefixMenu();
+    render();
+  }
+
+  function applyTrainNumber() {
+    const input = $("trainNumber");
+    const value = input.value.replace(/[^0-9]/g, "").slice(0, 4);
+    input.value = value;
+    state.trainDraft = value;
+    state.trainNumber = value;
+    render();
+    const exact = exactTrainByQuery();
+    if (exact && !filteredTrains().some((train) => train.code === exact.code)) {
+      openDrawer(exact.code);
+    }
+  }
+
+  function setSegmentActive(container, value) {
+    container.querySelectorAll("button").forEach((button) => {
+      button.classList.toggle("active", button.dataset.value === value);
+    });
+  }
+
+  $("dateBtn").addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (!$("dateMenu").hidden) closeDateMenu();
+    else openDateMenu();
+  });
+  $("dateMenuClose").addEventListener("click", closeDateMenu);
+
+  $("stationBtn").addEventListener("click", (event) => {
+    event.stopPropagation();
+    closeTrainPrefixMenu();
+    closeDateMenu();
+    const menu = $("stationMenu");
+    if (menu.classList.contains("open")) closeStationMenus();
+    else openStationMenu(menu, $("stationBtn"), $("stationSearch"));
+  });
+
+  $("mobileStationBtn").addEventListener("click", (event) => {
+    event.stopPropagation();
+    closeTrainPrefixMenu();
+    closeDateMenu();
+    const menu = $("mobileStationMenu");
+    if (menu.classList.contains("open")) closeStationMenus();
+    else openStationMenu(menu, $("mobileStationBtn"), $("mobileStationSearch"));
+  });
+
+  $("stationSearch").addEventListener("input", (event) => filterStationList(event.target.value));
+  $("mobileStationSearch").addEventListener("input", (event) => filterStationList(event.target.value));
+  $("stationMenuClose").addEventListener("click", closeStationMenus);
+  $("mobileStationMenuClose").addEventListener("click", closeStationMenus);
+
+  $("trainPrefixBtn").addEventListener("click", (event) => {
+    event.stopPropagation();
+    if ($("trainPrefixMenu").classList.contains("open")) closeTrainPrefixMenu();
+    else openTrainPrefixMenu();
+  });
+
+  $("trainPrefixMenu").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-prefix]");
+    if (!button) return;
+    setTrainPrefix(button.dataset.prefix);
+  });
+
+  $("trainNumber").addEventListener("input", (event) => {
+    const value = event.target.value.replace(/[^0-9]/g, "").slice(0, 4);
+    event.target.value = value;
+    state.trainDraft = value;
+  });
+
+  $("trainNumber").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      applyTrainNumber();
+    }
+  });
+
+  $("trainConfirm").addEventListener("click", applyTrainNumber);
+  $("trainClear").addEventListener("click", () => {
+    const input = $("trainNumber");
+    input.value = "";
+    state.trainDraft = "";
+    state.trainNumber = "";
+    render();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".station-picker")) closeStationMenus();
+    if (!event.target.closest(".train-prefix-picker")) closeTrainPrefixMenu();
+    if (!event.target.closest(".date-field")) closeDateMenu();
+    if (!event.target.closest(".time-field")) closeTimePicker();
+  });
+
+  $("directionSeg").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-value]");
+    if (!button) return;
+    state.direction = button.dataset.value;
+    setSegmentActive($("directionSeg"), state.direction);
+    render();
+  });
+
+  $("stopSeg").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-value]");
+    if (!button) return;
+    state.stopType = button.dataset.value;
+    setSegmentActive($("stopSeg"), state.stopType);
+    render();
+  });
+
+  $("trainTypeChips").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-value]");
+    if (!button) return;
+    const value = button.dataset.value;
+    if (state.trainTypes.has(value)) state.trainTypes.delete(value);
+    else state.trainTypes.add(value);
+    button.classList.toggle("active", state.trainTypes.has(value));
+    if (state.trainTypes.size === 0) {
+      render();
+    } else if (!state.trainTypes.has(state.trainPrefix)) {
+      setTrainPrefix([...state.trainTypes][0]);
+    } else {
+      render();
+    }
+  });
+
+  $("timeStartBtn").addEventListener("click", (event) => {
+    event.stopPropagation();
+    openTimePicker("start");
+  });
+  $("timeEndBtn").addEventListener("click", (event) => {
+    event.stopPropagation();
+    openTimePicker("end");
+  });
+  $("timeMenuClose").addEventListener("click", closeTimePicker);
+
+  $("allDayBtn").addEventListener("click", () => {
+    state.date = defaultDate();
+    const parts = state.date.split("-").map(Number);
+    dateYear = parts[0];
+    dateMonth = parts[1];
+    dateDay = parts[2];
+    buildDayList();
+    markDateOptions();
+    syncDateLabels();
+    state.start = "00:00";
+    state.end = "23:59";
+    syncTimeLabels();
+    closeTimePicker();
+    render();
+  });
+
+  $("nowBtn").addEventListener("click", () => {
+    const now = new Date();
+    state.date = defaultDate();
+    const parts = state.date.split("-").map(Number);
+    dateYear = parts[0];
+    dateMonth = parts[1];
+    dateDay = parts[2];
+    buildDayList();
+    markDateOptions();
+    syncDateLabels();
+    state.start = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+    state.end = "23:59";
+    syncTimeLabels();
+    closeDateMenu();
+    closeTimePicker();
+    render();
+  });
+
+  $("nextBoard").addEventListener("click", (event) => {
+    const item = event.target.closest(".next-item");
+    if (item) openDrawer(item.dataset.code);
+  });
+
+  $("resetBtn").addEventListener("click", resetFilters);
+  $("emptyReset").addEventListener("click", resetFilters);
+
+  function resetFilters() {
+    state.date = defaultDate();
+    state.station = "南京南";
+    state.direction = "all";
+    state.trainTypes = new Set(["G", "D", "C"]);
+    state.stopType = "all";
+    state.start = "00:00";
+    state.end = "23:59";
+    state.trainPrefix = "G";
+    state.trainNumber = "";
+    state.trainDraft = "";
+    const resetDateParts = state.date.split("-").map(Number);
+    dateYear = resetDateParts[0];
+    dateMonth = resetDateParts[1];
+    dateDay = resetDateParts[2];
+    buildDayList();
+    markDateOptions();
+    syncDateLabels();
+    syncTimeLabels();
+    closeDateMenu();
+    closeTimePicker();
+    closeTrainPrefixMenu();
+    setSegmentActive($("directionSeg"), "all");
+    setSegmentActive($("stopSeg"), "all");
+    $("trainTypeChips").querySelectorAll(".chip").forEach((button) => button.classList.add("active"));
+    $("trainPrefixLabel").textContent = "G";
+    $("trainPrefixMenu").querySelectorAll(".station-option").forEach((button) => {
+      button.classList.toggle("active", button.dataset.prefix === "G");
+    });
+    $("trainNumber").value = "";
+    refreshStationMenus();
+    closeStationMenus();
+    render();
+  }
+
+  $("filterToggle").addEventListener("click", () => {
+    const card = $("controlCard");
+    const open = card.classList.toggle("filter-open");
+    $("filterToggle").classList.toggle("active", open);
+    $("filterToggle").textContent = open ? "收起" : "筛选";
+    $("filterToggle").setAttribute("aria-expanded", String(open));
+  });
+
+  $("drawerClose").addEventListener("click", () => closeDrawer(false));
+  $("drawerBack").addEventListener("click", () => {
+    const code = $("drawerBack").dataset.code;
+    if (!code) return;
+    if (drawerHistoryActive && drawerStack.length > 1) {
+      history.back();
+      return;
+    }
+    drawerStack.pop();
+    openDrawer(code, { fromBack: true });
+  });
+  $("emptyDirect").addEventListener("click", () => {
+    const code = $("emptyDirect").dataset.code;
+    if (code) openDrawer(code, { fresh: true });
+  });
+  $("drawer").addEventListener("click", (event) => {
+    const button = event.target.closest(".ops-code[data-code]");
+    if (!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openDrawer(button.dataset.code);
+  });
+  $("drawerMeetBtn").addEventListener("click", () => {
+    const listEl = $("meetList");
+    if (!listEl || !state.selected) return;
+    const opening = listEl.hidden;
+    listEl.hidden = !opening;
+    $("drawerMeetBtn").classList.toggle("open", opening);
+    $("drawerMeetBtn").setAttribute("aria-expanded", String(opening));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if ($("drawer").classList.contains("open")) closeDrawer();
+      closeStationMenus();
+      closeTrainPrefixMenu();
+      closeDateMenu();
+      closeTimePicker();
+    }
+  });
+
+  const query = new URLSearchParams(location.search);
+  const initialStation = query.get("station");
+  if (initialStation && STATIONS.includes(initialStation)) state.station = initialStation;
+  buildStationMenus();
+  [$("stationList"), $("mobileStationList")].forEach(bindStationWheel);
+  refreshStationMenus();
+  buildDateLists();
+  buildTimeLists();
+  syncDateLabels();
+  syncTimeLabels();
+  updateDataNotice();
+  await refreshDates();
+  await initEmuRefresh();
+  render();
+  const initialOpen = query.get("open");
+  if (initialOpen) openDrawer(initialOpen, { fresh: true });
+
+})();
+
+</script>
+</body>
+</html>
