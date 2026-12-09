@@ -2584,7 +2584,7 @@ async function refreshDates() {
         const den = (Ae - As) + (Be - Bs);
         const t = (Be * (Ae - As) + As * (Be - Bs)) / den;
         if (t > Math.max(As, Bs) && t < Math.min(Ae, Be)) {
-          meets.push({ t, c, train: other });
+          meets.push({ t, c, train: other, dir: train.dir });
         }
       }
     });
@@ -2594,7 +2594,10 @@ async function refreshDates() {
 
   function meetRowHTML(item) {
     const clock = clockFromMinute(Math.round(item.t));
-    return `<div class="meet-row"><span class="meet-time">${fmtTime(clock.time, clock.day)}</span><span class="meet-interval">${STATIONS[item.c]}—${STATIONS[item.c + 1]}</span><button type="button" class="ops-code" data-code="${item.train.code}">${displayCode(item.train)}</button></div>`;
+    const a = STATIONS[item.c];
+    const b = STATIONS[item.c + 1];
+    const interval = item.dir === "up" ? `${b}—${a}` : `${a}—${b}`;
+    return `<div class="meet-row"><span class="meet-time">${fmtTime(clock.time, clock.day)}</span><span class="meet-interval">${interval}</span><button type="button" class="ops-code" data-code="${item.train.code}">${displayCode(item.train)}</button></div>`;
   }
 
   function renderMeetPanel(train) {
