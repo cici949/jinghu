@@ -1391,8 +1391,6 @@
   }
   .data-notice{background:#FFF4D6;border:1px solid #E4C36A;color:#6B4E00;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:13px;line-height:1.55}
   .data-notice strong{font-weight:700}
-
-    .date-switch{height:34px;border-radius:8px;border:1px solid #d8dee6;background:#fff;padding:0 8px;font-size:13px;color:#2b3a4a;max-width:112px;}
     </style>
 </head>
 <body>
@@ -1432,7 +1430,6 @@
         <strong id="mobileTotal">4 趟</strong>
         <span id="mobileDetail">停1 · 跨3</span>
       </div>
-      <select id="dateSwitch" class="date-switch" aria-label="数据日期"></select>
       <button class="filter-toggle" id="filterToggle" aria-expanded="false">筛选</button>
     </div>
 
@@ -2208,14 +2205,22 @@
       dateYear = year;
       dateDay = days.includes(dateDay) ? dateDay : nearestDay(days, dateDay);
       buildDayList();
-    } else {
-      if (!availableDays(dateYear, dateMonth).includes(value)) return;
-      dateDay = value;
+      markDateOptions();
+      scrollDateLists();
+      return;
     }
+    if (!availableDays(dateYear, dateMonth).includes(value)) return;
+    dateDay = value;
     state.date = `${dateYear}-${pad2(dateMonth)}-${pad2(dateDay)}`;
     syncDateLabels();
     markDateOptions();
     scrollDateLists();
+    const _tag = state.date.replace(/-/g, "");
+    if (_tag !== DATA_DATE.replace(/-/g, "")) {
+      closeDateMenu();
+      location.href = "./jinghu_" + _tag + ".html";
+      return;
+    }
     render();
   }
 
@@ -3168,22 +3173,6 @@
   const initialOpen = query.get("open");
   if (initialOpen) openDrawer(initialOpen);
 
-  (async function initDateSwitch() {
-    try {
-      const r = await fetch("./dates.json?t=" + Date.now());
-      if (!r.ok) return;
-      const d = await r.json();
-      const tags = (d.dates || []).map((x) => x.tag);
-      const sel = $("dateSwitch");
-      if (!sel || !tags.length) return;
-      const cur = DATA_DATE.replace(/-/g, "");
-      sel.innerHTML = tags.map((tag) => {
-        const label = tag.slice(4, 6) + "-" + tag.slice(6, 8);
-        return `<option value="${tag}"${tag === cur ? " selected" : ""}>${label}</option>`;
-      }).join("");
-      sel.addEventListener("change", () => { location.href = "./jinghu_" + sel.value + ".html"; });
-    } catch (e) {}
-  })();
 })();
 
 </script>
