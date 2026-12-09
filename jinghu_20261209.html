@@ -737,16 +737,20 @@
     border-radius:8px;
     background:#fff;
   }
+  .drawer-meet-list::-webkit-scrollbar{width:4px;}
+  .drawer-meet-list::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:3px;}
+  .drawer-meet-list::-webkit-scrollbar-track{background:transparent;}
   .meet-row{
     display:grid;
     grid-template-columns:60px minmax(0,1fr) auto;
     align-items:center;
     gap:10px;
-    padding:7px 12px;
-    border-bottom:1px dashed var(--line);
+    height:30px;
+    padding:0 8px;
+    border-radius:4px;
     font-size:12px;
   }
-  .meet-row:last-child{border-bottom:1px dashed transparent;}
+  .meet-row:hover{background:var(--surface-2);}
   .meet-time{font-family:var(--mono);color:var(--ink);font-size:12.5px;}
   .meet-interval{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .meet-empty{padding:12px;color:var(--muted);font-size:12px;}
@@ -3432,24 +3436,23 @@ async function refreshDates() {
     $("drawerMeetBtn").classList.toggle("open", opening);
     $("drawerMeetBtn").setAttribute("aria-expanded", String(opening));
   });
-  let lastMeetWheel = 0;
+  let meetAccum = 0;
   $("meetList").addEventListener("wheel", (event) => {
     const listEl = $("meetList");
-    if (listEl.hidden) return;
-    const row = listEl.querySelector(".meet-row");
-    if (!row) return;
+    if (listEl.hidden || !event.deltaY) return;
+    if (listEl.scrollHeight <= listEl.clientHeight) return;
     event.preventDefault();
     event.stopPropagation();
-    const now = Date.now();
-    if (now - lastMeetWheel < 120) return;
-    lastMeetWheel = now;
-    const rowH = row.offsetHeight;
+    meetAccum += event.deltaY;
+    const threshold = event.deltaMode === 1 ? 3 : event.deltaMode === 2 ? 1 : 40;
+    if (Math.abs(meetAccum) < threshold) return;
+    const direction = meetAccum > 0 ? 1 : -1;
+    meetAccum = 0;
+    const rowH = listEl.querySelector(".meet-row")?.offsetHeight || 30;
     listEl.style.maxHeight = `${rowH * 5}px`;
     const maxTop = Math.max(0, listEl.scrollHeight - listEl.clientHeight);
-    const lastIdx = Math.floor(maxTop / rowH);
-    const cur = Math.round(listEl.scrollTop / rowH);
-    const target = Math.max(0, Math.min(cur + (event.deltaY > 0 ? 3 : -3), lastIdx));
-    listEl.scrollTop = target * rowH;
+    const target = Math.round((listEl.scrollTop + direction * rowH * 3) / rowH) * rowH;
+    listEl.scrollTop = Math.max(0, Math.min(maxTop, target));
   }, { passive: false });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
