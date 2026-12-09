@@ -734,7 +734,7 @@
     overflow-y:auto;
     overscroll-behavior:contain;
     scroll-behavior:auto;
-    border:1px solid var(--line);
+    box-shadow:inset 0 0 0 1px var(--line);
     border-radius:8px;
     background:#fff;
   }
@@ -747,7 +747,7 @@
     border-bottom:1px dashed var(--line);
     font-size:12px;
   }
-  .meet-row:last-child{border-bottom:0;}
+  .meet-row:last-child{border-bottom:1px dashed transparent;}
   .meet-time{font-family:var(--mono);color:var(--ink);font-size:12.5px;}
   .meet-interval{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .meet-empty{padding:12px;color:var(--muted);font-size:12px;}
@@ -3443,8 +3443,13 @@ async function refreshDates() {
     const now = Date.now();
     if (now - lastMeetWheel < 120) return;
     lastMeetWheel = now;
-    const step = row.offsetHeight * 3;
-    listEl.scrollTop += event.deltaY > 0 ? step : -step;
+    const rowH = row.offsetHeight;
+    listEl.style.maxHeight = `${rowH * 5}px`;
+    const maxTop = Math.max(0, listEl.scrollHeight - listEl.clientHeight);
+    const lastIdx = Math.floor(maxTop / rowH);
+    const cur = Math.round(listEl.scrollTop / rowH);
+    const target = Math.max(0, Math.min(cur + (event.deltaY > 0 ? 3 : -3), lastIdx));
+    listEl.scrollTop = target * rowH;
   }, { passive: false });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
