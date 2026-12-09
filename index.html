@@ -682,6 +682,52 @@
   .peer-dir{color:var(--muted);font-size:12px;}
   .peer-time{font-family:var(--mono);font-size:12px;color:var(--muted);}
   .drawer-ops-list .peer-time{margin-left:4px;}
+  .drawer-meet{
+    margin-bottom:10px;
+  }
+  .drawer-meet-btn{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:8px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--surface);
+    color:var(--ink);
+    font-family:inherit;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:.04em;
+    cursor:pointer;
+    transition:border-color .15s ease,background .15s ease;
+  }
+  .drawer-meet-btn:hover{border-color:var(--ink);}
+  .drawer-meet-btn.open{border-color:var(--ink);background:#fff;}
+  .drawer-meet-btn .meet-count{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);}
+  .drawer-meet-btn.open .meet-count{color:var(--ink);}
+  .drawer-meet-list{
+    margin-top:8px;
+    max-height:min(46vh,320px);
+    overflow-y:auto;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:#fff;
+  }
+  .meet-row{
+    display:grid;
+    grid-template-columns:60px minmax(0,1fr) auto;
+    align-items:center;
+    gap:10px;
+    padding:7px 12px;
+    border-bottom:1px dashed var(--line);
+    font-size:12px;
+  }
+  .meet-row:last-child{border-bottom:0;}
+  .meet-time{font-family:var(--mono);color:var(--ink);font-size:12.5px;}
+  .meet-interval{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .meet-empty{padding:12px;color:var(--muted);font-size:12px;}
   .drawer-body{
     overflow-y:auto;
     padding:6px 20px 28px;
@@ -1650,6 +1696,13 @@
     <div class="drawer-ops" id="drawerOps"></div>
   </div>
   <div class="drawer-body" id="drawerBody">
+    <div class="drawer-meet" id="drawerMeet">
+      <button type="button" class="drawer-meet-btn" id="drawerMeetBtn" aria-expanded="false">
+        <span>交会详情</span>
+        <span class="meet-count" id="meetCount"></span>
+      </button>
+      <div class="drawer-meet-list" id="meetList" hidden></div>
+    </div>
     <div class="timeline-head">
       <span>车站序列</span>
     </div>
@@ -2475,6 +2528,86 @@ async function refreshDates() {
     return `<div class="drawer-ops-main">${rows}</div><span class="drawer-ops-station">${state.station}</span>`;
   }
 
+  const MEET_GRID = new WeakMap();
+
+  function corridorGrid(train) {
+    if (MEET_GRID.has(train)) return MEET_GRID.get(train);
+    const n = STATIONS.length;
+    const grid = new Array(n).fill(null);
+    train.timeline.forEach((at) => {
+      const idx = STATIONS.indexOf(at.station);
+      if (idx < 0) return;
+      const arr = at.arr ? dayMin(at.arr, at.arrDay) : null;
+      const dep = at.dep ? dayMin(at.dep, at.depDay) : null;
+      const ref = at.ref ? dayMin(at.ref, at.refDay) : null;
+      const enter = dep !== null ? dep : (ref !== null ? ref : arr);
+      const exit = arr !== null ? arr : (ref !== null ? ref : dep);
+      if (enter === null || exit === null) return;
+      grid[idx] = { enter, exit };
+    });
+    const ids = [];
+    for (let i = 0; i < n; i += 1) {
+      if (grid[i]) ids.push(i);
+    }
+    for (let k = 1; k < ids.length; k += 1) {
+      const L = ids[k - 1];
+      const R = ids[k];
+      const kmL = STATION_KM[STATIONS[L]];
+      const kmR = STATION_KM[STATIONS[R]];
+      for (let c = L + 1; c < R; c += 1) {
+        const ratio = (STATION_KM[STATIONS[c]] - kmL) / (kmR - kmL);
+        const t = grid[L].exit + (grid[R].enter - grid[L].exit) * ratio;
+        grid[c] = { enter: t, exit: t };
+      }
+    }
+    MEET_GRID.set(train, grid);
+    return grid;
+  }
+
+  function meetAll(train) {
+    const my = corridorGrid(train);
+    const down = train.dir === "down";
+    const meets = [];
+    TRAINS.forEach((other) => {
+      if (other === train || other.dir === train.dir) return;
+      if (!["G", "D", "C"].includes(other.type)) return;
+      const og = corridorGrid(other);
+      const odown = other.dir === "down";
+      for (let c = 0; c < STATIONS.length - 1; c += 1) {
+        const A0 = my[c], A1 = my[c + 1], B0 = og[c], B1 = og[c + 1];
+        if (!A0 || !A1 || !B0 || !B1) continue;
+        const As = down ? A0.enter : A1.enter;
+        const Ae = down ? A1.exit : A0.exit;
+        const Bs = odown ? B0.enter : B1.enter;
+        const Be = odown ? B1.exit : B0.exit;
+        if (Ae <= As || Be <= Bs) continue;
+        const den = (Ae - As) + (Be - Bs);
+        const t = (Be * (Ae - As) + As * (Be - Bs)) / den;
+        if (t > Math.max(As, Bs) && t < Math.min(Ae, Be)) {
+          meets.push({ t, c, train: other });
+        }
+      }
+    });
+    meets.sort((a, b) => a.t - b.t || a.train.code.localeCompare(b.train.code));
+    return meets;
+  }
+
+  function meetRowHTML(item) {
+    const clock = clockFromMinute(Math.round(item.t));
+    return `<div class="meet-row"><span class="meet-time">${fmtTime(clock.time, clock.day)}</span><span class="meet-interval">${STATIONS[item.c]}—${STATIONS[item.c + 1]}</span><button type="button" class="ops-code" data-code="${item.train.code}">${displayCode(item.train)}</button></div>`;
+  }
+
+  function renderMeetPanel(train) {
+    const listEl = $("meetList");
+    if (!listEl || listEl.dataset.code === train.code) return;
+    const meets = meetAll(train);
+    $("meetCount").textContent = meets.length ? `${meets.length} 次` : "无";
+    listEl.innerHTML = meets.length
+      ? meets.map(meetRowHTML).join("")
+      : '<div class="meet-empty">本车次全程无区间交会</div>';
+    listEl.dataset.code = train.code;
+  }
+
   function dwellMinutes(arr, dep, arrDay, depDay) {
     const a = dayMin(arr, arrDay);
     const d = dayMin(dep, depDay);
@@ -2859,7 +2992,17 @@ async function refreshDates() {
     $("drawerOd").innerHTML = `${train.origin} <span class="t">${fmtTime(train.originTime, train.originDay)}</span><span class="arrow">→</span>${train.dest} <span class="t">${fmtTime(train.destTime, train.destDay)}</span>`;
     $("drawerEmu").textContent = formatEmu(train.emu);
     $("drawerOps").innerHTML = drawerOpsHTML(train);
+    const meetListEl = $("meetList");
+    if (meetListEl) {
+      meetListEl.hidden = true;
+      meetListEl.dataset.code = "";
+      meetListEl.innerHTML = "";
+    }
+    $("drawerMeetBtn").classList.remove("open");
+    $("drawerMeetBtn").setAttribute("aria-expanded", "false");
+    $("meetCount").textContent = "";
     $("timeline").innerHTML = timelineHTML(train);
+    renderMeetPanel(train);
     $("drawerBody").scrollTop = 0;
     renderDrawerBack();
 
@@ -3244,12 +3387,20 @@ async function refreshDates() {
     const code = $("emptyDirect").dataset.code;
     if (code) openDrawer(code, { fresh: true });
   });
-  $("drawerOps").addEventListener("click", (event) => {
+  $("drawer").addEventListener("click", (event) => {
     const button = event.target.closest(".ops-code[data-code]");
     if (!button) return;
     event.preventDefault();
     event.stopPropagation();
     openDrawer(button.dataset.code);
+  });
+  $("drawerMeetBtn").addEventListener("click", () => {
+    const listEl = $("meetList");
+    if (!listEl || !state.selected) return;
+    const opening = listEl.hidden;
+    listEl.hidden = !opening;
+    $("drawerMeetBtn").classList.toggle("open", opening);
+    $("drawerMeetBtn").setAttribute("aria-expanded", String(opening));
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
