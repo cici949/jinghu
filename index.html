@@ -1653,7 +1653,23 @@
     });
   });
   const DATA_DATE = DATA.date;
-  const DATA_DATES = (Array.isArray(DATA.dates) && DATA.dates.length ? DATA.dates.slice() : [DATA_DATE]).sort();
+  let DATA_DATES = (Array.isArray(DATA.dates) && DATA.dates.length ? DATA.dates.slice() : [DATA_DATE]).sort();
+
+async function refreshDates() {
+  try {
+    const r = await fetch("./dates.json", { cache: "no-store" });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (Array.isArray(j.dates) && j.dates.length) {
+      const keys = j.dates.map((x) => {
+        if (typeof x === "string") return x;
+        const t = x.tag || "";
+        return t.length === 8 ? t.slice(0, 4) + "-" + t.slice(4, 6) + "-" + t.slice(6, 8) : "";
+      }).filter(Boolean);
+      if (keys.length) { DATA_DATES = keys.sort(); }
+    }
+  } catch (e) {}
+}
   const LATEST_DATE = DATA_DATES[DATA_DATES.length - 1];
   const shortDate = (key) => key.slice(5);
   const todayKey = () => {
@@ -3168,6 +3184,7 @@
   syncDateLabels();
   syncTimeLabels();
   updateDataNotice();
+  await refreshDates();
   await initEmuRefresh();
   render();
   const initialOpen = query.get("open");
