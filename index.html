@@ -2351,6 +2351,33 @@ async function refreshDates() {
     return { kind: self.kind === "stop" ? "wait" : "pass", peers };
   }
 
+  function reverseRelation(train) {
+    const self = stationRunInfo(train, state.station);
+    if (!self) return null;
+    const peers = [];
+    (STATION_TRAINS.get(state.station) || []).forEach((other) => {
+      if (other === train) return;
+      if (other.dir === train.dir) return;
+      if (!["G", "D", "C"].includes(other.type)) return;
+      const otherInfo = stationRunInfo(other, state.station);
+      if (!otherInfo) return;
+      let time = null;
+      if (self.kind === "pass" && self.time !== null &&
+        otherInfo.kind === "stop" &&
+        otherInfo.start !== null && otherInfo.end !== null &&
+        otherInfo.start <= self.time && self.time <= otherInfo.end) {
+        time = otherInfo.start;
+      } else if (self.kind === "stop" && self.start !== null && self.end !== null && self.end > self.start &&
+        otherInfo.kind === "pass" && otherInfo.time !== null &&
+        otherInfo.time >= self.start && otherInfo.time <= self.end) {
+        time = otherInfo.time;
+      }
+      if (time !== null) peers.push({ train: other, time });
+    });
+    peers.sort((a, b) => a.time - b.time || a.train.code.localeCompare(b.train.code));
+    return { kind: self.kind, peers };
+  }
+
   function stationTimeMinute(train) {
     const info = stationRunInfo(train, state.station);
     if (!info) return null;
@@ -2412,6 +2439,17 @@ async function refreshDates() {
         ? relation.peers.map((peer, index) =>
           `${index ? '<span class="ops-sep">、</span>' : ""}<button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button>`
         ).join("")
+        : '<span class="ops-empty">无</span>';
+      html += `<div class="drawer-ops-row"><span class="drawer-ops-label">${label}：</span><span class="drawer-ops-list">${codes}</span><span class="drawer-ops-hint">${state.station}</span></div>`;
+    }
+    const reverse = reverseRelation(train);
+    if (reverse) {
+      const label = reverse.kind === "pass" ? "对面停站" : "对面通过";
+      const codes = reverse.peers.length
+        ? reverse.peers.map((peer, index) => {
+          const clock = clockFromMinute(peer.time);
+          return `${index ? '<span class="ops-sep">、</span>' : ""}<button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button><span class="peer-time">${fmtTime(clock.time, clock.day)}</span>`;
+        }).join("")
         : '<span class="ops-empty">无</span>';
       html += `<div class="drawer-ops-row"><span class="drawer-ops-label">${label}：</span><span class="drawer-ops-list">${codes}</span><span class="drawer-ops-hint">${state.station}</span></div>`;
     }
@@ -2627,14 +2665,14 @@ async function refreshDates() {
   $("list").addEventListener("click", (event) => {
     const card = event.target.closest(".train-card");
     if (!card || !card.dataset.code) return;
-    openDrawer(card.dataset.code);
+    openDrawer(card.dataset.code, { fresh: true });
   });
   $("list").addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== " ") return;
     const card = event.target.closest(".train-card");
     if (!card || !card.dataset.code) return;
     event.preventDefault();
-    openDrawer(card.dataset.code);
+    openDrawer(card.dataset.code, { fresh: true });
   });
 
   function badgeText(item) {
@@ -2743,6 +2781,8 @@ async function refreshDates() {
   }
 
   let drawerHistoryActive = false;
+  let closingHistory = false;
+  let lastDrawerCloseAt = 0;
   let drawerStack = [];
 
   function renderDrawerBack() {
@@ -2775,6 +2815,14 @@ async function refreshDates() {
       drawerStack = [train.code];
       drawerHistoryActive = true;
       history.pushState({ drawer: true, depth: 1 }, "");
+    } else if (options.fresh) {
+      drawerStack = [train.code];
+      if (drawerHistoryActive) {
+        history.replaceState({ drawer: true, depth: 1 }, "");
+      } else {
+        drawerHistoryActive = true;
+        history.pushState({ drawer: true, depth: 1 }, "");
+      }
     } else if (!options.fromBack) {
       const current = drawerStack[drawerStack.length - 1];
       if (current !== train.code) {
@@ -2818,22 +2866,39 @@ async function refreshDates() {
     render();
     if (!fromPopState && wasOpen && drawerHistoryActive) {
       drawerHistoryActive = false;
-      if (depth > 0) history.go(-depth);
+      if (depth > 0) {
+        closingHistory = true;
+        lastDrawerCloseAt = Date.now();
+        history.go(-depth);
+      }
     } else if (fromPopState) {
       drawerHistoryActive = false;
     }
   }
 
-  window.addEventListener("popstate", () => {
+  window.addEventListener("popstate", (event) => {
     const drawer = $("drawer");
-    if (!drawer.classList.contains("open")) return;
-    if (drawerStack.length > 1) {
-      drawerStack.pop();
-      openDrawer(drawerStack[drawerStack.length - 1], { fromBack: true });
-    } else {
-      drawerHistoryActive = false;
-      closeDrawer(true);
+    if (!drawer.classList.contains("open")) {
+      closingHistory = false;
+      return;
     }
+    const stateIsDrawer = Boolean(event.state && event.state.drawer);
+    if (stateIsDrawer) {
+      if (drawerStack.length > 1) {
+        drawerStack.pop();
+        openDrawer(drawerStack[drawerStack.length - 1], { fromBack: true });
+      }
+      return;
+    }
+    if (closingHistory && Date.now() - lastDrawerCloseAt < 3000) {
+      closingHistory = false;
+      drawerHistoryActive = true;
+      history.pushState({ drawer: true, depth: drawerStack.length || 1 }, "");
+      return;
+    }
+    closingHistory = false;
+    drawerHistoryActive = false;
+    closeDrawer(true);
   });
 
   window.addEventListener("resize", () => {
@@ -3159,7 +3224,7 @@ async function refreshDates() {
   });
   $("emptyDirect").addEventListener("click", () => {
     const code = $("emptyDirect").dataset.code;
-    if (code) openDrawer(code);
+    if (code) openDrawer(code, { fresh: true });
   });
   $("drawerOps").addEventListener("click", (event) => {
     const button = event.target.closest(".ops-code[data-code]");
@@ -3193,7 +3258,7 @@ async function refreshDates() {
   await initEmuRefresh();
   render();
   const initialOpen = query.get("open");
-  if (initialOpen) openDrawer(initialOpen);
+  if (initialOpen) openDrawer(initialOpen, { fresh: true });
 
 })();
 
