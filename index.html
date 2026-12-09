@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1637,7 +1637,7 @@
 
 <script id="dataPackage" src="./DATA.js"></script>
 <script>
-(function(){
+(async function(){
   "use strict";
 
   const DATA = window.__PAGE_DATA__;
@@ -1804,7 +1804,7 @@
     updateEmuStatus();
     const button = $("emuRefreshBtn");
     if (button) button.addEventListener("click", () => refreshEmu(true));
-    refreshEmu(false);
+    return refreshEmu(false);
   }
   const displayCode = (train) => {
     const codes = train.codes || [train.code, ...(train.aliases || [])];
@@ -1942,7 +1942,7 @@
     $("timeEndBtn").setAttribute("aria-expanded", String(kind === "end"));
     menu.hidden = false;
     markTimeOptions();
-    setTimeout(() => {
+    setTimeout(async () => {
       scrollSelectedTime();
       updateTimeScrollbars();
     }, 0);
@@ -3160,10 +3160,10 @@
   syncDateLabels();
   syncTimeLabels();
   updateDataNotice();
+  await initEmuRefresh();
   render();
   const initialOpen = query.get("open");
   if (initialOpen) openDrawer(initialOpen);
-  initEmuRefresh();
 })();
 
 </script>
