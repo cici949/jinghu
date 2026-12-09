@@ -734,8 +734,9 @@
     overflow-y:auto;
     overscroll-behavior:contain;
     scroll-behavior:auto;
+    border:1px solid var(--line);
     border-radius:8px;
-    background:#fff;
+    background:var(--surface);
   }
   .drawer-meet-list::-webkit-scrollbar{width:4px;}
   .drawer-meet-list::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:3px;}
@@ -3431,7 +3432,7 @@ async function refreshDates() {
     listEl.hidden = !opening;
     if (opening) {
       const row = listEl.querySelector(".meet-row");
-      if (row) listEl.style.maxHeight = `${row.offsetHeight * 5}px`;
+      if (row) listEl.style.maxHeight = `${row.offsetHeight * 5 + 2}px`;
     }
     $("drawerMeetBtn").classList.toggle("open", opening);
     $("drawerMeetBtn").setAttribute("aria-expanded", String(opening));
@@ -3449,7 +3450,7 @@ async function refreshDates() {
     const direction = meetAccum > 0 ? 1 : -1;
     meetAccum = 0;
     const rowH = listEl.querySelector(".meet-row")?.offsetHeight || 30;
-    listEl.style.maxHeight = `${rowH * 5}px`;
+    listEl.style.maxHeight = `${rowH * 5 + 2}px`;
     const maxTop = Math.max(0, listEl.scrollHeight - listEl.clientHeight);
     const target = Math.round((listEl.scrollTop + direction * rowH * 3) / rowH) * rowH;
     listEl.scrollTop = Math.max(0, Math.min(maxTop, target));
