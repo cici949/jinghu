@@ -732,6 +732,8 @@
   .drawer-meet-list{
     margin-top:8px;
     overflow-y:auto;
+    overscroll-behavior:contain;
+    scroll-behavior:auto;
     border:1px solid var(--line);
     border-radius:8px;
     background:#fff;
@@ -1833,7 +1835,7 @@ async function refreshDates() {
   function updateEmuStatus() {
     if (!EMU_URL) return;
     if (!EMU_COMPLETE && !hasEmuData()) {
-      setEmuStatus(BUILD_STATUS === "skeleton" ? "初版页面 · 车底更新中" : "车底更新中（未定版）");
+      setEmuStatus("车底更新中");
       return;
     }
     setEmuStatus(emuLastUpdated ? `车底更新于 ${emuTimeLabel(emuLastUpdated)}` : "车底未更新");
@@ -1888,7 +1890,7 @@ async function refreshDates() {
     emuLoading = true;
     const button = $("emuRefreshBtn");
     if (button) button.disabled = true;
-    setEmuStatus("车底更新中…");
+    setEmuStatus("车底更新中");
     try {
       const sep = EMU_URL.includes("?") ? "&" : "?";
       const response = await fetch(`${EMU_URL}${sep}v=${now}`, { cache: "no-store" });
@@ -1897,7 +1899,7 @@ async function refreshDates() {
       const changed = applyEmuSnapshot(snapshot);
       const label = emuTimeLabel(emuLastUpdated);
       if (!EMU_COMPLETE && !hasEmuData()) {
-        setEmuStatus(changed ? `车底更新中 · 本次补到 ${changed} 趟` : "初版页面 · 车底更新中");
+        setEmuStatus("车底更新中");
       } else {
         setEmuStatus(`车底更新于 ${label}`);
       }
@@ -3430,12 +3432,17 @@ async function refreshDates() {
     $("drawerMeetBtn").classList.toggle("open", opening);
     $("drawerMeetBtn").setAttribute("aria-expanded", String(opening));
   });
+  let lastMeetWheel = 0;
   $("meetList").addEventListener("wheel", (event) => {
     const listEl = $("meetList");
     if (listEl.hidden) return;
     const row = listEl.querySelector(".meet-row");
     if (!row) return;
     event.preventDefault();
+    event.stopPropagation();
+    const now = Date.now();
+    if (now - lastMeetWheel < 120) return;
+    lastMeetWheel = now;
     const step = row.offsetHeight * 3;
     listEl.scrollTop += event.deltaY > 0 ? step : -step;
   }, { passive: false });
