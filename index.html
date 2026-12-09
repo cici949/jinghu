@@ -1714,9 +1714,9 @@ async function refreshDates() {
     if (!parts.length) return "UNKNOWN";
     const parsed = parts.map((p) => p.match(/^(.+)-([0-9]+)$/));
     if (parsed.every(Boolean) && parsed.every((p) => p[1] === parsed[0][1])) {
-      return `${parsed[0][1]}–${parsed.map((p) => p[2]).join("&")}`;
+      return `${parsed[0][1]}·${parsed.map((p) => p[2]).join("&")}`;
     }
-    return parts.join("&").replace(/-/g, "–");
+    return parts.join("&").replace(/-([0-9]+)(?=(&|$))/g, "·$1");
   };
   const EMU_URL = (DATA.meta && DATA.meta.emuUrl) || "";
   let emuLastUpdated = (DATA.meta && DATA.meta.emuBuiltAt) || "";
