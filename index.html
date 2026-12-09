@@ -535,6 +535,7 @@
 
   /* ===== 页脚 ===== */
   .footer{
+    text-align:center;
     margin-top:34px;
     border-top:1px solid var(--line);
     padding-top:13px;
@@ -1713,9 +1714,9 @@ async function refreshDates() {
     if (!parts.length) return "UNKNOWN";
     const parsed = parts.map((p) => p.match(/^(.+)-([0-9]+)$/));
     if (parsed.every(Boolean) && parsed.every((p) => p[1] === parsed[0][1])) {
-      return `${parsed[0][1]}-${parsed.map((p) => p[2]).join("&")}`;
+      return `${parsed[0][1]}–${parsed.map((p) => p[2]).join("&")}`;
     }
-    return parts.join("&");
+    return parts.join("&").replace(/-/g, "–");
   };
   const EMU_URL = (DATA.meta && DATA.meta.emuUrl) || "";
   let emuLastUpdated = (DATA.meta && DATA.meta.emuBuiltAt) || "";
@@ -1803,7 +1804,7 @@ async function refreshDates() {
       if (!EMU_COMPLETE && !hasEmuData()) {
         setEmuStatus(changed ? `车底更新中 · 本次补到 ${changed} 趟` : "初版页面 · 车底更新中");
       } else {
-        setEmuStatus(changed ? `车底更新于 ${label} · ${changed} 趟` : `车底更新于 ${label} · 已是最新`);
+        setEmuStatus(`车底更新于 ${label}`);
       }
     } catch (error) {
       setEmuStatus(location.protocol === "file:" ? "本地文件模式：车底需 HTTP 访问" : "车底快照暂不可用", true);
