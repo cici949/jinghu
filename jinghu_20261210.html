@@ -2570,30 +2570,33 @@ async function refreshDates() {
     return time === null ? null : { time, kind: "stop" };
   }
 
+  function neighborCommonSide(a, b, stationName, side) {
+    if (a.dir !== b.dir) return null;
+    const ia = neighborRouteIndex(a, stationName);
+    const ib = neighborRouteIndex(b, stationName);
+    if (ia < 0 || ib < 0) return null;
+    const step = a.dir === "up" ? -1 : 1;
+    const delta = side === "pre" ? -step : step;
+    const phase = side === "pre" ? "post" : "pre";
+    const limit = side === "pre"
+      ? Math.min(step > 0 ? ia : a.routeStations.length - 1 - ia, step > 0 ? ib : b.routeStations.length - 1 - ib)
+      : Math.min(step > 0 ? a.routeStations.length - 1 - ia : ia, step > 0 ? b.routeStations.length - 1 - ib : ib);
+    for (let k = 1; k <= limit; k += 1) {
+      const sa = a.routeStations[ia + delta * k];
+      const sb = b.routeStations[ib + delta * k];
+      if (!sa || sa !== sb) continue;
+      const ea = neighborEventAt(a, sa, phase);
+      const eb = neighborEventAt(b, sb, phase);
+      if (ea && eb && ea.time !== eb.time) return ea.time - eb.time;
+    }
+    return null;
+  }
+
   function neighborTieOrder(a, b, stationName, phase) {
-    const prevA = neighborSideStation(a.train, stationName, "pre");
-    const prevB = neighborSideStation(b.train, stationName, "pre");
-    let prev = null;
-    if (prevA && prevA === prevB) {
-      const ea = neighborEventAt(a.train, prevA, "post");
-      const eb = neighborEventAt(b.train, prevB, "post");
-      if (ea && eb && ea.time !== eb.time) prev = ea.time - eb.time;
-    }
-    const nextA = neighborSideStation(a.train, stationName, "post");
-    const nextB = neighborSideStation(b.train, stationName, "post");
-    let next = null;
-    if (nextA && nextA === nextB) {
-      const ea = neighborEventAt(a.train, nextA, "pre");
-      const eb = neighborEventAt(b.train, nextB, "pre");
-      if (ea && eb && ea.time !== eb.time) next = ea.time - eb.time;
-    }
-    if (prev !== null && next !== null) {
-      if (Math.sign(prev) === Math.sign(next)) return prev;
-      return 0;
-    }
-    if (phase === "pre" && prev !== null) return prev;
-    if (phase === "post" && next !== null) return next;
-    return prev !== null ? prev : (next !== null ? next : 0);
+    const primary = neighborCommonSide(a.train, b.train, stationName, phase);
+    if (primary !== null) return primary;
+    const fallback = neighborCommonSide(a.train, b.train, stationName, phase === "pre" ? "post" : "pre");
+    return fallback !== null ? fallback : 0;
   }
 
   function neighborBoardAt(stationName, phase, side, dir) {
