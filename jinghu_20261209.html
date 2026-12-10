@@ -2570,6 +2570,32 @@ async function refreshDates() {
     return time === null ? null : { time, kind: "stop" };
   }
 
+  function neighborTieOrder(a, b, stationName, phase) {
+    const prevA = neighborSideStation(a.train, stationName, "pre");
+    const prevB = neighborSideStation(b.train, stationName, "pre");
+    let prev = null;
+    if (prevA && prevA === prevB) {
+      const ea = neighborEventAt(a.train, prevA, "post");
+      const eb = neighborEventAt(b.train, prevB, "post");
+      if (ea && eb && ea.time !== eb.time) prev = ea.time - eb.time;
+    }
+    const nextA = neighborSideStation(a.train, stationName, "post");
+    const nextB = neighborSideStation(b.train, stationName, "post");
+    let next = null;
+    if (nextA && nextA === nextB) {
+      const ea = neighborEventAt(a.train, nextA, "pre");
+      const eb = neighborEventAt(b.train, nextB, "pre");
+      if (ea && eb && ea.time !== eb.time) next = ea.time - eb.time;
+    }
+    if (prev !== null && next !== null) {
+      if (Math.sign(prev) === Math.sign(next)) return prev;
+      return 0;
+    }
+    if (phase === "pre" && prev !== null) return prev;
+    if (phase === "post" && next !== null) return next;
+    return prev !== null ? prev : (next !== null ? next : 0);
+  }
+
   function neighborBoardAt(stationName, phase, side, dir) {
     const board = [];
     (STATION_TRAINS.get(stationName) || []).forEach((other) => {
@@ -2581,13 +2607,17 @@ async function refreshDates() {
       if (!event) return;
       board.push({ train: other, time: event.time, kind: event.kind });
     });
-    board.sort((a, b) =>
-      a.time - b.time ||
-      (a.kind === b.kind ? 0 : phase === "pre"
-        ? (a.kind === "stop" ? -1 : 1)
-        : (a.kind === "pass" ? -1 : 1)) ||
-      a.train.code.localeCompare(b.train.code)
-    );
+    board.sort((a, b) => {
+      const dt = a.time - b.time;
+      if (dt) return dt;
+      if (a.kind !== b.kind) {
+        return phase === "pre"
+          ? (a.kind === "stop" ? -1 : 1)
+          : (a.kind === "pass" ? -1 : 1);
+      }
+      const tie = neighborTieOrder(a, b, stationName, phase);
+      return tie || a.train.code.localeCompare(b.train.code);
+    });
     return board;
   }
 
