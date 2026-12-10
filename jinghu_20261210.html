@@ -2374,6 +2374,12 @@ async function refreshDates() {
     scrollDateLists();
   }
 
+  function passMinutes(at) {
+    const sec = Number(at && at.refSec);
+    if (Number.isFinite(sec)) return sec / 60;
+    return dayMin(at.ref, at.refDay);
+  }
+
   function atFor(train, stationName) {
     const node = train.timeline.find((n) => n.station === stationName);
     if (!node) return null;
@@ -2383,6 +2389,7 @@ async function refreshDates() {
         status: "pass",
         ref: node.ref || null,
         refDay: node.refDay || 0,
+        refSec: Number.isFinite(Number(node.refSec)) ? Number(node.refSec) : null,
         prev: node.prev || "",
         next: node.next || "",
         note: node.note || ""
@@ -2441,7 +2448,7 @@ async function refreshDates() {
         at
       };
     } else if (at && at.status === "pass" && at.ref) {
-      result = { kind: "pass", time: dayMin(at.ref, at.refDay), at };
+      result = { kind: "pass", time: passMinutes(at), at };
     }
     runInfoCache.set(train.code, result);
     return result;
@@ -2536,7 +2543,8 @@ async function refreshDates() {
     if (minute === null) return null;
     const day = Math.floor(minute / 1440);
     const rest = ((minute % 1440) + 1440) % 1440;
-    return { time: `${pad2(Math.floor(rest / 60))}:${pad2(rest % 60)}`, day };
+    const shown = Math.floor(rest);
+    return { time: `${pad2(Math.floor(shown / 60))}:${pad2(shown % 60)}`, day };
   }
 
   function neighborRouteIndex(train, stationName) {
@@ -2561,7 +2569,7 @@ async function refreshDates() {
     const at = atFor(train, stationName);
     if (!at) return null;
     if (at.status === "pass") {
-      const time = dayMin(at.ref, at.refDay);
+      const time = passMinutes(at);
       return time === null ? null : { time, kind: "pass" };
     }
     const time = phase === "pre"
@@ -2742,7 +2750,7 @@ async function refreshDates() {
       if (idx < 0) return;
       const arr = at.arr ? dayMin(at.arr, at.arrDay) : null;
       const dep = at.dep ? dayMin(at.dep, at.depDay) : null;
-      const ref = at.ref ? dayMin(at.ref, at.refDay) : null;
+      const ref = at.ref ? passMinutes(at) : null;
       const enter = dep !== null ? dep : (ref !== null ? ref : arr);
       const exit = arr !== null ? arr : (ref !== null ? ref : dep);
       if (enter === null || exit === null) return;
@@ -2881,7 +2889,7 @@ async function refreshDates() {
       return [dayMin(at.arr, at.arrDay), dayMin(at.dep, at.depDay)];
     }
     if (at.status === "pass" && at.ref) {
-      const m = dayMin(at.ref, at.refDay);
+      const m = passMinutes(at);
       return [m, m];
     }
     return null;
@@ -2891,7 +2899,7 @@ async function refreshDates() {
     const at = atFor(train, state.station);
     if (!at) return null;
     if (at.status === "stop") return dayMin(at.arr, at.arrDay);
-    if (at.status === "pass") return dayMin(at.ref, at.refDay);
+    if (at.status === "pass") return passMinutes(at);
     return null;
   }
 
@@ -2956,7 +2964,7 @@ async function refreshDates() {
       if (at.status === "stop") {
         time = at.kind === "origin" ? dayMin(at.dep, at.depDay) : dayMin(at.arr, at.arrDay);
       } else if (at.status === "pass" && at.ref) {
-        time = dayMin(at.ref, at.refDay);
+        time = passMinutes(at);
       }
       if (time === null || time < reference) return;
       rows[at.status].push({ train, at, time });
@@ -3096,13 +3104,13 @@ async function refreshDates() {
 
   function stationEntryMinute(at) {
     if (at.status === "stop" || at.status === "dest") return dayMin(at.arr, at.arrDay);
-    if (at.status === "pass") return dayMin(at.ref, at.refDay);
+    if (at.status === "pass") return passMinutes(at);
     return null;
   }
 
   function stationExitMinute(at) {
     if (at.status === "stop" || at.status === "origin") return dayMin(at.dep, at.depDay);
-    if (at.status === "pass") return dayMin(at.ref, at.refDay);
+    if (at.status === "pass") return passMinutes(at);
     return null;
   }
 
@@ -3116,7 +3124,8 @@ async function refreshDates() {
     const toKm = STATION_KM[toStation.station];
     const km = (typeof fromKm === "number" && typeof toKm === "number") ? Math.abs(toKm - fromKm) : null;
     const approx = fromStation.status === "pass" || toStation.status === "pass";
-    return `<div class="tl-seg" data-seg="${index}"><span aria-hidden="true"></span><div class="tl-seg-rail"></div><div class="tl-seg-body">运行${approx ? "约" : ""} ${run} 分${km === null ? "" : `，${km} km`}</div></div>`;
+    const runText = Math.abs(run - Math.round(run)) < 0.05 ? String(Math.round(run)) : run.toFixed(1);
+    return `<div class="tl-seg" data-seg="${index}"><span aria-hidden="true"></span><div class="tl-seg-rail"></div><div class="tl-seg-body">运行${approx ? "约" : ""} ${runText} 分${km === null ? "" : `，${km} km`}</div></div>`;
   }
 
   function timelineHTML(train) {
