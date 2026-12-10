@@ -3342,7 +3342,6 @@ async function refreshDates() {
   $("timeMenuClose").addEventListener("click", closeTimePicker);
 
   $("allDayBtn").addEventListener("click", () => {
-    state.date = defaultDate();
     const parts = state.date.split("-").map(Number);
     dateYear = parts[0];
     dateMonth = parts[1];
@@ -3359,7 +3358,6 @@ async function refreshDates() {
 
   $("nowBtn").addEventListener("click", () => {
     const now = new Date();
-    state.date = defaultDate();
     const parts = state.date.split("-").map(Number);
     dateYear = parts[0];
     dateMonth = parts[1];
