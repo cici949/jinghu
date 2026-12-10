@@ -689,6 +689,17 @@
   .peer-side{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
   .peer-dir{color:var(--muted);font-size:12px;}
   .peer-time{font-family:var(--mono);font-size:12px;color:var(--muted);}
+  .drawer-peer-block{display:flex;flex-direction:column;gap:4px;min-width:0;}
+  .drawer-peer-row{
+    display:grid;
+    grid-template-columns:2.4em minmax(0,1fr);
+    align-items:center;
+    column-gap:6px;
+    min-height:27px;
+  }
+  .drawer-peer-key{color:var(--muted);font-size:12px;text-align:right;white-space:nowrap;}
+  .drawer-peer-chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;}
+  .peer-arrow{color:var(--faint);font-size:12px;line-height:1;padding:0 1px;}
   .drawer-ops-list .peer-time{margin-left:4px;}
   .drawer-meet{
     margin-top:10px;
@@ -2526,45 +2537,104 @@ async function refreshDates() {
     return { time: `${pad2(Math.floor(rest / 60))}:${pad2(rest % 60)}`, day };
   }
 
-  function sameDirectionNeighbors(train) {
-    if (!onJinghuAt(train, state.station)) return null;
-    const selected = stationTimeMinute(train);
-    if (selected === null) return null;
-    const board = (STATION_TRAINS.get(state.station) || [])
-      .filter((other) => other.dir === train.dir)
-      .map((other) => ({ train: other, minute: stationTimeMinute(other) }))
-      .filter((item) => item.minute !== null)
-      .sort((a, b) => a.minute - b.minute || a.train.code.localeCompare(b.train.code));
-    const index = board.findIndex((item) => item.train.code === train.code);
-    if (index < 0) return null;
-    let prev = null;
-    let next = null;
-    for (let i = index - 1; i >= 0; i -= 1) {
-      if (board[i].minute < selected) {
-        prev = board[i];
-        break;
-      }
-    }
-    for (let i = index + 1; i < board.length; i += 1) {
-      if (board[i].minute > selected) {
-        next = board[i];
-        break;
-      }
-    }
-    return { prev, next };
+  function neighborRouteIndex(train, stationName) {
+    if (!Array.isArray(train.routeStations)) return -1;
+    return train.routeStations.indexOf(stationName);
   }
 
-  function peerPart(peer, label) {
-    if (!peer) return `<span class="peer-side"><span class="peer-dir">${label}</span><span class="ops-empty">无</span></span>`;
-    const clock = clockFromMinute(peer.minute);
-    return `<span class="peer-side"><span class="peer-dir">${label}</span><button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button><span class="peer-time">${fmtTime(clock.time, clock.day)}</span></span>`;
+  function neighborSideStation(train, stationName, side) {
+    const index = neighborRouteIndex(train, stationName);
+    if (index < 0) return null;
+    const step = train.dir === "up" ? -1 : 1;
+    const target = side === "pre" ? index - step : index + step;
+    if (target < 0 || target >= train.routeStations.length) return null;
+    return train.routeStations[target];
+  }
+
+  function neighborHasSide(train, stationName, side) {
+    return Boolean(neighborSideStation(train, stationName, side));
+  }
+
+  function neighborEventAt(train, stationName, phase) {
+    const at = atFor(train, stationName);
+    if (!at) return null;
+    if (at.status === "pass") {
+      const time = dayMin(at.ref, at.refDay);
+      return time === null ? null : { time, kind: "pass" };
+    }
+    const time = phase === "pre"
+      ? dayMin(at.arr, at.arrDay)
+      : dayMin(at.dep, at.depDay);
+    return time === null ? null : { time, kind: "stop" };
+  }
+
+  function neighborBoardAt(stationName, phase, side, dir) {
+    const board = [];
+    (STATION_TRAINS.get(stationName) || []).forEach((other) => {
+      if (other.dir !== dir) return;
+      if (!["G", "D", "C"].includes(other.type)) return;
+      if (!onJinghuAt(other, stationName)) return;
+      if (!neighborHasSide(other, stationName, side)) return;
+      const event = neighborEventAt(other, stationName, phase);
+      if (!event) return;
+      board.push({ train: other, time: event.time, kind: event.kind });
+    });
+    board.sort((a, b) =>
+      a.time - b.time ||
+      (a.kind === b.kind ? 0 : a.kind === "pass" ? -1 : 1) ||
+      a.train.code.localeCompare(b.train.code)
+    );
+    return board;
+  }
+
+  function neighborAt(board, train, direction) {
+    const index = board.findIndex((item) => item.train.code === train.code);
+    if (index < 0) return null;
+    if (direction === "front") return index > 0 ? board[index - 1] : null;
+    return index + 1 < board.length ? board[index + 1] : null;
+  }
+
+  function sameDirectionNeighbors(train) {
+    if (!onJinghuAt(train, state.station)) return null;
+    const result = {
+      front: { before: null, after: null },
+      rear: { before: null, after: null }
+    };
+    if (neighborHasSide(train, state.station, "pre")) {
+      const beforeBoard = neighborBoardAt(state.station, "pre", "pre", train.dir);
+      result.front.before = neighborAt(beforeBoard, train, "front");
+      const previousStation = neighborSideStation(train, state.station, "pre");
+      if (previousStation) {
+        const previousAfterBoard = neighborBoardAt(previousStation, "post", "post", train.dir);
+        result.rear.before = neighborAt(previousAfterBoard, train, "rear");
+      }
+    }
+    if (neighborHasSide(train, state.station, "post")) {
+      const afterBoard = neighborBoardAt(state.station, "post", "post", train.dir);
+      result.front.after = neighborAt(afterBoard, train, "front");
+      result.rear.after = neighborAt(afterBoard, train, "rear");
+    }
+    return result;
+  }
+
+  function peerCodeHTML(peer) {
+    if (!peer) return '<span class="ops-empty">无</span>';
+    return `<button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button>`;
+  }
+
+  function peerChainHTML(before, after) {
+    if (!before && !after) return '<span class="ops-empty">无</span>';
+    return `${peerCodeHTML(before)}<span class="peer-arrow">→</span>${peerCodeHTML(after)}`;
   }
 
   function drawerPeersHTML(train) {
     const neighbors = sameDirectionNeighbors(train);
-    const prev = neighbors ? neighbors.prev : null;
-    const next = neighbors ? neighbors.next : null;
-    return `<div class="drawer-ops-row"><span class="drawer-ops-label">同向邻车：</span>${peerPart(prev, "前")}${peerPart(next, "后")}</div>`;
+    const front = neighbors ? neighbors.front : { before: null, after: null };
+    const rear = neighbors ? neighbors.rear : { before: null, after: null };
+    return `<div class="drawer-peer-block">
+      <div class="drawer-peer-row"><span class="drawer-peer-key">前：</span><span class="drawer-peer-chain">${peerChainHTML(front.before, front.after)}</span></div>
+      <div class="drawer-peer-row"><span class="drawer-peer-key">后：</span><span class="drawer-peer-chain">${peerChainHTML(rear.before, rear.after)}</span></div>
+    </div>`;
   }
 
   function opsPeersHTML(peers) {
