@@ -2449,7 +2449,8 @@ async function refreshDates() {
     if (!onJinghuAt(train, state.station)) return null;
     const self = stationRunInfo(train, state.station);
     if (!self) return null;
-    const peers = [];
+    const waitPeers = [];
+    const passPeers = [];
     (STATION_TRAINS.get(state.station) || []).forEach((other) => {
       if (other === train) return;
       if (other.dir !== train.dir) return;
@@ -2457,27 +2458,30 @@ async function refreshDates() {
       if (!onJinghuAt(other, state.station)) return;
       const otherInfo = stationRunInfo(other, state.station);
       if (!otherInfo) return;
-      let time = null;
       if (self.kind === "stop") {
         if (self.start !== null && self.end !== null && self.end > self.start) {
-          if (otherInfo.kind === "pass" && otherInfo.time > self.start && otherInfo.time < self.end) {
-            time = otherInfo.time;
+          if (otherInfo.kind === "pass" && otherInfo.time > self.start && otherInfo.time <= self.end) {
+            waitPeers.push({ train: other, time: otherInfo.time });
           } else if (otherInfo.kind === "stop" &&
-            otherInfo.start !== null && otherInfo.end !== null &&
-            otherInfo.start > self.start && otherInfo.end < self.end) {
-            time = otherInfo.start;
+            otherInfo.start !== null && otherInfo.end !== null) {
+            if (otherInfo.start > self.start && otherInfo.end < self.end) {
+              waitPeers.push({ train: other, time: otherInfo.start });
+            } else if (self.start > otherInfo.start && self.end < otherInfo.end) {
+              passPeers.push({ train: other, time: self.start });
+            }
           }
         }
       } else if (self.kind === "pass" && self.time !== null &&
         otherInfo.kind === "stop" &&
         otherInfo.start !== null && otherInfo.end !== null &&
-        otherInfo.start < self.time && self.time < otherInfo.end) {
-        time = otherInfo.start;
+        otherInfo.start < self.time && self.time <= otherInfo.end) {
+        passPeers.push({ train: other, time: self.time });
       }
-      if (time !== null) peers.push({ train: other, time });
     });
-    peers.sort((a, b) => a.time - b.time || a.train.code.localeCompare(b.train.code));
-    return { kind: self.kind === "stop" ? "wait" : "pass", peers };
+    [waitPeers, passPeers].forEach((peers) =>
+      peers.sort((a, b) => a.time - b.time || a.train.code.localeCompare(b.train.code))
+    );
+    return { selfKind: self.kind, waitPeers, passPeers };
   }
 
   function reverseRelation(train) {
@@ -2563,17 +2567,30 @@ async function refreshDates() {
     return `<div class="drawer-ops-row"><span class="drawer-ops-label">同向邻车：</span>${peerPart(prev, "前")}${peerPart(next, "后")}</div>`;
   }
 
+  function opsPeersHTML(peers) {
+    return peers.length
+      ? peers.map((peer, index) =>
+        `${index ? '<span class="ops-sep">、</span>' : ""}<button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button>`
+      ).join("")
+      : '<span class="ops-empty">无</span>';
+  }
+
   function drawerOpsHTML(train) {
     const relation = overtakeRelation(train);
     let rows = "";
     if (relation) {
-      const label = relation.kind === "wait" ? "同向待避" : "同向踩车";
-      const codes = relation.peers.length
-        ? relation.peers.map((peer, index) =>
-          `${index ? '<span class="ops-sep">、</span>' : ""}<button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button>`
-        ).join("")
-        : '<span class="ops-empty">无</span>';
-      rows += `<div class="drawer-ops-row"><span class="drawer-ops-label">${label}：</span><span class="drawer-ops-list">${codes}</span></div>`;
+      const groups = [];
+      if (relation.waitPeers.length) groups.push({ label: "同向待避", peers: relation.waitPeers });
+      if (relation.passPeers.length) groups.push({ label: "同向踩车", peers: relation.passPeers });
+      if (!groups.length) {
+        groups.push({
+          label: relation.selfKind === "stop" ? "同向待避" : "同向踩车",
+          peers: []
+        });
+      }
+      groups.forEach((group) => {
+        rows += `<div class="drawer-ops-row"><span class="drawer-ops-label">${group.label}：</span><span class="drawer-ops-list">${opsPeersHTML(group.peers)}</span></div>`;
+      });
     }
     const reverse = reverseRelation(train);
     if (reverse) {
