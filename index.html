@@ -1840,7 +1840,6 @@ async function refreshDates() {
   let emuLastUpdated = (DATA.meta && DATA.meta.emuBuiltAt) || "";
   let emuLoading = false;
   const EMU_COMPLETE = (DATA.meta && DATA.meta.emuComplete) !== false;
-  const BUILD_STATUS = (DATA.meta && DATA.meta.status) || "temp";
 
   function hasEmuData() {
     return TRAINS.some((t) => (t.emuCodes || []).length > 0);
