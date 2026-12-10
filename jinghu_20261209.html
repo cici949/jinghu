@@ -2627,7 +2627,7 @@ async function refreshDates() {
       for (let c = lo + 1; c < hi; c += 1) {
         const ratio = (STATION_KM[STATIONS[c]] - kmL) / (kmR - kmL);
         const t = grid[lo].exit + (grid[hi].enter - grid[lo].exit) * ratio;
-        grid[c] = { enter: t, exit: t };
+        if (!grid[c]) grid[c] = { enter: t, exit: t };
         keep.add(c);
       }
     });
