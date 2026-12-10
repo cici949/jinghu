@@ -2593,6 +2593,14 @@ async function refreshDates() {
   }
 
   function neighborTieOrder(a, b, stationName, phase) {
+    const bothPass = a.kind === "pass" && b.kind === "pass";
+    if (bothPass) {
+      const nextSide = neighborCommonSide(a.train, b.train, stationName, "post");
+      if (nextSide !== null) return nextSide;
+      const prevSide = neighborCommonSide(a.train, b.train, stationName, "pre");
+      if (prevSide !== null) return prevSide;
+      return 0;
+    }
     const primary = neighborCommonSide(a.train, b.train, stationName, phase);
     if (primary !== null) return primary;
     const fallback = neighborCommonSide(a.train, b.train, stationName, phase === "pre" ? "post" : "pre");
@@ -2640,10 +2648,14 @@ async function refreshDates() {
     if (neighborHasSide(train, state.station, "pre")) {
       const beforeBoard = neighborBoardAt(state.station, "pre", "pre", train.dir);
       result.front.before = neighborAt(beforeBoard, train, "front");
-      const previousStation = neighborSideStation(train, state.station, "pre");
-      if (previousStation) {
-        const previousAfterBoard = neighborBoardAt(previousStation, "post", "post", train.dir);
-        result.rear.before = neighborAt(previousAfterBoard, train, "rear");
+      if (atFor(train, state.station)?.status === "pass") {
+        result.rear.before = neighborAt(beforeBoard, train, "rear");
+      } else {
+        const previousStation = neighborSideStation(train, state.station, "pre");
+        if (previousStation) {
+          const previousAfterBoard = neighborBoardAt(previousStation, "post", "post", train.dir);
+          result.rear.before = neighborAt(previousAfterBoard, train, "rear");
+        }
       }
     }
     if (neighborHasSide(train, state.station, "post")) {
