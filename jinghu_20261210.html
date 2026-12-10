@@ -3382,8 +3382,7 @@ async function refreshDates() {
   $("emptyReset").addEventListener("click", resetFilters);
 
   function resetFilters() {
-    state.date = defaultDate();
-    state.station = "南京南";
+    state.date = defaultDate();    state.station = "南京南";
     state.direction = "all";
     state.trainTypes = new Set(["G", "D", "C"]);
     state.stopType = "all";
@@ -3414,6 +3413,10 @@ async function refreshDates() {
     refreshStationMenus();
     closeStationMenus();
     render();
+    const resetTag = state.date.replace(/-/g, "");
+    if (resetTag !== DATA_DATE.replace(/-/g, "")) {
+      location.href = "./jinghu_" + resetTag + ".html";
+    }
   }
 
   $("filterToggle").addEventListener("click", () => {
