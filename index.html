@@ -6,7 +6,7 @@
 <title>京沪高铁运行查询</title>
 <link rel="preconnect" href="https://miaoda.feishu.cn">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
-<link id="emuPreload" rel="preload" href="./emu_20261210.json" as="fetch" crossorigin>
+<link id="emuPreload" rel="preload" href="./emu_20261211.json" as="fetch" crossorigin>
 <style>
   :root{
     --bg:#F3F4F0;
@@ -1560,7 +1560,7 @@
         <div class="field date-field" id="dateField">
           <label>日期</label>
           <button type="button" class="select-btn date-btn" id="dateBtn" aria-haspopup="dialog" aria-expanded="false">
-            <span id="dateLabel">12-10</span>
+            <span id="dateLabel">12-11</span>
             <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </button>
           <div class="date-menu" id="dateMenu" hidden>
@@ -1764,7 +1764,7 @@
   </div>
 </aside>
 
-<script id="dataPackage" src="./DATA_20261210.js"></script>
+<script id="dataPackage" src="./DATA_20261211.js"></script>
 <script>
 (async function(){
   "use strict";
@@ -2570,6 +2570,32 @@ async function refreshDates() {
     return time === null ? null : { time, kind: "stop" };
   }
 
+  function neighborTieOrder(a, b, stationName, phase) {
+    const prevA = neighborSideStation(a.train, stationName, "pre");
+    const prevB = neighborSideStation(b.train, stationName, "pre");
+    let prev = null;
+    if (prevA && prevA === prevB) {
+      const ea = neighborEventAt(a.train, prevA, "post");
+      const eb = neighborEventAt(b.train, prevB, "post");
+      if (ea && eb && ea.time !== eb.time) prev = ea.time - eb.time;
+    }
+    const nextA = neighborSideStation(a.train, stationName, "post");
+    const nextB = neighborSideStation(b.train, stationName, "post");
+    let next = null;
+    if (nextA && nextA === nextB) {
+      const ea = neighborEventAt(a.train, nextA, "pre");
+      const eb = neighborEventAt(b.train, nextB, "pre");
+      if (ea && eb && ea.time !== eb.time) next = ea.time - eb.time;
+    }
+    if (prev !== null && next !== null) {
+      if (Math.sign(prev) === Math.sign(next)) return prev;
+      return 0;
+    }
+    if (phase === "pre" && prev !== null) return prev;
+    if (phase === "post" && next !== null) return next;
+    return prev !== null ? prev : (next !== null ? next : 0);
+  }
+
   function neighborBoardAt(stationName, phase, side, dir) {
     const board = [];
     (STATION_TRAINS.get(stationName) || []).forEach((other) => {
@@ -2581,13 +2607,17 @@ async function refreshDates() {
       if (!event) return;
       board.push({ train: other, time: event.time, kind: event.kind });
     });
-    board.sort((a, b) =>
-      a.time - b.time ||
-      (a.kind === b.kind ? 0 : phase === "pre"
-        ? (a.kind === "stop" ? -1 : 1)
-        : (a.kind === "pass" ? -1 : 1)) ||
-      a.train.code.localeCompare(b.train.code)
-    );
+    board.sort((a, b) => {
+      const dt = a.time - b.time;
+      if (dt) return dt;
+      if (a.kind !== b.kind) {
+        return phase === "pre"
+          ? (a.kind === "stop" ? -1 : 1)
+          : (a.kind === "pass" ? -1 : 1);
+      }
+      const tie = neighborTieOrder(a, b, stationName, phase);
+      return tie || a.train.code.localeCompare(b.train.code);
+    });
     return board;
   }
 
