@@ -2583,7 +2583,9 @@ async function refreshDates() {
     });
     board.sort((a, b) =>
       a.time - b.time ||
-      (a.kind === b.kind ? 0 : a.kind === "pass" ? -1 : 1) ||
+      (a.kind === b.kind ? 0 : phase === "pre"
+        ? (a.kind === "stop" ? -1 : 1)
+        : (a.kind === "pass" ? -1 : 1)) ||
       a.train.code.localeCompare(b.train.code)
     );
     return board;
