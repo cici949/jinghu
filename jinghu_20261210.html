@@ -1804,13 +1804,13 @@ async function refreshDates() {
     }
   } catch (e) {}
 }
-  const LATEST_DATE = DATA_DATES[DATA_DATES.length - 1];
+  const latestDate = () => DATA_DATES[DATA_DATES.length - 1] || DATA_DATE;
   const shortDate = (key) => key.slice(5);
   const todayKey = () => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   };
-  const defaultDate = () => (DATA_DATES.includes(todayKey()) ? todayKey() : LATEST_DATE);
+  const defaultDate = () => (DATA_DATES.includes(todayKey()) ? todayKey() : latestDate());
 
   const state = {
     date: defaultDate(),
@@ -2024,7 +2024,7 @@ async function refreshDates() {
       notice.textContent = "";
       return;
     }
-    notice.innerHTML = `今日数据未生成（${today}），当前显示最近可用日期 <strong>${shortDate(LATEST_DATE)}</strong>。`;
+    notice.innerHTML = `今日数据未生成（${today}），当前显示最近可用日期 <strong>${shortDate(latestDate())}</strong>。`;
     notice.hidden = false;
   }
 
