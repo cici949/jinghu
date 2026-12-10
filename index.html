@@ -570,6 +570,7 @@
   }
   .drawer.open{transform:translateX(0);}
   .drawer-head{
+    flex:0 0 auto;
     padding:18px 20px 14px;
     border-bottom:1px solid var(--line);
   }
@@ -690,9 +691,9 @@
   .peer-time{font-family:var(--mono);font-size:12px;color:var(--muted);}
   .drawer-ops-list .peer-time{margin-left:4px;}
   .drawer-meet{
-    margin-bottom:14px;
-    padding-bottom:14px;
-    border-bottom:1px solid var(--line);
+    margin-top:10px;
+    padding-top:9px;
+    border-top:1px solid var(--line);
   }
   .drawer-meet-btn{
     position:relative;
@@ -700,30 +701,25 @@
     height:36px;
     display:flex;
     align-items:center;
-    justify-content:center;
-    padding:0;
-    border:1px solid var(--line);
-    border-radius:8px;
-    background:var(--surface);
+    justify-content:flex-start;
+    padding:0 20px 0 0;
+    border:0;
+    border-radius:4px;
+    background:transparent;
     color:var(--ink);
     font-family:inherit;
     font-size:13px;
     font-weight:600;
     letter-spacing:.04em;
     cursor:pointer;
-    transition:border-color .15s ease,background .15s ease;
+    transition:background .15s ease;
   }
-  .drawer-meet-btn:hover{border-color:var(--ink);}
-  .drawer-meet-btn.open{border-color:var(--ink);background:#fff;}
+  .drawer-meet-btn:hover{background:var(--surface-2);}
+  .drawer-meet-btn.open{background:transparent;}
   .drawer-meet-btn .meet-label{
-    position:absolute;
-    left:0;
-    right:20px;
-    top:0;
-    bottom:0;
     display:flex;
     align-items:center;
-    justify-content:center;
+    justify-content:flex-start;
     gap:6px;
     pointer-events:none;
   }
@@ -765,6 +761,7 @@
   .meet-interval{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .meet-empty{padding:12px;color:var(--muted);font-size:12px;}
   .drawer-body{
+    flex:1 1 auto;
     overflow-y:auto;
     overscroll-behavior:contain;
     min-height:0;
@@ -1738,8 +1735,6 @@
     <div class="drawer-od" id="drawerOd"></div>
     <div class="drawer-emu" id="drawerEmu"></div>
     <div class="drawer-ops" id="drawerOps"></div>
-  </div>
-  <div class="drawer-body" id="drawerBody">
     <div class="drawer-meet" id="drawerMeet">
       <button type="button" class="drawer-meet-btn" id="drawerMeetBtn" aria-expanded="false">
         <span class="meet-label">交会详情<span class="meet-count" id="meetCount"></span></span>
@@ -1747,6 +1742,8 @@
       </button>
       <div class="drawer-meet-list" id="meetList" hidden></div>
     </div>
+  </div>
+  <div class="drawer-body" id="drawerBody">
     <div class="timeline-head">
       <span>车站序列</span>
     </div>
