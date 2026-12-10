@@ -655,7 +655,7 @@
     align-self:center;
     color:var(--muted);
     font-size:12px;
-    font-weight:500;
+    font-weight:400;
     white-space:nowrap;
   }
   .drawer-ops:empty{display:none;}
@@ -717,10 +717,10 @@
   .drawer-meet-btn:hover{background:var(--surface-2);}
   .drawer-meet-btn.open{background:transparent;}
   .drawer-meet-btn .meet-label{
-    display:flex;
+    display:grid;
+    grid-template-columns:5.2em auto;
     align-items:center;
-    justify-content:flex-start;
-    gap:6px;
+    column-gap:8px;
     pointer-events:none;
   }
   .drawer-meet-btn .meet-chev{
@@ -1737,7 +1737,7 @@
     <div class="drawer-ops" id="drawerOps"></div>
     <div class="drawer-meet" id="drawerMeet">
       <button type="button" class="drawer-meet-btn" id="drawerMeetBtn" aria-expanded="false">
-        <span class="meet-label">交会详情<span class="meet-count" id="meetCount"></span></span>
+        <span class="meet-label"><span class="meet-text">交会详情</span><span class="meet-count" id="meetCount"></span></span>
         <span class="chev meet-chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </button>
       <div class="drawer-meet-list" id="meetList" hidden></div>
