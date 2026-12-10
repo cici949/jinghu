@@ -2460,7 +2460,7 @@ async function refreshDates() {
       if (!otherInfo) return;
       if (self.kind === "stop") {
         if (self.start !== null && self.end !== null && self.end > self.start) {
-          if (otherInfo.kind === "pass" && otherInfo.time > self.start && otherInfo.time <= self.end) {
+          if (otherInfo.kind === "pass" && otherInfo.time >= self.start && otherInfo.time <= self.end) {
             waitPeers.push({ train: other, time: otherInfo.time });
           } else if (otherInfo.kind === "stop" &&
             otherInfo.start !== null && otherInfo.end !== null) {
@@ -2474,7 +2474,7 @@ async function refreshDates() {
       } else if (self.kind === "pass" && self.time !== null &&
         otherInfo.kind === "stop" &&
         otherInfo.start !== null && otherInfo.end !== null &&
-        otherInfo.start < self.time && self.time <= otherInfo.end) {
+        otherInfo.start <= self.time && self.time <= otherInfo.end) {
         passPeers.push({ train: other, time: self.time });
       }
     });
