@@ -95,6 +95,13 @@
     gap:8px;
     min-width:0;
   }
+  .emu-status{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:2px;
+    min-width:0;
+  }
   .emu-updated{
     font-size:11px;
     color:var(--muted);
@@ -905,6 +912,7 @@
       margin-top:2px;
     }
     .emu-updated{max-width:calc(100vw - 120px);}
+    .emu-status{align-items:center;}
     .segment{font-size:11.5px;white-space:normal;text-align:left;}
     .snapshot{font-size:12.5px;}
 
@@ -1501,8 +1509,11 @@
     <div class="control-top">
       <div class="control-title">京沪高铁运行查询</div>
       <div class="emu-refresh-wrap" id="emuRefreshWrap" hidden>
-        <span class="emu-updated" id="emuUpdated">车底未更新</span>
-        <button type="button" class="emu-refresh-btn" id="emuRefreshBtn">刷新车底</button>
+        <div class="emu-status">
+          <span class="emu-updated" id="emuUpdated">车底未更新</span>
+          <span class="emu-updated" id="dataUpdated"></span>
+        </div>
+        <button type="button" class="emu-refresh-btn" id="emuRefreshBtn">更新车底</button>
       </div>
     </div>
 
@@ -1850,8 +1861,17 @@ async function refreshDates() {
   }
 
   function emuTimeLabel(value) {
+    const stamp = String(value || "").match(/(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (stamp) return `${stamp[2]}-${stamp[3]} ${stamp[4]}:${stamp[5]}`;
     const match = String(value || "").match(/\d{2}:\d{2}/);
     return match ? match[0] : (value || "刚刚");
+  }
+
+  function updateDataStatus() {
+    const el = $("dataUpdated");
+    if (!el) return;
+    const builtAt = (DATA.meta && DATA.meta.builtAt) || "";
+    el.textContent = builtAt ? `车次更新于 ${emuTimeLabel(builtAt)}` : "";
   }
 
   function snapshotMap(snapshot) {
@@ -1924,6 +1944,7 @@ async function refreshDates() {
     const wrap = $("emuRefreshWrap");
     if (wrap) wrap.hidden = false;
     updateEmuStatus();
+    updateDataStatus();
     const button = $("emuRefreshBtn");
     if (button) button.addEventListener("click", () => refreshEmu(true));
     return refreshEmu(false);
@@ -2333,17 +2354,8 @@ async function refreshDates() {
     }
     if (!availableDays(dateYear, dateMonth).includes(value)) return;
     dateDay = value;
-    state.date = `${dateYear}-${pad2(dateMonth)}-${pad2(dateDay)}`;
-    syncDateLabels();
     markDateOptions();
     scrollDateLists();
-    const _tag = state.date.replace(/-/g, "");
-    if (_tag !== DATA_DATE.replace(/-/g, "")) {
-      closeDateMenu();
-      location.href = "./jinghu_" + _tag + ".html";
-      return;
-    }
-    render();
   }
 
   function atFor(train, stationName) {
@@ -3213,7 +3225,15 @@ async function refreshDates() {
     if (!$("dateMenu").hidden) closeDateMenu();
     else openDateMenu();
   });
-  $("dateMenuClose").addEventListener("click", closeDateMenu);
+  $("dateMenuClose").addEventListener("click", () => {
+    const tag = `${dateYear}${pad2(dateMonth)}${pad2(dateDay)}`;
+    state.date = `${dateYear}-${pad2(dateMonth)}-${pad2(dateDay)}`;
+    syncDateLabels();
+    closeDateMenu();
+    if (tag !== DATA_DATE.replace(/-/g, "")) {
+      location.href = "./jinghu_" + tag + ".html";
+    }
+  });
 
   $("stationBtn").addEventListener("click", (event) => {
     event.stopPropagation();
