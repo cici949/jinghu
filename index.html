@@ -1763,9 +1763,14 @@
   const STATION_TRAINS = new Map();
   STATIONS.forEach((name) => STATION_TRAINS.set(name, []));
   TRAINS.forEach((train) => {
+    const routeStations = Array.isArray(train.routeStations) && train.routeStations.length
+      ? new Set(train.routeStations)
+      : null;
     (train.timeline || []).forEach((node) => {
       const bucket = STATION_TRAINS.get(node.station);
-      if (bucket) bucket.push(train);
+      if (!bucket) return;
+      if (routeStations && !routeStations.has(node.station)) return;
+      bucket.push(train);
     });
   });
   const DATA_DATE = DATA.date;
@@ -2429,7 +2434,19 @@ async function refreshDates() {
     return result;
   }
 
+  function onJinghuAt(train, stationName) {
+    if (Array.isArray(train.routeStations) && train.routeStations.length) {
+      return train.routeStations.includes(stationName);
+    }
+    const jhNodes = (train.timeline || []).filter((node) => STATIONS.includes(node.station));
+    if (jhNodes.length <= 1) return jhNodes.some((node) => node.station === stationName);
+    const idx = STATIONS.indexOf(stationName);
+    if (idx < 0) return false;
+    return Boolean(corridorGrid(train)[idx]);
+  }
+
   function overtakeRelation(train) {
+    if (!onJinghuAt(train, state.station)) return null;
     const self = stationRunInfo(train, state.station);
     if (!self) return null;
     const peers = [];
@@ -2437,6 +2454,7 @@ async function refreshDates() {
       if (other === train) return;
       if (other.dir !== train.dir) return;
       if (!["G", "D", "C"].includes(other.type)) return;
+      if (!onJinghuAt(other, state.station)) return;
       const otherInfo = stationRunInfo(other, state.station);
       if (!otherInfo) return;
       let time = null;
@@ -2463,6 +2481,7 @@ async function refreshDates() {
   }
 
   function reverseRelation(train) {
+    if (!onJinghuAt(train, state.station)) return null;
     const self = stationRunInfo(train, state.station);
     if (!self) return null;
     const peers = [];
@@ -2470,6 +2489,7 @@ async function refreshDates() {
       if (other === train) return;
       if (other.dir === train.dir) return;
       if (!["G", "D", "C"].includes(other.type)) return;
+      if (!onJinghuAt(other, state.station)) return;
       const otherInfo = stationRunInfo(other, state.station);
       if (!otherInfo) return;
       let time = null;
@@ -2503,6 +2523,7 @@ async function refreshDates() {
   }
 
   function sameDirectionNeighbors(train) {
+    if (!onJinghuAt(train, state.station)) return null;
     const selected = stationTimeMinute(train);
     if (selected === null) return null;
     const board = (STATION_TRAINS.get(state.station) || [])
@@ -2576,6 +2597,7 @@ async function refreshDates() {
     const n = STATIONS.length;
     const grid = new Array(n).fill(null);
     const jh = [];
+    const posByName = new Map();
     train.timeline.forEach((at, pos) => {
       const idx = STATIONS.indexOf(at.station);
       if (idx < 0) return;
@@ -2587,46 +2609,67 @@ async function refreshDates() {
       if (enter === null || exit === null) return;
       grid[idx] = { enter, exit };
       jh.push({ idx, pos });
+      if (!posByName.has(at.station)) posByName.set(at.station, pos);
     });
     const segments = [];
-    let gaps = 0;
-    for (let k = 1; k < jh.length; k += 1) {
-      const a = jh[k - 1];
-      const b = jh[k];
-      let separated = false;
-      for (let p = a.pos + 1; p < b.pos; p += 1) {
-        if (STATIONS.indexOf(train.timeline[p].station) < 0) {
-          separated = true;
-          break;
+    if (Array.isArray(train.routeSegments)) {
+      train.routeSegments.forEach((seg) => {
+        if (!seg || !seg.a || !seg.b) return;
+        const aPos = posByName.get(seg.a);
+        const bPos = posByName.get(seg.b);
+        if (aPos === undefined || bPos === undefined || aPos === bPos) return;
+        const aIdx = STATIONS.indexOf(seg.a);
+        const bIdx = STATIONS.indexOf(seg.b);
+        if (aIdx < 0 || bIdx < 0) return;
+        segments.push({ a: { idx: aIdx, pos: aPos }, b: { idx: bIdx, pos: bPos } });
+      });
+    } else {
+      let gaps = 0;
+      for (let k = 1; k < jh.length; k += 1) {
+        const a = jh[k - 1];
+        const b = jh[k];
+        let separated = false;
+        for (let p = a.pos + 1; p < b.pos; p += 1) {
+          if (STATIONS.indexOf(train.timeline[p].station) < 0) {
+            separated = true;
+            break;
+          }
         }
+        if (separated) gaps += 1;
+        else segments.push({ a, b });
       }
-      if (separated) gaps += 1;
-      else segments.push({ a, b });
-    }
-    if (segments.length === 1 && gaps > 0) segments.length = 0;
-    if (segments.length === 1 && jh.length === 2) {
-      const a = jh[0];
-      const b = jh[1];
-      const prev = train.timeline[a.pos - 1];
-      const next = train.timeline[b.pos + 1];
-      const pair = new Set([STATIONS[a.idx], STATIONS[b.idx]]);
-      const connector = pair.has("上海虹桥") && pair.has("昆山南");
-      if (connector && ((prev && STATIONS.indexOf(prev.station) < 0)
-        || (next && STATIONS.indexOf(next.station) < 0))) {
-        segments.length = 0;
+      if (segments.length === 1 && gaps > 0) segments.length = 0;
+      if (segments.length === 1 && jh.length === 2) {
+        const a = jh[0];
+        const b = jh[1];
+        const prev = train.timeline[a.pos - 1];
+        const next = train.timeline[b.pos + 1];
+        const pair = new Set([STATIONS[a.idx], STATIONS[b.idx]]);
+        const connector = pair.has("上海虹桥") && pair.has("昆山南");
+        if (connector && ((prev && STATIONS.indexOf(prev.station) < 0)
+          || (next && STATIONS.indexOf(next.station) < 0))) {
+          segments.length = 0;
+        }
       }
     }
     const keep = new Set();
     segments.forEach(({ a, b }) => {
       const lo = Math.min(a.idx, b.idx);
       const hi = Math.max(a.idx, b.idx);
+      if (!grid[lo] || !grid[hi]) return;
       const kmL = STATION_KM[STATIONS[lo]];
       const kmR = STATION_KM[STATIONS[hi]];
+      if (kmR === kmL) return;
+      const down = a.idx < b.idx;
+      const start = down ? grid[lo].enter : grid[hi].enter;
+      const end = down ? grid[hi].exit : grid[lo].exit;
       keep.add(lo);
       keep.add(hi);
       for (let c = lo + 1; c < hi; c += 1) {
-        const ratio = (STATION_KM[STATIONS[c]] - kmL) / (kmR - kmL);
-        const t = grid[lo].exit + (grid[hi].enter - grid[lo].exit) * ratio;
+        const ratio = down
+          ? (STATION_KM[STATIONS[c]] - kmL) / (kmR - kmL)
+          : (kmR - STATION_KM[STATIONS[c]]) / (kmR - kmL);
+        const t = start + (end - start) * ratio;
         if (!grid[c]) grid[c] = { enter: t, exit: t };
         keep.add(c);
       }
@@ -2717,6 +2760,7 @@ async function refreshDates() {
     if (!DATA_DATES.includes(state.date)) return false;
     const at = atFor(train, state.station);
     if (!at) return false;
+    if (!onJinghuAt(train, state.station)) return false;
     if (state.direction !== "all" && train.dir !== state.direction) return false;
     if (!state.trainTypes.has(train.type)) return false;
     if (!matchesTrainNo(train)) return false;
@@ -2768,6 +2812,7 @@ async function refreshDates() {
       if (state.direction !== "all" && train.dir !== state.direction) return;
       const at = atFor(train, state.station);
       if (!at) return;
+      if (!onJinghuAt(train, state.station)) return;
       let time = null;
       if (at.status === "stop") {
         time = at.kind === "origin" ? dayMin(at.dep, at.depDay) : dayMin(at.arr, at.arrDay);
