@@ -1540,7 +1540,7 @@
       </div>
       <div class="mobile-stats">
         <strong id="mobileTotal">4 趟</strong>
-        <span id="mobileDetail">停1 · 跨3</span>
+        <span id="mobileDetail">停1，跨3</span>
       </div>
       <button class="filter-toggle" id="filterToggle" aria-expanded="false">筛选</button>
     </div>
@@ -1695,7 +1695,7 @@
         <div class="stats-field">
           <div class="stats-main">
             <strong id="statTotal">共 4 趟</strong>
-            <span class="stats-sub" id="statDetail">停 1 · 跨 3</span>
+            <span class="stats-sub" id="statDetail">停 1，跨 3</span>
           </div>
           <button type="button" class="reset-btn" id="resetBtn">重置</button>
         </div>
@@ -1723,7 +1723,7 @@
   </section>
 
   <footer class="footer">
-    <div class="sources">数据来源：中国铁路12306 · OpenCRHTracker · RailGo · 客里表里程</div>
+    <div class="sources">数据来源：中国铁路12306、OpenCRHTracker、RailGo、客里表里程</div>
   </footer>
 </div>
 
@@ -1997,7 +1997,7 @@ async function refreshDates() {
 
   function syncDateLabels() {
     $("dateLabel").textContent = shortDate(state.date);
-    document.title = `京沪高铁运行查询 · ${state.date}`;
+    document.title = `京沪高铁运行查询 ${state.date}`;
   }
 
   function updateDataNotice() {
@@ -2788,7 +2788,7 @@ async function refreshDates() {
       } else if (at.kind === "dest") {
         timeHTML = fmtTime(at.arr, at.arrDay);
       } else {
-        timeHTML = `${fmtTime(at.arr, at.arrDay)}–${fmtTime(at.dep, at.depDay)}`;
+        timeHTML = `${fmtTime(at.arr, at.arrDay)}-${fmtTime(at.dep, at.depDay)}`;
       }
     } else {
       timeHTML = `<span class="est">预计跨越</span>${fmtTime(at.ref, at.refDay)}`;
@@ -2833,9 +2833,9 @@ async function refreshDates() {
     const passCount = total - stopCount;
 
     $("statTotal").textContent = `共 ${total} 趟`;
-    $("statDetail").textContent = `停 ${stopCount} · 跨 ${passCount}`;
+    $("statDetail").textContent = `停 ${stopCount}，跨 ${passCount}`;
     $("mobileTotal").textContent = `${total} 趟`;
-    $("mobileDetail").textContent = `停${stopCount} · 跨${passCount}`;
+    $("mobileDetail").textContent = `停${stopCount}，跨${passCount}`;
     $("stationLabel").textContent = state.station;
     $("mobileStationLabel").textContent = state.station;
     syncTimeLabels();
@@ -2902,7 +2902,7 @@ async function refreshDates() {
     const toKm = STATION_KM[toStation.station];
     const km = (typeof fromKm === "number" && typeof toKm === "number") ? Math.abs(toKm - fromKm) : null;
     const approx = fromStation.status === "pass" || toStation.status === "pass";
-    return `<div class="tl-seg" data-seg="${index}"><span aria-hidden="true"></span><div class="tl-seg-rail"></div><div class="tl-seg-body">运行${approx ? "约" : ""} ${run} 分${km === null ? "" : ` · ${km} km`}</div></div>`;
+    return `<div class="tl-seg" data-seg="${index}"><span aria-hidden="true"></span><div class="tl-seg-rail"></div><div class="tl-seg-body">运行${approx ? "约" : ""} ${run} 分${km === null ? "" : `，${km} km`}</div></div>`;
   }
 
   function timelineHTML(train) {
@@ -3413,11 +3413,12 @@ async function refreshDates() {
     $("trainNumber").value = "";
     refreshStationMenus();
     closeStationMenus();
-    render();
     const resetTag = state.date.replace(/-/g, "");
     if (resetTag !== DATA_DATE.replace(/-/g, "")) {
       location.href = "./jinghu_" + resetTag + ".html";
+      return;
     }
+    render();
   }
 
   $("filterToggle").addEventListener("click", () => {
