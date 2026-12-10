@@ -2575,7 +2575,8 @@ async function refreshDates() {
     if (MEET_GRID.has(train)) return MEET_GRID.get(train);
     const n = STATIONS.length;
     const grid = new Array(n).fill(null);
-    train.timeline.forEach((at) => {
+    const jh = [];
+    train.timeline.forEach((at, pos) => {
       const idx = STATIONS.indexOf(at.station);
       if (idx < 0) return;
       const arr = at.arr ? dayMin(at.arr, at.arrDay) : null;
@@ -2585,21 +2586,53 @@ async function refreshDates() {
       const exit = arr !== null ? arr : (ref !== null ? ref : dep);
       if (enter === null || exit === null) return;
       grid[idx] = { enter, exit };
+      jh.push({ idx, pos });
     });
-    const ids = [];
-    for (let i = 0; i < n; i += 1) {
-      if (grid[i]) ids.push(i);
-    }
-    for (let k = 1; k < ids.length; k += 1) {
-      const L = ids[k - 1];
-      const R = ids[k];
-      const kmL = STATION_KM[STATIONS[L]];
-      const kmR = STATION_KM[STATIONS[R]];
-      for (let c = L + 1; c < R; c += 1) {
-        const ratio = (STATION_KM[STATIONS[c]] - kmL) / (kmR - kmL);
-        const t = grid[L].exit + (grid[R].enter - grid[L].exit) * ratio;
-        grid[c] = { enter: t, exit: t };
+    const segments = [];
+    let gaps = 0;
+    for (let k = 1; k < jh.length; k += 1) {
+      const a = jh[k - 1];
+      const b = jh[k];
+      let separated = false;
+      for (let p = a.pos + 1; p < b.pos; p += 1) {
+        if (STATIONS.indexOf(train.timeline[p].station) < 0) {
+          separated = true;
+          break;
+        }
       }
+      if (separated) gaps += 1;
+      else segments.push({ a, b });
+    }
+    if (segments.length === 1 && gaps > 0) segments.length = 0;
+    if (segments.length === 1 && jh.length === 2) {
+      const a = jh[0];
+      const b = jh[1];
+      const prev = train.timeline[a.pos - 1];
+      const next = train.timeline[b.pos + 1];
+      const pair = new Set([STATIONS[a.idx], STATIONS[b.idx]]);
+      const connector = pair.has("上海虹桥") && pair.has("昆山南");
+      if (connector && ((prev && STATIONS.indexOf(prev.station) < 0)
+        || (next && STATIONS.indexOf(next.station) < 0))) {
+        segments.length = 0;
+      }
+    }
+    const keep = new Set();
+    segments.forEach(({ a, b }) => {
+      const lo = Math.min(a.idx, b.idx);
+      const hi = Math.max(a.idx, b.idx);
+      const kmL = STATION_KM[STATIONS[lo]];
+      const kmR = STATION_KM[STATIONS[hi]];
+      keep.add(lo);
+      keep.add(hi);
+      for (let c = lo + 1; c < hi; c += 1) {
+        const ratio = (STATION_KM[STATIONS[c]] - kmL) / (kmR - kmL);
+        const t = grid[lo].exit + (grid[hi].enter - grid[lo].exit) * ratio;
+        grid[c] = { enter: t, exit: t };
+        keep.add(c);
+      }
+    });
+    for (let i = 0; i < n; i += 1) {
+      if (!keep.has(i)) grid[i] = null;
     }
     MEET_GRID.set(train, grid);
     return grid;
@@ -2648,7 +2681,7 @@ async function refreshDates() {
     $("meetCount").textContent = meets.length ? `${meets.length} 次` : "无";
     listEl.innerHTML = meets.length
       ? meets.map(meetRowHTML).join("")
-      : '<div class="meet-empty">本车次全程无区间交会</div>';
+      : '<div class="meet-empty">本车次在京沪高铁无区间交会</div>';
     listEl.dataset.code = train.code;
   }
 
