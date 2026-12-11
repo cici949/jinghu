@@ -2481,6 +2481,24 @@ async function refreshDates() {
     return !ka || !kb || ka === kb;
   }
 
+  function nextTimelineNode(train, stationName) {
+    const nodes = train.timeline || [];
+    const index = nodes.findIndex((node) => node.station === stationName);
+    return index >= 0 ? nodes[index + 1] || null : null;
+  }
+
+  function runDeparture(info) {
+    if (!info) return null;
+    if (info.kind === "pass") return info.time;
+    return info.end !== null && info.end !== undefined ? info.end : info.start;
+  }
+
+  function runArrival(info) {
+    if (!info) return null;
+    if (info.kind === "pass") return info.time;
+    return info.start !== null && info.start !== undefined ? info.start : info.end;
+  }
+
   function overtakeRelation(train) {
     if (!onJinghuAt(train, state.station)) return null;
     const self = stationRunInfo(train, state.station);
@@ -2515,6 +2533,40 @@ async function refreshDates() {
         passPeers.push({ train: other, kind: otherInfo.kind, time: self.time, start: otherInfo.start, end: otherInfo.end });
       }
     });
+    const nextNode = nextTimelineNode(train, state.station);
+    if (nextNode) {
+      const selfNext = stationRunInfo(train, nextNode.station);
+      if (selfNext) {
+        const selfCur = runDeparture(self);
+        const selfNextTime = runArrival(selfNext);
+        if (selfCur !== null && selfNextTime !== null) {
+          (STATION_TRAINS.get(state.station) || []).forEach((other) => {
+            if (other === train) return;
+            if (other.dir !== train.dir) return;
+            if (!sameLineAt(train, other, state.station)) return;
+            if (!["G", "D", "C"].includes(other.type)) return;
+            if (!onJinghuAt(other, state.station)) return;
+            const otherInfo = stationRunInfo(other, state.station);
+            const otherNextNode = nextTimelineNode(other, state.station);
+            if (!otherInfo || !otherNextNode || otherNextNode.station !== nextNode.station) return;
+            const otherNext = stationRunInfo(other, otherNextNode.station);
+            if (!otherNext) return;
+            const otherCur = runDeparture(otherInfo);
+            const otherNextTime = runArrival(otherNext);
+            if (otherCur === null || otherNextTime === null) return;
+            if (selfCur < otherCur && selfNextTime > otherNextTime) {
+              if (!waitPeers.some((peer) => peer.train.code === other.code)) {
+                waitPeers.push({ train: other, kind: otherInfo.kind, time: selfCur, start: otherInfo.start, end: otherInfo.end, segment: true });
+              }
+            } else if (selfCur > otherCur && selfNextTime < otherNextTime) {
+              if (!passPeers.some((peer) => peer.train.code === other.code)) {
+                passPeers.push({ train: other, kind: otherInfo.kind, time: selfCur, start: otherInfo.start, end: otherInfo.end, segment: true });
+              }
+            }
+          });
+        }
+      }
+    }
     [waitPeers, passPeers].forEach((peers) =>
       peers.sort((a, b) => a.time - b.time || a.train.code.localeCompare(b.train.code))
     );
