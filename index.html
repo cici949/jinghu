@@ -1549,8 +1549,8 @@
         </div>
       </div>
       <div class="mobile-stats">
-        <strong id="mobileTotal">4 趟</strong>
-        <span id="mobileDetail">停1，跨3</span>
+        <strong id="mobileTotal">加载中…</strong>
+        <span id="mobileDetail">读取中</span>
       </div>
       <button class="filter-toggle" id="filterToggle" aria-expanded="false">筛选</button>
     </div>
@@ -1704,8 +1704,8 @@
 
         <div class="stats-field">
           <div class="stats-main">
-            <strong id="statTotal">共 4 趟</strong>
-            <span class="stats-sub" id="statDetail">停 1，跨 3</span>
+            <strong id="statTotal">加载中…</strong>
+            <span class="stats-sub" id="statDetail">正在读取数据</span>
           </div>
           <button type="button" class="reset-btn" id="resetBtn">重置</button>
         </div>
@@ -2703,7 +2703,7 @@ async function refreshDates() {
       const start = clockFromMinute(peer.start);
       const end = clockFromMinute(peer.end);
       if (start && end) {
-        return `<span class="peer-time">${fmtTime(start.time, start.day)}—${fmtTime(end.time, end.day)}</span>`;
+        return `<span class="peer-time">${fmtTime(start.time, start.day)}-${fmtTime(end.time, end.day)}</span>`;
       }
     }
     if (peer.time !== null && peer.time !== undefined) {
@@ -3736,8 +3736,8 @@ async function refreshDates() {
   syncTimeLabels();
   await refreshDates();
   updateDataNotice();
-  await initEmuRefresh();
   render();
+  await initEmuRefresh();
   const initialOpen = query.get("open");
   if (initialOpen) openDrawer(initialOpen, { fresh: true });
 
