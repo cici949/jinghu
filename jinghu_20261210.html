@@ -1550,7 +1550,7 @@
       </div>
       <div class="mobile-stats">
         <strong id="mobileTotal">加载中…</strong>
-        <span id="mobileDetail">读取中</span>
+        <span id="mobileDetail">正在读取数据</span>
       </div>
       <button class="filter-toggle" id="filterToggle" aria-expanded="false">筛选</button>
     </div>
@@ -3066,8 +3066,8 @@ async function refreshDates() {
 
     $("statTotal").textContent = `共 ${total} 趟`;
     $("statDetail").textContent = `停 ${stopCount}，跨 ${passCount}`;
-    $("mobileTotal").textContent = `${total} 趟`;
-    $("mobileDetail").textContent = `停${stopCount}，跨${passCount}`;
+    $("mobileTotal").textContent = `共 ${total} 趟`;
+    $("mobileDetail").textContent = `停 ${stopCount}，跨 ${passCount}`;
     $("stationLabel").textContent = state.station;
     $("mobileStationLabel").textContent = state.station;
     syncTimeLabels();
