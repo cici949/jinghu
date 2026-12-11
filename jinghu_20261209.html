@@ -1,5 +1,4 @@
 ﻿<!DOCTYPE html>
-<!-- 构建模板：必须由 脚本/构建页面数据.py 生成为 jinghu_日期.html 后使用；直接双击会停在加载中。 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -437,6 +436,7 @@
     line-height:1.08;
     white-space:nowrap;
   }
+  .code.code-long{font-size:16px;letter-spacing:-.02em;}
   .od{
     min-width:0;
     color:var(--muted);
@@ -587,6 +587,7 @@
     line-height:1;
     letter-spacing:.01em;
   }
+  .drawer-code.long{font-size:20px;letter-spacing:-.02em;}
   .close-btn{
     width:32px;
     height:32px;
@@ -1003,6 +1004,7 @@
     .train-card{padding:12px 13px 11px;min-height:0;gap:5px;}
     .card-top{gap:10px;align-items:flex-start;}
     .code{font-size:20px;}
+    .code.code-long{font-size:14px;}
     .od{
       font-size:13px;
       flex:1 1 auto;
@@ -1028,6 +1030,7 @@
     .drawer-ops{grid-template-columns:minmax(0,1fr);}
     .drawer-ops-station{grid-column:1;grid-row:2;justify-self:end;margin-top:2px;}
     .drawer-code{font-size:26px;}
+    .drawer-code.long{font-size:18px;}
     .drawer-body{padding:4px 16px 24px;}
     .tl-row{grid-template-columns:58px 16px 1fr;gap:8px;min-height:56px;}
     .tl-seg{grid-template-columns:58px 16px 1fr;gap:8px;}
@@ -1965,9 +1968,11 @@ async function refreshDates() {
     if (button) button.addEventListener("click", () => refreshEmu(true));
     return refreshEmu(false);
   }
+  const allCodes = (train) => [...new Set(
+    [train.code, ...(train.codes || []), ...(train.aliases || [])].filter(Boolean)
+  )];
   const displayCode = (train) => {
-    const codes = train.codes || [train.code, ...(train.aliases || [])];
-    return codes.join("/");
+    return allCodes(train).join("/");
   };
   const trainNoParts = (code) => {
     const match = String(code || "").toUpperCase().match(/^([A-Z]+)([0-9]+)$/);
@@ -1976,7 +1981,7 @@ async function refreshDates() {
   function matchesTrainNo(train) {
     const query = state.trainNumber.trim().replace(/[^0-9]/g, "");
     if (!query) return true;
-    const codes = train.codes || [train.code, ...(train.aliases || [])];
+    const codes = allCodes(train);
     return codes.some((code) => {
       const parts = trainNoParts(code);
       if (!parts || parts.prefix !== state.trainPrefix) return false;
@@ -1988,7 +1993,7 @@ async function refreshDates() {
     const number = state.trainNumber.trim().replace(/[^0-9]/g, "").replace(/^0+/, "");
     if (!number) return null;
     return TRAINS.find((train) => {
-      const codes = train.codes || [train.code, ...(train.aliases || [])];
+      const codes = allCodes(train);
       return codes.some((code) => {
         const parts = trainNoParts(code);
         return parts && parts.prefix === state.trainPrefix && parts.number.replace(/^0+/, "") === number;
@@ -2465,6 +2470,17 @@ async function refreshDates() {
     return Boolean(corridorGrid(train)[idx]);
   }
 
+  function stationSegmentKey(train, stationName) {
+    const node = (train.timeline || []).find((item) => item.station === stationName);
+    return node && node.prev && node.next ? `${node.prev}|${node.next}` : "";
+  }
+
+  function sameLineAt(a, b, stationName) {
+    const ka = stationSegmentKey(a, stationName);
+    const kb = stationSegmentKey(b, stationName);
+    return !ka || !kb || ka === kb;
+  }
+
   function overtakeRelation(train) {
     if (!onJinghuAt(train, state.station)) return null;
     const self = stationRunInfo(train, state.station);
@@ -2474,6 +2490,7 @@ async function refreshDates() {
     (STATION_TRAINS.get(state.station) || []).forEach((other) => {
       if (other === train) return;
       if (other.dir !== train.dir) return;
+      if (!sameLineAt(train, other, state.station)) return;
       if (!["G", "D", "C"].includes(other.type)) return;
       if (!onJinghuAt(other, state.station)) return;
       const otherInfo = stationRunInfo(other, state.station);
@@ -2512,6 +2529,7 @@ async function refreshDates() {
     (STATION_TRAINS.get(state.station) || []).forEach((other) => {
       if (other === train) return;
       if (other.dir === train.dir) return;
+      if (!sameLineAt(train, other, state.station)) return;
       if (!["G", "D", "C"].includes(other.type)) return;
       if (!onJinghuAt(other, state.station)) return;
       const otherInfo = stationRunInfo(other, state.station);
@@ -3035,7 +3053,7 @@ async function refreshDates() {
     return `
       <article class="train-card${selected}" data-code="${train.code}" tabindex="0" role="button" aria-label="${shownCode} ${train.origin}到${train.dest}，${at.station}${statusText}">
         <div class="card-top">
-          <div class="code">${shownCode}</div>
+          <div class="code${shownCode.length > 12 ? " code-long" : ""}">${shownCode}</div>
           <div class="od">${train.origin} <span class="t">${fmtTime(train.originTime, train.originDay)}</span><span class="arrow">→</span>${train.dest} <span class="t">${fmtTime(train.destTime, train.destDay)}</span></div>
         </div>
         <div class="card-mid">
@@ -3268,7 +3286,9 @@ async function refreshDates() {
     state.selected = train.code;
     render();
 
-    $("drawerCode").textContent = displayCode(train);
+    const drawerCode = displayCode(train);
+    $("drawerCode").textContent = drawerCode;
+    $("drawerCode").classList.toggle("long", drawerCode.length > 12);
     $("drawerOd").innerHTML = `${train.origin} <span class="t">${fmtTime(train.originTime, train.originDay)}</span><span class="arrow">→</span>${train.dest} <span class="t">${fmtTime(train.destTime, train.destDay)}</span>`;
     $("drawerEmu").textContent = formatEmu(train.emu);
     $("drawerOps").innerHTML = drawerOpsHTML(train);
