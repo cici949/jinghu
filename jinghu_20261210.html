@@ -1767,7 +1767,7 @@
   </div>
 </aside>
 
-<script id="dataPackage" src="./DATA_20261210.js?v=f4591acac7a4e4fc746c46a79ec711268ee7db723c51dbdce7a30aa6da57b639"></script>
+<script id="dataPackage" src="./DATA_20261210.js?v=9bea6ddaef52ae35cc7dab9cb4c6f402d22af8c530b4ab98cc7d347fd2b55aea"></script>
 <script>
 (async function(){
   "use strict";
@@ -2751,6 +2751,7 @@ async function refreshDates() {
 
   function peerChainHTML(before, after) {
     if (!before && !after) return '<span class="ops-empty">无</span>';
+    if (before && after && before.train.code === after.train.code) return peerCodeHTML(before);
     return `${peerCodeHTML(before)}<span class="peer-arrow">→</span>${peerCodeHTML(after)}`;
   }
 
