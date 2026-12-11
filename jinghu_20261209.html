@@ -688,7 +688,7 @@
   }
   .peer-side{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
   .peer-dir{color:var(--muted);font-size:12px;}
-  .peer-time{font-family:var(--mono);font-size:12px;color:var(--muted);}
+  .peer-time{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;}
   .drawer-peer-block{display:grid;grid-template-columns:4.8em minmax(0,1fr);column-gap:8px;align-items:center;min-width:0;}
   .drawer-peer-title{color:var(--ink);font-size:13.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap;}
   .drawer-peer-rows{display:flex;flex-direction:column;gap:4px;min-width:0;}
@@ -2481,13 +2481,13 @@ async function refreshDates() {
       if (self.kind === "stop") {
         if (self.start !== null && self.end !== null && self.end > self.start) {
           if (otherInfo.kind === "pass" && otherInfo.time >= self.start && otherInfo.time <= self.end) {
-            waitPeers.push({ train: other, time: otherInfo.time });
+            waitPeers.push({ train: other, kind: otherInfo.kind, time: otherInfo.time, start: otherInfo.start, end: otherInfo.end });
           } else if (otherInfo.kind === "stop" &&
             otherInfo.start !== null && otherInfo.end !== null) {
             if (otherInfo.start > self.start && otherInfo.end < self.end) {
-              waitPeers.push({ train: other, time: otherInfo.start });
+              waitPeers.push({ train: other, kind: otherInfo.kind, time: otherInfo.start, start: otherInfo.start, end: otherInfo.end });
             } else if (self.start > otherInfo.start && self.end < otherInfo.end) {
-              passPeers.push({ train: other, time: self.start });
+              passPeers.push({ train: other, kind: otherInfo.kind, time: self.start, start: otherInfo.start, end: otherInfo.end });
             }
           }
         }
@@ -2495,7 +2495,7 @@ async function refreshDates() {
         otherInfo.kind === "stop" &&
         otherInfo.start !== null && otherInfo.end !== null &&
         otherInfo.start <= self.time && self.time <= otherInfo.end) {
-        passPeers.push({ train: other, time: self.time });
+        passPeers.push({ train: other, kind: otherInfo.kind, time: self.time, start: otherInfo.start, end: otherInfo.end });
       }
     });
     [waitPeers, passPeers].forEach((peers) =>
@@ -2527,7 +2527,7 @@ async function refreshDates() {
         otherInfo.time >= self.start && otherInfo.time <= self.end) {
         time = otherInfo.time;
       }
-      if (time !== null) peers.push({ train: other, time });
+      if (time !== null) peers.push({ train: other, kind: otherInfo.kind, time, start: otherInfo.start, end: otherInfo.end });
     });
     peers.sort((a, b) => a.time - b.time || a.train.code.localeCompare(b.train.code));
     return { kind: self.kind, peers };
@@ -2697,10 +2697,26 @@ async function refreshDates() {
     </div>`;
   }
 
-  function opsPeersHTML(peers) {
+  function peerTimeHTML(peer) {
+    if (peer.kind === "stop" && peer.start !== null && peer.start !== undefined &&
+      peer.end !== null && peer.end !== undefined && peer.end > peer.start) {
+      const start = clockFromMinute(peer.start);
+      const end = clockFromMinute(peer.end);
+      if (start && end) {
+        return `<span class="peer-time">${fmtTime(start.time, start.day)}—${fmtTime(end.time, end.day)}</span>`;
+      }
+    }
+    if (peer.time !== null && peer.time !== undefined) {
+      const clock = clockFromMinute(peer.time);
+      if (clock) return `<span class="peer-time">${fmtTime(clock.time, clock.day)}</span>`;
+    }
+    return "";
+  }
+
+  function opsPeersHTML(peers, showTime = false) {
     return peers.length
       ? peers.map((peer, index) =>
-        `${index ? '<span class="ops-sep">、</span>' : ""}<button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button>`
+        `${index ? '<span class="ops-sep">、</span>' : ""}<button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button>${showTime ? peerTimeHTML(peer) : ""}`
       ).join("")
       : '<span class="ops-empty">无</span>';
   }
@@ -2719,19 +2735,13 @@ async function refreshDates() {
         });
       }
       groups.forEach((group) => {
-        rows += `<div class="drawer-ops-row"><span class="drawer-ops-label">${group.label}：</span><span class="drawer-ops-list">${opsPeersHTML(group.peers)}</span></div>`;
+        rows += `<div class="drawer-ops-row"><span class="drawer-ops-label">${group.label}：</span><span class="drawer-ops-list">${opsPeersHTML(group.peers, group.label === "同向踩车")}</span></div>`;
       });
     }
     const reverse = reverseRelation(train);
     if (reverse) {
       const label = reverse.kind === "pass" ? "对向停站" : "对向通过";
-      const codes = reverse.peers.length
-        ? reverse.peers.map((peer, index) => {
-          const clock = clockFromMinute(peer.time);
-          return `${index ? '<span class="ops-sep">、</span>' : ""}<button type="button" class="ops-code" data-code="${peer.train.code}">${displayCode(peer.train)}</button><span class="peer-time">${fmtTime(clock.time, clock.day)}</span>`;
-        }).join("")
-        : '<span class="ops-empty">无</span>';
-      rows += `<div class="drawer-ops-row"><span class="drawer-ops-label">${label}：</span><span class="drawer-ops-list">${codes}</span></div>`;
+      rows += `<div class="drawer-ops-row"><span class="drawer-ops-label">${label}：</span><span class="drawer-ops-list">${opsPeersHTML(reverse.peers, true)}</span></div>`;
     }
     rows += drawerPeersHTML(train);
     return `<div class="drawer-ops-main">${rows}</div><span class="drawer-ops-station">${state.station}</span>`;
