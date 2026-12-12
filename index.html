@@ -1292,6 +1292,11 @@
     background:var(--accent-soft);
     color:var(--accent);
   }
+  .now-btn.active{
+    border-color:var(--accent-border);
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
   .time-layout{
     display:flex;
     align-items:center;
@@ -1300,6 +1305,12 @@
     max-width:100%;
   }
   .time-presets{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    flex:0 0 44px;
+  }
+  .order-presets{
     display:flex;
     flex-direction:column;
     gap:2px;
@@ -1497,6 +1508,7 @@
   @media (max-width:360px){
     .seg button{font-size:12.5px;}
     .time-presets{flex:0 0 34px;}
+    .order-presets{flex:0 0 34px;}
     .now-btn{width:34px;font-size:10px;}
     .time-layout{gap:4px;}
     .time-range{gap:4px;}
@@ -1671,6 +1683,10 @@
               <button type="button" class="now-btn" id="nowBtn">现在</button>
               <button type="button" class="now-btn" id="allDayBtn">全天</button>
             </div>
+            <div class="order-presets" aria-label="时间排序">
+              <button type="button" class="now-btn active" id="sortAscBtn" aria-pressed="true">正序</button>
+              <button type="button" class="now-btn" id="sortDescBtn" aria-pressed="false">倒序</button>
+            </div>
             <div class="time-range">
               <button type="button" class="time-btn" id="timeStartBtn" aria-haspopup="dialog" aria-expanded="false">
                 <span class="time-kind">开始</span><span class="time-value" id="timeStartLabel">00:00</span>
@@ -1767,7 +1783,7 @@
   </div>
 </aside>
 
-<script id="dataPackage" src="./DATA_20261211.js?v=74fd80248ad334d9f69176ea545091ff35d905cb3004564c8de608e5552c4cf5"></script>
+<script id="dataPackage" src="./DATA_20261211.js?v=20261213-ui"></script>
 <script>
 (async function(){
   "use strict";
@@ -1823,6 +1839,7 @@ async function refreshDates() {
     stopType: "all",
     start: "00:00",
     end: "23:59",
+    sortOrder: "asc",
     trainPrefix: "G",
     trainNumber: "",
     trainDraft: "",
@@ -2029,7 +2046,7 @@ async function refreshDates() {
       notice.textContent = "";
       return;
     }
-    notice.innerHTML = `今日数据未生成（${today}），当前显示最近可用日期 <strong>${shortDate(latestDate())}</strong>。`;
+    notice.innerHTML = `今日数据未生成（${today}），当前显示最近可用日期 <strong>${shortDate(DATA_DATE)}</strong>。`;
     notice.hidden = false;
   }
 
@@ -3014,6 +3031,9 @@ async function refreshDates() {
         if (ra === null && rb === null) return a.code.localeCompare(b.code);
         if (ra === null) return 1;
         if (rb === null) return -1;
+        if (state.sortOrder === "desc") {
+          return rb - ra || b.code.localeCompare(a.code);
+        }
         return ra - rb || a.code.localeCompare(b.code);
       });
   }
@@ -3366,6 +3386,14 @@ async function refreshDates() {
     setTimeout(() => $("drawerClose").focus(), 60);
   }
 
+  function refreshDrawerForStation() {
+    if (!state.selected || !$("drawer").classList.contains("open")) return;
+    const current = TRAINS.find((train) =>
+      train.code === state.selected || (train.aliases || []).includes(state.selected)
+    );
+    if (current) openDrawer(current.code, { fromBack: true });
+  }
+
   function closeDrawer(fromPop = false) {
     const fromPopState = fromPop === true;
     const drawer = $("drawer");
@@ -3430,6 +3458,7 @@ async function refreshDates() {
         button.addEventListener("click", () => {
           state.station = button.dataset.station;
           render();
+          refreshDrawerForStation();
         });
       });
     });
@@ -3526,6 +3555,19 @@ async function refreshDates() {
       button.classList.toggle("active", button.dataset.value === value);
     });
   }
+
+  function setSortOrder(order) {
+    state.sortOrder = order === "desc" ? "desc" : "asc";
+    const asc = state.sortOrder === "asc";
+    $("sortAscBtn").classList.toggle("active", asc);
+    $("sortDescBtn").classList.toggle("active", !asc);
+    $("sortAscBtn").setAttribute("aria-pressed", String(asc));
+    $("sortDescBtn").setAttribute("aria-pressed", String(!asc));
+    render();
+  }
+
+  $("sortAscBtn").addEventListener("click", () => setSortOrder("asc"));
+  $("sortDescBtn").addEventListener("click", () => setSortOrder("desc"));
 
   $("dateBtn").addEventListener("click", (event) => {
     event.stopPropagation();
@@ -3695,6 +3737,11 @@ async function refreshDates() {
     state.stopType = "all";
     state.start = "00:00";
     state.end = "23:59";
+    state.sortOrder = "asc";
+    $("sortAscBtn").classList.add("active");
+    $("sortDescBtn").classList.remove("active");
+    $("sortAscBtn").setAttribute("aria-pressed", "true");
+    $("sortDescBtn").setAttribute("aria-pressed", "false");
     state.trainPrefix = "G";
     state.trainNumber = "";
     state.trainDraft = "";
