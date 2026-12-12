@@ -1829,7 +1829,7 @@ async function refreshDates() {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   };
-  const defaultDate = () => (DATA_DATES.includes(todayKey()) ? todayKey() : latestDate());
+  const defaultDate = () => (DATA_DATES.includes(DATA_DATE) ? DATA_DATE : latestDate());
 
   const state = {
     date: defaultDate(),
