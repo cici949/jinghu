@@ -1784,7 +1784,7 @@
   </div>
 </aside>
 
-<script id="dataPackage" src="./DATA_20261211.js?v=1bfa6491e6ae4011a1eb6d10d2fba1d5aa702f046859499f25fed4ec2278cc69"></script>
+<script id="dataPackage" src="./DATA_20261211.js?v=1bfa6491"></script>
 <script>
 (async function(){
   "use strict";
@@ -2484,6 +2484,10 @@ async function refreshDates() {
   let runInfoCacheKey = "";
   let runInfoCache = new Map();
 
+  function corridorRun(train) {
+    return Array.isArray(train.routeSegments) && train.routeSegments.length > 0;
+  }
+
   function stationRunInfo(train, stationName) {
     const cacheKey = `${state.date}|${stationName}`;
     if (runInfoCacheKey !== cacheKey) {
@@ -2548,6 +2552,7 @@ async function refreshDates() {
   }
 
   function overtakeRelation(train) {
+    if (!corridorRun(train)) return null;
     if (!onJinghuAt(train, state.station)) return null;
     const self = stationRunInfo(train, state.station);
     if (!self) return null;
@@ -2555,6 +2560,7 @@ async function refreshDates() {
     const passPeers = [];
     (STATION_TRAINS.get(state.station) || []).forEach((other) => {
       if (other === train) return;
+      if (!corridorRun(other)) return;
       if (other.dir !== train.dir) return;
       if (!sameLineAt(train, other, state.station)) return;
       if (!["G", "D", "C"].includes(other.type)) return;
@@ -2590,6 +2596,7 @@ async function refreshDates() {
         if (selfCur !== null && selfNextTime !== null) {
           (STATION_TRAINS.get(state.station) || []).forEach((other) => {
             if (other === train) return;
+            if (!corridorRun(other)) return;
             if (other.dir !== train.dir) return;
             if (!sameLineAt(train, other, state.station)) return;
             if (!["G", "D", "C"].includes(other.type)) return;
@@ -2622,12 +2629,14 @@ async function refreshDates() {
   }
 
   function reverseRelation(train) {
+    if (!corridorRun(train)) return null;
     if (!onJinghuAt(train, state.station)) return null;
     const self = stationRunInfo(train, state.station);
     if (!self) return null;
     const peers = [];
     (STATION_TRAINS.get(state.station) || []).forEach((other) => {
       if (other === train) return;
+      if (!corridorRun(other)) return;
       if (other.dir === train.dir) return;
       if (!sameLineAt(train, other, state.station)) return;
       if (!["G", "D", "C"].includes(other.type)) return;
