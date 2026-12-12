@@ -1784,7 +1784,7 @@
   </div>
 </aside>
 
-<script id="dataPackage" src="./DATA_20261210.js?v=20261213-notice"></script>
+<script id="dataPackage" src="./DATA_20261210.js?v=20261213-today"></script>
 <script>
 (async function(){
   "use strict";
@@ -2064,7 +2064,7 @@ async function refreshDates() {
     if (DATA_DATES.includes(today)) {
       notice.innerHTML = viewing;
     } else {
-      notice.innerHTML = `今日数据未生成。${viewing}`;
+      notice.innerHTML = `今日数据未生成（${today}）。${viewing}`;
     }
     notice.hidden = false;
   }
