@@ -1784,7 +1784,7 @@
   </div>
 </aside>
 
-<script id="dataPackage" src="./DATA_20261211.js?v=20261213-date"></script>
+<script id="dataPackage" src="./DATA_20261211.js?v=20261213-notice"></script>
 <script>
 (async function(){
   "use strict";
@@ -2060,12 +2060,11 @@ async function refreshDates() {
     }
     const current = `<strong>${shortDate(DATA_DATE)}</strong>`;
     const latestLink = latestDateHTML();
+    const viewing = `当前查看日期为${current}，最新可用日期为${latestLink}。`;
     if (DATA_DATES.includes(today)) {
-      notice.innerHTML = `当前查看的是历史日期 ${current}；最新可用日期为 ${latestLink}。`;
-    } else if (DATA_DATE === latest) {
-      notice.innerHTML = `今日数据未生成（${today}），当前显示最近可用日期 ${latestLink}。`;
+      notice.innerHTML = viewing;
     } else {
-      notice.innerHTML = `今日数据未生成（${today}）；当前查看历史日期 ${current}，最新可用日期为 ${latestLink}。`;
+      notice.innerHTML = `今日数据未生成。${viewing}`;
     }
     notice.hidden = false;
   }
