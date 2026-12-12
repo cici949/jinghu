@@ -1784,7 +1784,7 @@
   </div>
 </aside>
 
-<script id="dataPackage" src="./DATA_20261212.js?v=0672ab52"></script>
+<script id="dataPackage" src="./DATA_20261212.js?v=0672ab52367d41d73a5a9b42b0b82ef882a80eb73a157248aec06637f75c73cf"></script>
 <script>
 (async function(){
   "use strict";
@@ -3048,7 +3048,8 @@ async function refreshDates() {
       const interval = atInterval(train);
       if (!interval) return false;
       const start = state.start ? toMin(state.start) : 0;
-      const end = state.end ? toMin(state.end) : 24 * 60;
+      let end = state.end ? toMin(state.end) : 24 * 60;
+      if (state.start && state.end && end < start) end += 24 * 60;
       if (interval[1] < start || interval[0] > end) return false;
     }
     return true;
