@@ -1784,7 +1784,7 @@
   </div>
 </aside>
 
-<script id="dataPackage" src="./DATA_20261210.js?v=20261213-today"></script>
+<script id="dataPackage" src="./DATA_20261210.js?v=48728356"></script>
 <script>
 (async function(){
   "use strict";
@@ -1808,6 +1808,7 @@
   });
   const DATA_DATE = DATA.date;
   let DATA_DATES = (Array.isArray(DATA.dates) && DATA.dates.length ? DATA.dates.slice() : [DATA_DATE]).sort();
+  let DATA_LATEST = DATA_DATE;
 
 async function refreshDates() {
   try {
@@ -1820,11 +1821,22 @@ async function refreshDates() {
         const t = x.tag || "";
         return t.length === 8 ? t.slice(0, 4) + "-" + t.slice(4, 6) + "-" + t.slice(6, 8) : "";
       }).filter(Boolean);
-      if (keys.length) { DATA_DATES = keys.sort(); }
+      if (keys.length) {
+        DATA_DATES = keys.sort();
+        const rawLatest = String(j.latest || "").replace(/-/g, "");
+        const latestKey = /^\d{8}$/.test(rawLatest)
+          ? `${rawLatest.slice(0, 4)}-${rawLatest.slice(4, 6)}-${rawLatest.slice(6, 8)}`
+          : "";
+        DATA_LATEST = DATA_DATES.includes(latestKey) ? latestKey : DATA_DATES[DATA_DATES.length - 1];
+        // 页面自带的 DATA.dates 可能只到构建日；dates.json 拿到完整窗口后，
+        // 同步刷新日期选择器，避免首页/历史页看不到后续日期。
+        buildMonthList();
+        buildDayList();
+      }
     }
   } catch (e) {}
 }
-  const latestDate = () => DATA_DATES[DATA_DATES.length - 1] || DATA_DATE;
+  const latestDate = () => (DATA_DATES.includes(DATA_LATEST) ? DATA_LATEST : DATA_DATES[DATA_DATES.length - 1] || DATA_DATE);
   const shortDate = (key) => key.slice(5);
   const todayKey = () => {
     const now = new Date();
@@ -3070,7 +3082,10 @@ async function refreshDates() {
       return;
     }
     el.hidden = false;
-    const reference = Math.max(currentClockMinutes(), toMin(state.start) || 0);
+    const isToday = state.date === todayKey();
+    const reference = isToday
+      ? Math.max(currentClockMinutes(), toMin(state.start) || 0)
+      : (toMin(state.start) || 0);
     const rows = { stop: [], pass: [] };
     TRAINS.forEach((train) => {
       if (!DATA_DATES.includes(state.date)) return;
@@ -3115,7 +3130,9 @@ async function refreshDates() {
           <div class="next-items">${items.length ? items.map((entry) => itemHTML(entry, status)).join("") : '<div class="next-empty">无</div>'}</div>
         </div>`;
     };
-    el.innerHTML = rowHTML("即将停靠", "stop", "stop") + rowHTML("即将跨越", "pass", "pass");
+    const stopLabel = isToday ? "即将停靠" : "当日停靠";
+    const passLabel = isToday ? "即将跨越" : "当日跨越";
+    el.innerHTML = rowHTML(stopLabel, "stop", "stop") + rowHTML(passLabel, "pass", "pass");
   }
 
   function cardHTML(train) {
