@@ -1525,6 +1525,7 @@
   }
   .data-notice{background:#FFF4D6;border:1px solid #E4C36A;color:#6B4E00;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:13px;line-height:1.55}
   .data-notice strong{font-weight:700}
+  .data-notice a{color:#7A5200;font-weight:700;text-decoration:underline;text-underline-offset:2px}
     </style>
 </head>
 <body>
@@ -1783,7 +1784,7 @@
   </div>
 </aside>
 
-<script id="dataPackage" src="./DATA_20261212.js?v=20261213-ui"></script>
+<script id="dataPackage" src="./DATA_20261212.js?v=20261213-date"></script>
 <script>
 (async function(){
   "use strict";
@@ -2037,16 +2038,35 @@ async function refreshDates() {
     document.title = `京沪高铁运行查询 ${state.date}`;
   }
 
+  function dateHref(key) {
+    return "./jinghu_" + key.replace(/-/g, "") + ".html";
+  }
+
+  function latestDateHTML() {
+    const latest = latestDate();
+    if (latest === DATA_DATE) return `<strong>${shortDate(latest)}</strong>`;
+    return `<a href="${dateHref(latest)}">${shortDate(latest)}</a>`;
+  }
+
   function updateDataNotice() {
     const notice = $("dataNotice");
     if (!notice) return;
     const today = todayKey();
-    if (DATA_DATES.includes(today)) {
+    const latest = latestDate();
+    if (DATA_DATE === today) {
       notice.hidden = true;
       notice.textContent = "";
       return;
     }
-    notice.innerHTML = `今日数据未生成（${today}），当前显示最近可用日期 <strong>${shortDate(DATA_DATE)}</strong>。`;
+    const current = `<strong>${shortDate(DATA_DATE)}</strong>`;
+    const latestLink = latestDateHTML();
+    if (DATA_DATES.includes(today)) {
+      notice.innerHTML = `当前查看的是历史日期 ${current}；最新可用日期为 ${latestLink}。`;
+    } else if (DATA_DATE === latest) {
+      notice.innerHTML = `今日数据未生成（${today}），当前显示最近可用日期 ${latestLink}。`;
+    } else {
+      notice.innerHTML = `今日数据未生成（${today}）；当前查看历史日期 ${current}，最新可用日期为 ${latestLink}。`;
+    }
     notice.hidden = false;
   }
 
