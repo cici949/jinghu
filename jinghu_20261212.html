@@ -1682,16 +1682,20 @@
   }
   .help-section summary::-webkit-details-marker{display:none;}
   .help-section summary::after{
-    content:"+";
+    content:"";
     position:absolute;
-    right:2px;
-    top:8px;
-    color:var(--accent);
-    font-family:var(--mono);
-    font-size:17px;
-    font-weight:400;
+    right:4px;
+    top:50%;
+    width:7px;
+    height:7px;
+    margin-top:-4px;
+    border-right:1.5px solid currentColor;
+    border-bottom:1.5px solid currentColor;
+    transform:rotate(45deg);
+    transform-origin:center;
+    transition:transform .15s ease;
   }
-  .help-section[open] summary::after{content:"−";}
+  .help-section[open] summary::after{transform:rotate(225deg);}
   .help-section-body{
     padding:2px 0 10px;
     color:var(--muted);
