@@ -1523,6 +1523,236 @@
     .train-confirm,.train-clear{flex:0 0 28px;width:28px;}
     .train-number{padding:0 6px;}
   }
+  /* ===== 使用说明 ===== */
+  .help-btn{
+    position:absolute;
+    left:0;
+    top:50%;
+    transform:translateY(-50%);
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    height:28px;
+    padding:0 10px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:var(--surface);
+    color:var(--muted);
+    font:inherit;
+    font-size:11.5px;
+    line-height:1;
+    cursor:pointer;
+    z-index:2;
+  }
+  .help-btn:hover,
+  .help-btn:focus-visible{
+    color:var(--accent);
+    border-color:var(--accent-border);
+    background:var(--accent-soft);
+    outline:none;
+  }
+  .help-mark{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:16px;
+    height:16px;
+    border:1px solid currentColor;
+    border-radius:50%;
+    font-size:10px;
+    font-weight:700;
+    line-height:1;
+  }
+  .help-dialog{
+    width:calc(100vw - 32px);
+    max-width:760px;
+    max-height:min(88vh, 820px);
+    margin:auto;
+    padding:0;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--surface);
+    color:var(--ink);
+    box-shadow:0 24px 70px rgba(20,24,20,.24);
+    overflow:hidden;
+  }
+  .help-dialog[open]{display:flex;flex-direction:column;}
+  .help-dialog::backdrop{background:rgba(20,24,20,.42);backdrop-filter:blur(2px);}
+  .help-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    padding:20px 22px 14px;
+    border-bottom:1px solid var(--line);
+    background:var(--surface);
+  }
+  .help-kicker{
+    color:var(--accent);
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+  }
+  .help-head h2{
+    margin:4px 0 0;
+    font-size:21px;
+    line-height:1.25;
+    letter-spacing:.02em;
+  }
+  .help-sub{
+    margin:6px 0 0;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+  }
+  .help-close{
+    flex:0 0 auto;
+    width:30px;
+    height:30px;
+    border:1px solid var(--line);
+    border-radius:50%;
+    background:var(--surface);
+    color:var(--muted);
+    font-size:20px;
+    line-height:1;
+    cursor:pointer;
+  }
+  .help-close:hover,
+  .help-close:focus-visible{
+    color:var(--ink);
+    border-color:var(--accent-border);
+    outline:none;
+  }
+  .help-body{
+    padding:16px 22px 22px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .help-lede{
+    padding:12px 14px;
+    border:1px solid #E4C36A;
+    border-radius:9px;
+    background:#FFF8E6;
+    color:#5E4705;
+    font-size:12.5px;
+    line-height:1.7;
+  }
+  .help-lede strong{color:#3F3000;}
+  .help-steps{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:9px;
+    margin:14px 0 4px;
+  }
+  .help-step{
+    display:flex;
+    align-items:flex-start;
+    gap:9px;
+    padding:10px 11px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--surface-2);
+  }
+  .help-step-no{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:20px;
+    height:20px;
+    border-radius:50%;
+    background:var(--accent);
+    color:#fff;
+    font-family:var(--mono);
+    font-size:10px;
+    font-weight:700;
+  }
+  .help-step strong{display:block;font-size:12px;line-height:1.4;}
+  .help-step span:last-child{display:block;margin-top:2px;color:var(--muted);font-size:11px;line-height:1.5;}
+  .help-section{
+    border-top:1px solid var(--line);
+    margin-top:16px;
+    padding-top:4px;
+  }
+  .help-section summary{
+    position:relative;
+    padding:10px 24px 8px 0;
+    color:var(--ink);
+    font-size:13px;
+    font-weight:600;
+    line-height:1.5;
+    cursor:pointer;
+    list-style:none;
+  }
+  .help-section summary::-webkit-details-marker{display:none;}
+  .help-section summary::after{
+    content:"+";
+    position:absolute;
+    right:2px;
+    top:8px;
+    color:var(--accent);
+    font-family:var(--mono);
+    font-size:17px;
+    font-weight:400;
+  }
+  .help-section[open] summary::after{content:"−";}
+  .help-section-body{
+    padding:2px 0 10px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.75;
+  }
+  .help-section-body p{margin:5px 0;}
+  .help-section-body strong{color:var(--ink);font-weight:600;}
+  .help-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px 18px;
+    margin:7px 0 2px;
+  }
+  .help-term{
+    display:grid;
+    grid-template-columns:92px minmax(0,1fr);
+    gap:8px;
+    align-items:baseline;
+    padding:6px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .help-term strong{color:var(--ink);font-size:12px;}
+  .help-term span{color:var(--muted);font-size:11.5px;line-height:1.6;}
+  .help-list{margin:5px 0 0;padding-left:18px;}
+  .help-list li{margin:3px 0;}
+  .help-callout{
+    margin-top:9px;
+    padding:8px 10px;
+    border-left:2px solid var(--accent);
+    background:var(--accent-soft);
+    color:var(--ink);
+    font-size:11.5px;
+    line-height:1.65;
+  }
+  .help-foot{
+    margin-top:16px;
+    padding-top:11px;
+    border-top:1px solid var(--line);
+    color:var(--faint);
+    font-size:10.5px;
+    line-height:1.7;
+  }
+  body.help-open{overflow:hidden;}
+  @media (max-width:720px){
+    .help-btn{left:0;padding:0 7px;}
+    .help-text{display:none;}
+    .help-dialog{width:calc(100vw - 20px);max-height:88vh;border-radius:12px;}
+    .help-head{padding:17px 16px 12px;}
+    .help-head h2{font-size:19px;}
+    .help-body{padding:13px 16px 18px;}
+    .help-steps{grid-template-columns:1fr;gap:6px;}
+    .help-grid{grid-template-columns:1fr;gap:0;}
+    .help-term{grid-template-columns:82px minmax(0,1fr);}
+  }
+  .footer-note{margin-top:3px;color:var(--faint);font-size:11px;line-height:1.65;}
   .data-notice{background:#FFF4D6;border:1px solid #E4C36A;color:#6B4E00;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:13px;line-height:1.55}
   .data-notice strong{font-weight:700}
   .data-notice a{color:#7A5200;font-weight:700;text-decoration:underline;text-underline-offset:2px}
@@ -1535,6 +1765,10 @@
   <!-- ===== 控制卡 ===== -->
   <section class="control-card" id="controlCard" aria-label="筛选条件">
     <div class="control-top">
+      <button type="button" class="help-btn" id="helpBtn" aria-haspopup="dialog" aria-controls="helpDialog" aria-label="打开使用说明">
+        <span class="help-mark" aria-hidden="true">?</span>
+        <span class="help-text">使用说明</span>
+      </button>
       <div class="control-title">京沪高铁运行查询</div>
       <div class="emu-refresh-wrap" id="emuRefreshWrap" hidden>
         <div class="emu-status">
@@ -1754,6 +1988,7 @@
 
   <footer class="footer">
     <div class="sources">数据来源：中国铁路12306、OpenCRHTracker、RailGo、客里表里程</div>
+    <div class="footer-note">通过时刻为跨越模型 2.0 估算，不是官方时刻表；final 已复核，review/skeleton 仍在更新。</div>
   </footer>
 </div>
 
@@ -1784,7 +2019,73 @@
   </div>
 </aside>
 
-<script id="dataPackage" src="./DATA_20261213.js?v=c4fd45fda5b94a54aa040bf591eccb1112c845ef45cb457ceae052417208f91a"></script>
+<!-- ===== 使用说明 ===== -->
+<dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
+  <div class="help-head">
+    <div>
+      <div class="help-kicker">使用说明 · 30 秒上手</div>
+      <h2 id="helpTitle">京沪高铁运行查询</h2>
+      <p class="help-sub">先选日期和车站，再看当前时刻的车次；点任意车次查看完整详情。</p>
+    </div>
+    <button type="button" class="help-close" id="helpClose" aria-label="关闭使用说明">×</button>
+  </div>
+  <div class="help-body">
+    <div class="help-lede"><strong>先说明：本页不是官方时刻表。</strong> 停站时刻来自图定时刻；<strong>通过时刻是跨越模型 2.0 估算值</strong>。final 已复核定稿，review 复核中，skeleton 当天数据未完整。</div>
+
+    <div class="help-steps">
+      <div class="help-step"><span class="help-step-no">01</span><div><strong>选日期、车站</strong><span>日期按钮列出可用日期；车站只列京沪正线 23 站。</span></div></div>
+      <div class="help-step"><span class="help-step-no">02</span><div><strong>选时间范围</strong><span>“现在”看当前时刻之后，“全天”看全天；正序/倒序控制时间排列。</span></div></div>
+      <div class="help-step"><span class="help-step-no">03</span><div><strong>点开车次</strong><span>点任意一行，查看完整时间线、同向邻车、踩车/待避和交会。</span></div></div>
+    </div>
+
+    <details class="help-section" open>
+      <summary>1. 页面上的字是什么意思</summary>
+      <div class="help-section-body">
+        <div class="help-grid">
+          <div class="help-term"><strong>停站</strong><span>列车在该站办客，显示到达和发车时刻。</span></div>
+          <div class="help-term"><strong>通过</strong><span>列车不办客，直接通过；时刻由模型估算，不是官方公布值。</span></div>
+          <div class="help-term"><strong>同向邻车</strong><span>同方向、时间上相邻的车次，不等于交会，也不一定是踩车。</span></div>
+          <div class="help-term"><strong>同向踩车</strong><span>同方向列车在站内或区间发生越行；详情里会列出被踩/踩它的车。</span></div>
+          <div class="help-term"><strong>同向待避</strong><span>本车在站内让同方向后车先通过，详情里会写待避关系。</span></div>
+          <div class="help-term"><strong>交会</strong><span>对向列车在同一站或区间相遇；详情里的“对向停站/对向通过”就是交会对象。</span></div>
+          <div class="help-term"><strong>车底</strong><span>担当列车使用的动车组编号；UNKNOWN 表示车底数据未抓到或不完整。</span></div>
+          <div class="help-term"><strong>车站序列</strong><span>详情里的完整行程，可能包含京沪正线以外的站；页面筛选只统计京沪 23 站。</span></div>
+        </div>
+        <div class="help-callout">为什么同一趟车在列表和详情里看到的站不一样：列表只看当前选中的京沪车站，详情里的“车站序列”展示完整行程。</div>
+      </div>
+    </details>
+
+    <details class="help-section">
+      <summary>2. 日期状态和数据可信度</summary>
+      <div class="help-section-body">
+        <ul class="help-list">
+          <li><strong>final</strong>：已复核定稿，优先使用。</li>
+          <li><strong>review</strong>：复核中，可能还会变，不是最终版。</li>
+          <li><strong>skeleton</strong>：当天数据未完整，适合先看结构，不要当定稿。</li>
+          <li>顶部提示“今日数据未生成（日期）。当前查看日期为……，最新可用日期为……”时，表示今天还没有新数据；当前页面仍是可用日期，不是页面坏了。</li>
+          <li>通过时刻是模型 2.0 的推算值，停站是图定值；两者不会和 12306 的实时运行完全一致。</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="help-section">
+      <summary>3. 常见问题</summary>
+      <div class="help-section-body">
+        <ul class="help-list">
+          <li><strong>搜不到某趟车</strong>：先确认它是否经过京沪正线；走沪宁城际、沪宁沿江等跨线车可能只在部分区段出现，或者当天停运。</li>
+          <li><strong>车次数量变少</strong>：检查日期、车站、方向、列车类型、车次前缀和时间范围；筛选条件会叠加。</li>
+          <li><strong>页面还是旧数据</strong>：浏览器或 Pages 可能缓存，用带时间戳的地址强制刷新。</li>
+          <li><strong>车底显示 UNKNOWN</strong>：车底快照尚未抓到或该车没有可用记录，不代表列车不存在。</li>
+          <li><strong>手机上找不到筛选</strong>：点顶部的“筛选”展开日期、车站和时间控件。</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="help-foot">数据来源：中国铁路12306、OpenCRHTracker、RailGo、客里表里程。通过时刻为跨越模型 2.0 估算，仅供查询参考，以实际运营为准。</div>
+  </div>
+</dialog>
+
+<script id="dataPackage" src="./DATA_20261213.js?v=c4fd45fd"></script>
 <script>
 (async function(){
   "use strict";
@@ -3909,6 +4210,57 @@ async function refreshDates() {
 
 })();
 
+</script>
+<script>
+(function(){
+  "use strict";
+  const dialog = document.getElementById("helpDialog");
+  const openBtn = document.getElementById("helpBtn");
+  const closeBtn = document.getElementById("helpClose");
+  if (!dialog || !openBtn) return;
+  const KEY = "jinghu_help_seen_v1";
+
+  function markSeen(){
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+  }
+  function openHelp(){
+    if (dialog.open) return;
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+    document.body.classList.add("help-open");
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeHelp(){
+    if (typeof dialog.close === "function" && dialog.open) {
+      dialog.close();
+    } else {
+      dialog.removeAttribute("open");
+      document.body.classList.remove("help-open");
+      markSeen();
+    }
+  }
+
+  openBtn.addEventListener("click", openHelp);
+  if (closeBtn) closeBtn.addEventListener("click", closeHelp);
+  dialog.addEventListener("close", function(){
+    document.body.classList.remove("help-open");
+    markSeen();
+  });
+  dialog.addEventListener("click", function(event){
+    if (event.target === dialog) closeHelp();
+  });
+
+  let seen = false;
+  try { seen = localStorage.getItem(KEY) === "1"; } catch (e) {}
+  const params = new URLSearchParams(location.search);
+  const helpParam = params.get("help");
+  if (helpParam === "1" || (!seen && helpParam !== "0" && !params.get("open"))) {
+    setTimeout(openHelp, 650);
+  }
+})();
 </script>
 </body>
 </html>
