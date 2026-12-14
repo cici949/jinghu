@@ -1131,8 +1131,8 @@
     transform:translateY(-50%);
   }
   .date-btn > span:first-child{
-    right:0;
-    left:6px;
+    right:14px;
+    left:14px;
     font-family:var(--mono);
     font-size:13.5px;
     letter-spacing:.02em;
@@ -1801,7 +1801,7 @@
   .line-scroll::-webkit-scrollbar{display:none;}
   .line-track{--line-pad:8px;--line-half:22px;position:relative;display:flex;min-width:max-content;padding:0 var(--line-pad);}
   .line-station{position:relative;flex:0 0 44px;width:44px;min-width:0;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;}
-  .line-station + .line-station::before{content:"";position:absolute;left:calc(-50% + 7.5px);right:calc(50% + 7.5px);top:20px;height:2px;background:var(--line);z-index:0;}
+  .line-station + .line-station::before{content:"";position:absolute;left:calc(-50% + 5.5px);right:calc(50% + 5.5px);top:20px;height:2px;background:var(--line);z-index:0;}
   .line-km{font-size:9.5px;line-height:12px;color:var(--faint);font-variant-numeric:tabular-nums;}
   .line-dot{position:relative;z-index:1;width:7px;height:7px;border-radius:50%;background:var(--surface);border:2px solid var(--line-strong);margin:2px 0;box-sizing:content-box;}
   .line-name{font-size:10.5px;line-height:14px;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;}
