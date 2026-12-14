@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>京沪高铁运行查询</title>
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://miaoda.feishu.cn">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
 <style>
@@ -164,7 +165,7 @@
     .type-field{grid-column:3;grid-row:2;}
   }
   @media (max-width:960px){
-    .secondary{grid-template-columns:1fr 1fr;}
+    .secondary{grid-template-columns:1fr;}
   }
 
   .field{min-width:0;max-width:100%;}
@@ -1779,6 +1780,26 @@
     .help-grid{grid-template-columns:1fr;gap:0;}
     .help-term{grid-template-columns:82px minmax(0,1fr);}
   }
+  /* ===== 线路条 ===== */
+  .line-strip{margin:12px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 6px 6px;overflow:hidden;}
+  .line-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);}
+  .line-scroll::-webkit-scrollbar{display:none;}
+  .line-track{position:relative;display:flex;min-width:max-content;padding:0 8px;}
+  .line-track::before{content:"";position:absolute;left:18px;right:18px;top:20px;height:2px;background:var(--line);}
+  .line-station{position:relative;z-index:1;flex:0 0 46px;width:46px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;}
+  .line-count{font-size:9.5px;line-height:12px;color:var(--faint);font-variant-numeric:tabular-nums;}
+  .line-dot{width:7px;height:7px;border-radius:50%;background:var(--surface);border:2px solid var(--line-strong);margin:2px 0;box-sizing:content-box;}
+  .line-name{font-size:10.5px;line-height:14px;color:var(--muted);white-space:nowrap;}
+  .line-station:hover .line-name{color:var(--ink);}
+  .line-station.active .line-dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  .line-station.active .line-name{color:var(--accent);font-weight:700;}
+  .line-station.active .line-count{color:var(--accent);}
+  @media (max-width:720px){
+    .line-strip{margin-top:9px;padding:7px 4px 5px;}
+    .line-station{flex-basis:50px;width:50px;}
+    .line-name{font-size:11px;}
+  }
+  .now-btn:disabled{opacity:.45;cursor:not-allowed;}
   .footer-note{margin-top:3px;color:var(--faint);font-size:11px;line-height:1.65;}
   .data-notice{background:#FFF4D6;border:1px solid #E4C36A;color:#6B4E00;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:13px;line-height:1.55}
   .data-notice strong{font-weight:700}
@@ -1991,6 +2012,13 @@
     </div>
   </section>
 
+  <!-- ===== 线路条 ===== -->
+  <section class="line-strip" id="lineStrip" aria-label="京沪高铁线路车站">
+    <div class="line-scroll" id="lineScroll" tabindex="0" role="group" aria-label="京沪高铁线路车站，可左右滚动" title="左右滑动查看更多车站">
+      <div class="line-track" id="lineTrack"></div>
+    </div>
+  </section>
+
   <!-- ===== 结果 ===== -->
   <section class="results" aria-live="polite">
     <div class="next-board" id="nextBoard"></div>
@@ -2059,8 +2087,8 @@
     <div class="help-lede"><strong>本页不是官方时刻表。</strong> 停站是计划时间，跨站通过是推算时间；实际运行请以车站公告和 12306 为准。</div>
 
     <div class="help-steps">
-      <div class="help-step"><span class="help-step-no">01</span><div><strong>选日期、车站</strong><span>先选要看的一天和车站；车站只列京沪高铁沿线站点。</span></div></div>
-      <div class="help-step"><span class="help-step-no">02</span><div><strong>选时间范围</strong><span>“现在”看当前时刻之后，“全天”看全天；正序/倒序改变排列顺序。</span></div></div>
+      <div class="help-step"><span class="help-step-no">01</span><div><strong>选日期、车站</strong><span>先选要看的一天和车站，也可以直接点线路条上的车站；车站只列京沪高铁沿线站点。</span></div></div>
+      <div class="help-step"><span class="help-step-no">02</span><div><strong>选时间范围</strong><span>“现在”看当前时刻之后（仅今天可用），“全天”看全天；正序/倒序改变排列顺序。</span></div></div>
       <div class="help-step"><span class="help-step-no">03</span><div><strong>点开车次</strong><span>点任意车次，查看它经过哪些站、停多久、同方向前后车和交会车。</span></div></div>
     </div>
 
@@ -2101,12 +2129,33 @@
   </div>
 </dialog>
 
-<script id="dataPackage" src="./DATA_20261213.js?v=4f6e716dfa13c7b0679ba0798ab56d5c07311475660024db3bbcac74a9039831"></script>
+<script id="dataPackage" src="./DATA_20261213.js?v=4f6e716d"></script>
 <script>
 (async function(){
   "use strict";
 
   const DATA = window.__PAGE_DATA__;
+
+  if (!DATA || !Array.isArray(DATA.stations) || !Array.isArray(DATA.trains)) {
+    const notice = document.getElementById("dataNotice");
+    if (notice) {
+      notice.hidden = false;
+      notice.textContent = "时刻包加载失败。请刷新页面，或切换日期后重试。";
+    }
+    const total = document.getElementById("statTotal");
+    if (total) total.textContent = "数据加载失败";
+    const detail = document.getElementById("statDetail");
+    if (detail) detail.textContent = "请刷新页面或换日期";
+    const mobileTotal = document.getElementById("mobileTotal");
+    if (mobileTotal) mobileTotal.textContent = "加载失败";
+    const mobileDetail = document.getElementById("mobileDetail");
+    if (mobileDetail) mobileDetail.textContent = "请刷新或换日期";
+    const list = document.getElementById("list");
+    if (list) list.hidden = true;
+    const board = document.getElementById("nextBoard");
+    if (board) board.hidden = true;
+    return;
+  }
   const STATIONS = DATA.stations;
   const STATION_KM = {"北京南":0,"廊坊":60,"天津南":122,"沧州西":210,"德州东":314,"济南西":406,"泰安":465,"曲阜东":535,"滕州东":591,"枣庄":627,"徐州东":692,"宿州东":760,"蚌埠南":848,"定远":902,"滁州":964,"南京南":1023,"镇江南":1088,"丹阳北":1120,"常州北":1153,"无锡东":1210,"苏州北":1237,"昆山南":1268,"上海虹桥":1318};
   const TRAINS = DATA.trains;
@@ -2991,6 +3040,12 @@ async function refreshDates() {
     return { time: `${pad2(Math.floor(shown / 60))}:${pad2(shown % 60)}`, day };
   }
 
+  function clockText(minute) {
+    const clock = clockFromMinute(minute);
+    if (!clock) return "—";
+    return (clock.day ? `+${clock.day} ` : "") + clock.time;
+  }
+
   function neighborRouteIndex(train, stationName) {
     if (!Array.isArray(train.routeStations)) return -1;
     return train.routeStations.indexOf(stationName);
@@ -3410,9 +3465,12 @@ async function refreshDates() {
     }
     el.hidden = false;
     const isToday = state.date === todayKey();
-    const reference = isToday
-      ? Math.max(currentClockMinutes(), toMin(state.start) || 0)
-      : (toMin(state.start) || 0);
+    const customRange = !(state.start === "00:00" && state.end === "23:59");
+    const reference = customRange
+      ? (toMin(state.start) || 0)
+      : (isToday ? currentClockMinutes() : 0);
+    let endLimit = customRange ? (toMin(state.end) || 0) : 24 * 60;
+    if (customRange && endLimit < reference) endLimit += 24 * 60;
     const rows = { stop: [], pass: [] };
     TRAINS.forEach((train) => {
       if (!DATA_DATES.includes(state.date)) return;
@@ -3428,7 +3486,7 @@ async function refreshDates() {
       } else if (at.status === "pass" && at.ref) {
         time = passMinutes(at);
       }
-      if (time === null || time < reference) return;
+      if (time === null || time < reference || time > endLimit) return;
       rows[at.status].push({ train, at, time });
     });
     Object.values(rows).forEach((items) => {
@@ -3517,16 +3575,38 @@ async function refreshDates() {
       if (at && at.status === "stop") stopCount += 1;
     });
     const passCount = total - stopCount;
+    let upCount = 0;
+    let downCount = 0;
+    let firstMinute = null;
+    let lastMinute = null;
+    filtered.forEach((t) => {
+      if (t.dir === "up") upCount += 1;
+      else if (t.dir === "down") downCount += 1;
+      const ref = sortRef(t);
+      if (ref === null) return;
+      if (firstMinute === null || ref < firstMinute) firstMinute = ref;
+      if (lastMinute === null || ref > lastMinute) lastMinute = ref;
+    });
+    const firstLabel = firstMinute === null ? "—" : clockText(firstMinute);
+    const lastLabel = lastMinute === null ? "—" : clockText(lastMinute);
 
     $("statTotal").textContent = `共 ${total} 趟`;
-    $("statDetail").textContent = `停 ${stopCount}，跨 ${passCount}`;
+    $("statDetail").textContent = `停 ${stopCount}，跨 ${passCount} · 上行 ${upCount} / 下行 ${downCount} · 首班 ${firstLabel} / 末班 ${lastLabel}`;
     $("mobileTotal").textContent = `共 ${total} 趟`;
     $("mobileDetail").textContent = `停 ${stopCount}，跨 ${passCount}`;
     $("stationLabel").textContent = state.station;
     $("mobileStationLabel").textContent = state.station;
+    const nowButton = $("nowBtn");
+    if (nowButton) {
+      const isToday = state.date === todayKey();
+      nowButton.disabled = !isToday;
+      nowButton.setAttribute("aria-disabled", String(!isToday));
+      nowButton.title = isToday ? "跳到当前时刻" : "仅今天可用";
+    }
     syncTimeLabels();
     syncDateLabels();
     refreshStationMenus();
+    refreshLineStrip();
     renderNextBoard();
 
     const list = $("list");
@@ -3808,6 +3888,7 @@ async function refreshDates() {
 
   window.addEventListener("resize", () => {
     if ($("drawer").classList.contains("open")) layoutTimelineSegments();
+    scrollLineStripToActive();
   });
 
   function buildStationMenus() {
@@ -3818,11 +3899,7 @@ async function refreshDates() {
     $("mobileStationList").innerHTML = html;
     [$("stationList"), $("mobileStationList")].forEach((list) => {
       list.querySelectorAll(".station-option").forEach((button) => {
-        button.addEventListener("click", () => {
-          state.station = button.dataset.station;
-          render();
-          refreshDrawerForStation();
-        });
+        button.addEventListener("click", () => setStation(button.dataset.station));
       });
     });
   }
@@ -3833,6 +3910,51 @@ async function refreshDates() {
         button.classList.toggle("active", button.dataset.station === state.station);
       });
     });
+  }
+
+  function buildLineStrip() {
+    const track = $("lineTrack");
+    if (!track) return;
+    track.innerHTML = STATIONS.map((station) => {
+      const count = (STATION_TRAINS.get(station) || []).length;
+      return `<button type="button" class="line-station${station === state.station ? " active" : ""}" data-station="${station}" title="${station} · ${count} 趟">
+        <span class="line-count">${count}</span><span class="line-dot" aria-hidden="true"></span><span class="line-name">${station}</span>
+      </button>`;
+    }).join("");
+    track.querySelectorAll(".line-station").forEach((button) => {
+      button.addEventListener("click", () => setStation(button.dataset.station));
+    });
+  }
+
+  function refreshLineStrip(scroll = false) {
+    const track = $("lineTrack");
+    if (!track) return;
+    track.querySelectorAll(".line-station").forEach((button) => {
+      button.classList.toggle("active", button.dataset.station === state.station);
+    });
+    if (scroll) scrollLineStripToActive();
+  }
+
+  function scrollLineStripToActive() {
+    const scroll = $("lineScroll");
+    const track = $("lineTrack");
+    if (!scroll || !track) return;
+    const active = track.querySelector(".line-station.active");
+    if (!active) return;
+    const left = active.offsetLeft - (scroll.clientWidth - active.offsetWidth) / 2;
+    scroll.scrollLeft = Math.max(0, left);
+  }
+
+  function setStation(station) {
+    if (!STATIONS.includes(station)) return;
+    if (state.station === station) {
+      refreshLineStrip(false);
+      return;
+    }
+    state.station = station;
+    render();
+    refreshLineStrip(true);
+    refreshDrawerForStation();
   }
 
   function openStationMenu(menu, button, search) {
@@ -4211,6 +4333,7 @@ async function refreshDates() {
   const initialStation = query.get("station");
   if (initialStation && STATIONS.includes(initialStation)) state.station = initialStation;
   buildStationMenus();
+  buildLineStrip();
   [$("stationList"), $("mobileStationList")].forEach(bindStationWheel);
   refreshStationMenus();
   buildDateLists();
@@ -4220,6 +4343,8 @@ async function refreshDates() {
   await refreshDates();
   updateDataNotice();
   render();
+  scrollLineStripToActive();
+  setTimeout(scrollLineStripToActive, 120);
   await initEmuRefresh();
   const initialOpen = query.get("open");
   if (initialOpen) openDrawer(initialOpen, { fresh: true });
