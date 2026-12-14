@@ -1080,7 +1080,7 @@
   }
   .time-btn:hover{border-color:var(--line-strong);}
   .time-btn.active{border-color:var(--line-strong);background:var(--surface);}
-  .time-kind{color:var(--faint);font-size:11px;white-space:nowrap;line-height:1;}
+  .time-kind{color:var(--faint);font-size:13.5px;white-space:nowrap;line-height:1;}
   .time-value{font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:500;white-space:nowrap;line-height:1;}
   .time-sep{color:var(--faint);font-size:11px;line-height:1;}
   .time-menu{
@@ -1114,7 +1114,7 @@
   .mobile-summary .select-btn > span:first-child{
     position:absolute;
     left:0;
-    right:20px;
+    right:0;
     top:0;
     bottom:0;
     display:flex;
@@ -1798,10 +1798,10 @@
   .line-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);}
   .line-scroll::-webkit-scrollbar{display:none;}
   .line-track{--line-pad:8px;--line-half:22px;position:relative;display:flex;min-width:max-content;padding:0 var(--line-pad);}
-  .line-track::before{content:"";position:absolute;left:calc(var(--line-pad) + var(--line-half));right:calc(var(--line-pad) + var(--line-half));top:20px;height:2px;background:var(--line);}
   .line-station{position:relative;z-index:1;flex:0 0 44px;width:44px;min-width:0;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;}
+  .line-station + .line-station::before{content:"";position:absolute;left:-50%;right:50%;top:20px;height:2px;background:var(--line);z-index:0;}
   .line-km{font-size:9.5px;line-height:12px;color:var(--faint);font-variant-numeric:tabular-nums;}
-  .line-dot{width:7px;height:7px;border-radius:50%;background:var(--surface);border:2px solid var(--line-strong);margin:2px 0;box-sizing:content-box;}
+  .line-dot{position:relative;z-index:1;width:7px;height:7px;border-radius:50%;background:var(--surface);border:2px solid var(--line-strong);margin:2px 0;box-sizing:content-box;}
   .line-name{font-size:10.5px;line-height:14px;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;}
   .line-station:hover .line-name{color:var(--ink);}
   .line-station.active .line-dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
@@ -2102,50 +2102,50 @@
     <div>
       <div class="help-kicker">京沪高铁运行查询</div>
       <h2 id="helpTitle">使用说明</h2>
-      <p class="help-sub">先选日期和车站，再点车次看详情。</p>
+      <p class="help-sub">选好日期和车站，就能看到当天经过这里的车。</p>
     </div>
     <button type="button" class="help-close" id="helpClose" aria-label="关闭使用说明">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
   </div>
   <div class="help-body">
-    <div class="help-lede"><strong>本页不是官方时刻表。</strong> 停站是计划时间，跨站通过是推算时间；实际运行请以车站公告和 12306 为准。</div>
+    <div class="help-lede"><strong>本页不是官方时刻表。</strong> 停站时间是计划时刻，跨站通过时间是根据前后站估算的；实际运行请以车站公告和 12306 为准。</div>
 
     <div class="help-steps">
-      <div class="help-step"><span class="help-step-no">01</span><div><strong>选日期、车站</strong><span>先选要看的一天和车站；日期左边的上下箭头可切换前后一天，也可以直接点线路条上的车站。车站只列京沪高铁沿线站点。</span></div></div>
-      <div class="help-step"><span class="help-step-no">02</span><div><strong>选时间范围</strong><span>“现在”看当前时刻之后（仅今天可用），“全天”看全天；正序/倒序改变排列顺序。</span></div></div>
-      <div class="help-step"><span class="help-step-no">03</span><div><strong>点开车次</strong><span>点任意车次，查看它经过哪些站、停多久、同方向前后车和交会车。</span></div></div>
+      <div class="help-step"><span class="help-step-no">01</span><div><strong>选日期和车站</strong><span>先选日期；日期框左边的上下箭头可以切换前后一天。再选车站，或直接点线路条上的站名。</span></div></div>
+      <div class="help-step"><span class="help-step-no">02</span><div><strong>选时间范围</strong><span>看全天就选“全天”；只想看此刻之后的车选“现在”（仅今天可用）。正序/倒序只改变排列顺序。</span></div></div>
+      <div class="help-step"><span class="help-step-no">03</span><div><strong>点开车次看详情</strong><span>点任意车次，能看到它在这站是停还是通过、到发时间，以及同方向前后车和交会车。</span></div></div>
     </div>
 
     <details class="help-section">
-      <summary>1. 页面上的词</summary>
+      <summary>怎么看结果</summary>
       <div class="help-section-body">
         <div class="help-legend">
           <div class="help-legend-item"><span class="help-legend-dot" aria-hidden="true"></span><span><strong>停站</strong>：在这站上下客，显示到站和发车时间。</span></div>
-          <div class="help-legend-item"><span class="help-legend-dot pass" aria-hidden="true"></span><span><strong>跨站（通过）</strong>：这站不停车，时间是推算值。</span></div>
+          <div class="help-legend-item"><span class="help-legend-dot pass" aria-hidden="true"></span><span><strong>跨站（通过）</strong>：在这站不停车，时间是根据前后站估算的。</span></div>
         </div>
         <div class="help-caption">列表上方的“当日停靠 / 当日跨越”就是按当前站分的两组。</div>
         <div class="help-caption">线路条上方数字是累计里程（km，北京南起算）。</div>
         <div class="help-grid">
-          <div class="help-term"><strong>同向邻车</strong><span>同方向、时间相近的车，不代表一定超车。</span></div>
-          <div class="help-term"><strong>踩车/待避</strong><span>同方向列车互相超越；本车让后车先过叫待避。</span></div>
-          <div class="help-term"><strong>交会</strong><span>对向列车相遇，详情里能看到对向车次。</span></div>
-          <div class="help-term"><strong>车底</strong><span>列车使用的动车组编号；UNKNOWN 表示暂无信息。</span></div>
-          <div class="help-term"><strong>车站序列</strong><span>这趟车完整的经停站，可能包含京沪高铁以外的站。</span></div>
+          <div class="help-term"><strong>同向邻车</strong><span>同方向、时间挨得近的车。</span></div>
+          <div class="help-term"><strong>踩车/待避</strong><span>同方向后车超过前车；本车让后车先过叫待避。</span></div>
+          <div class="help-term"><strong>交会</strong><span>对向列车在这附近相遇。</span></div>
+          <div class="help-term"><strong>车底</strong><span>列车使用的动车组编号；暂无信息时显示 UNKNOWN。</span></div>
+          <div class="help-term"><strong>车站序列</strong><span>这趟车全程经过的站，可能不止京沪高铁。</span></div>
         </div>
         <div class="help-callout">列表只显示当前选中的京沪高铁车站；详情里的“车站序列”可能包含更多站。</div>
       </div>
     </details>
 
     <details class="help-section">
-      <summary>2. 数据更新和常见问题</summary>
+      <summary>常见问题</summary>
       <div class="help-section-body">
-        <p>顶部显示“今日数据未生成”时，表示今天的新数据还没更新；页面会保留最近可用日期，不是打不开。</p>
+        <p>顶部提示“今日数据还没生成”时，页面会显示最近可用日期，不是打不开。</p>
         <ul class="help-list">
           <li><strong>搜不到某趟车</strong>：可能当天停运，或它只经过部分京沪高铁车站；也可能被时间、车站筛选挡住。</li>
-          <li><strong>车次数量变少</strong>：检查日期、车站、方向、车次类型和时间范围。</li>
+          <li><strong>车次变少</strong>：检查日期、车站、方向、车种和时间范围。</li>
           <li><strong>刚更新后还是旧内容</strong>：刷新页面即可。</li>
-          <li><strong>车底显示 UNKNOWN</strong>：只是暂无车底信息，不影响查询车次和时刻。</li>
+          <li><strong>车底显示 UNKNOWN</strong>：只是暂无车底信息，不影响查车次和时刻。</li>
           <li><strong>手机上找不到筛选</strong>：点顶部“筛选”展开日期、车站和时间。</li>
         </ul>
       </div>
