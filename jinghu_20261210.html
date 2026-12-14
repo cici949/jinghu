@@ -357,7 +357,7 @@
   .stats-main{display:flex;flex-direction:row;align-items:center;gap:8px;}
   .stats-main strong{
     font-family:var(--mono);
-    font-size:14px;
+    font-size:12px;
     font-weight:600;
     white-space:nowrap;
   }
@@ -955,7 +955,7 @@
       flex:0 0 auto;
       min-width:52px;
     }
-    .mobile-stats strong{font-family:var(--mono);font-size:12.5px;white-space:nowrap;}
+    .mobile-stats strong{font-family:var(--mono);font-size:11px;white-space:nowrap;}
     .mobile-stats span{font-size:11px;color:var(--muted);white-space:nowrap;}
     .filter-toggle{
       height:38px;
@@ -1091,6 +1091,10 @@
   }
   .time-menu[hidden]{display:none;}
   .date-field{position:relative;}
+  .date-steps{position:absolute;left:3px;bottom:0;height:36px;display:flex;flex-direction:column;justify-content:center;z-index:3;}
+  .date-step{width:13px;height:16px;padding:0;border:0;background:none;color:var(--faint);font-size:10px;line-height:16px;cursor:pointer;border-radius:3px;}
+  .date-step:hover:not(:disabled){background:var(--accent-soft);color:var(--accent);}
+  .date-step:disabled{opacity:.4;cursor:not-allowed;}
   .date-btn,
   .station-field .select-btn,
   .mobile-summary .select-btn{
@@ -1120,10 +1124,12 @@
     transform:translateY(-50%);
   }
   .date-btn > span:first-child{
+    right:0;
     font-family:var(--mono);
     font-size:13.5px;
     letter-spacing:.02em;
   }
+  .date-btn .chev{width:14px;height:14px;}
   .date-menu{
     position:absolute;
     top:calc(100% + 7px);
@@ -1787,19 +1793,19 @@
   .line-track{position:relative;display:flex;min-width:max-content;padding:0 8px;}
   .line-track::before{content:"";position:absolute;left:18px;right:18px;top:20px;height:2px;background:var(--line);}
   .line-station{position:relative;z-index:1;flex:0 0 44px;width:44px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;}
-  .line-count{font-size:9.5px;line-height:12px;color:var(--faint);font-variant-numeric:tabular-nums;}
+  .line-km{font-size:9.5px;line-height:12px;color:var(--faint);font-variant-numeric:tabular-nums;}
   .line-dot{width:7px;height:7px;border-radius:50%;background:var(--surface);border:2px solid var(--line-strong);margin:2px 0;box-sizing:content-box;}
   .line-name{font-size:10.5px;line-height:14px;color:var(--muted);white-space:nowrap;}
   .line-station:hover .line-name{color:var(--ink);}
   .line-station.active .line-dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
   .line-station.active .line-name{color:var(--accent);font-weight:700;}
-  .line-station.active .line-count{color:var(--accent);}
+  .line-station.active .line-km{color:var(--accent);}
   @media (min-width:721px) and (max-width:960px){
     .line-track{padding:0 2px;}
     .line-track::before{left:12px;right:12px;}
-    .line-station{flex-basis:38px;width:38px;}
-    .line-name{font-size:9.5px;}
-    .line-count{font-size:9px;}
+    .line-station{flex-basis:36px;width:36px;}
+    .line-name{font-size:9px;}
+    .line-km{font-size:8.5px;}
   }
   @media (max-width:720px){
     .line-strip{margin-top:9px;padding:7px 4px 5px;}
@@ -1861,6 +1867,10 @@
       <div class="control-grid primary">
         <div class="field date-field" id="dateField">
           <label>日期</label>
+          <div class="date-steps" aria-label="切换前后一天">
+            <button type="button" class="date-step" id="datePrevBtn" title="前一天" aria-label="前一天">↑</button>
+            <button type="button" class="date-step" id="dateNextBtn" title="后一天" aria-label="后一天">↓</button>
+          </div>
           <button type="button" class="select-btn date-btn" id="dateBtn" aria-haspopup="dialog" aria-expanded="false">
             <span id="dateLabel">12-10</span>
             <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -2094,7 +2104,7 @@
     <div class="help-lede"><strong>本页不是官方时刻表。</strong> 停站是计划时间，跨站通过是推算时间；实际运行请以车站公告和 12306 为准。</div>
 
     <div class="help-steps">
-      <div class="help-step"><span class="help-step-no">01</span><div><strong>选日期、车站</strong><span>先选要看的一天和车站，也可以直接点线路条上的车站；车站只列京沪高铁沿线站点。</span></div></div>
+      <div class="help-step"><span class="help-step-no">01</span><div><strong>选日期、车站</strong><span>先选要看的一天和车站；日期左边的上下箭头可切换前后一天，也可以直接点线路条上的车站。车站只列京沪高铁沿线站点。</span></div></div>
       <div class="help-step"><span class="help-step-no">02</span><div><strong>选时间范围</strong><span>“现在”看当前时刻之后（仅今天可用），“全天”看全天；正序/倒序改变排列顺序。</span></div></div>
       <div class="help-step"><span class="help-step-no">03</span><div><strong>点开车次</strong><span>点任意车次，查看它经过哪些站、停多久、同方向前后车和交会车。</span></div></div>
     </div>
@@ -2107,6 +2117,7 @@
           <div class="help-legend-item"><span class="help-legend-dot pass" aria-hidden="true"></span><span><strong>跨站（通过）</strong>：这站不停车，时间是推算值。</span></div>
         </div>
         <div class="help-caption">列表上方的“当日停靠 / 当日跨越”就是按当前站分的两组。</div>
+        <div class="help-caption">线路条上方数字是累计里程（km，北京南起算）。</div>
         <div class="help-grid">
           <div class="help-term"><strong>同向邻车</strong><span>同方向、时间相近的车，不代表一定超车。</span></div>
           <div class="help-term"><strong>踩车/待避</strong><span>同方向列车互相超越；本车让后车先过叫待避。</span></div>
@@ -2421,6 +2432,19 @@ async function refreshDates() {
   function syncDateLabels() {
     $("dateLabel").textContent = shortDate(state.date);
     document.title = `京沪高铁运行查询 ${state.date}`;
+    const index = DATA_DATES.indexOf(state.date);
+    const prevBtn = $("datePrevBtn");
+    const nextBtn = $("dateNextBtn");
+    if (prevBtn) prevBtn.disabled = index <= 0;
+    if (nextBtn) nextBtn.disabled = index < 0 || index >= DATA_DATES.length - 1;
+  }
+
+  function stepDate(delta) {
+    const index = DATA_DATES.indexOf(state.date);
+    const target = DATA_DATES[index + delta];
+    if (!target) return;
+    const query = state.station ? "?station=" + encodeURIComponent(state.station) : "";
+    location.href = dateHref(target) + query;
   }
 
   function dateHref(key) {
@@ -3476,8 +3500,6 @@ async function refreshDates() {
     const reference = customRange
       ? (toMin(state.start) || 0)
       : (isToday ? currentClockMinutes() : 0);
-    let endLimit = customRange ? (toMin(state.end) || 0) : 24 * 60;
-    if (customRange && endLimit < reference) endLimit += 24 * 60;
     const rows = { stop: [], pass: [] };
     TRAINS.forEach((train) => {
       if (!DATA_DATES.includes(state.date)) return;
@@ -3493,7 +3515,7 @@ async function refreshDates() {
       } else if (at.status === "pass" && at.ref) {
         time = passMinutes(at);
       }
-      if (time === null || time < reference || time > endLimit) return;
+      if (time === null || time < reference) return;
       rows[at.status].push({ train, at, time });
     });
     Object.values(rows).forEach((items) => {
@@ -3598,9 +3620,9 @@ async function refreshDates() {
     const lastLabel = lastMinute === null ? "—" : clockText(lastMinute);
 
     $("statTotal").textContent = `共 ${total} 趟`;
-    $("statDetail").textContent = `停 ${stopCount}，跨 ${passCount} · 上行 ${upCount} / 下行 ${downCount} · 首班 ${firstLabel} / 末班 ${lastLabel}`;
+    $("statDetail").textContent = `停 ${stopCount} / 跨 ${passCount} · 上行 ${upCount} / 下行 ${downCount} · 首班 ${firstLabel} / 末班 ${lastLabel}`;
     $("mobileTotal").textContent = `共 ${total} 趟`;
-    $("mobileDetail").textContent = `停 ${stopCount}，跨 ${passCount}`;
+    $("mobileDetail").textContent = `停 ${stopCount} / 跨 ${passCount}`;
     $("stationLabel").textContent = state.station;
     $("mobileStationLabel").textContent = state.station;
     const nowButton = $("nowBtn");
@@ -3923,9 +3945,10 @@ async function refreshDates() {
     const track = $("lineTrack");
     if (!track) return;
     track.innerHTML = STATIONS.map((station) => {
-      const count = (STATION_TRAINS.get(station) || []).length;
-      return `<button type="button" class="line-station${station === state.station ? " active" : ""}" data-station="${station}" title="${station} · ${count} 趟">
-        <span class="line-count">${count}</span><span class="line-dot" aria-hidden="true"></span><span class="line-name">${station}</span>
+      const km = STATION_KM[station];
+      const kmText = Number.isFinite(km) ? String(km) : "";
+      return `<button type="button" class="line-station${station === state.station ? " active" : ""}" data-station="${station}" title="${station} · 里程 ${kmText || "—"} km">
+        <span class="line-km">${kmText}</span><span class="line-dot" aria-hidden="true"></span><span class="line-name">${station}</span>
       </button>`;
     }).join("");
     track.querySelectorAll(".line-station").forEach((button) => {
@@ -4065,6 +4088,14 @@ async function refreshDates() {
     event.stopPropagation();
     if (!$("dateMenu").hidden) closeDateMenu();
     else openDateMenu();
+  });
+  $("datePrevBtn").addEventListener("click", (event) => {
+    event.stopPropagation();
+    stepDate(-1);
+  });
+  $("dateNextBtn").addEventListener("click", (event) => {
+    event.stopPropagation();
+    stepDate(1);
   });
   $("dateMenuClose").addEventListener("click", () => {
     const tag = `${dateYear}${pad2(dateMonth)}${pad2(dateDay)}`;
