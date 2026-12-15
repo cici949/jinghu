@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>京沪高铁运行查询</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
 <meta name="description" content="京沪高铁23个正线车站的停站、通过、同向邻车与车底查询；通过时刻为推算值，仅供查询参考。">
 <meta name="theme-color" content="#F3F4F0">
 <meta property="og:title" content="京沪高铁运行查询">
@@ -12,17 +12,19 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://miaoda.feishu.cn">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="./assets/app.css?v=9623655f13">
+<link rel="stylesheet" href="./assets/app.css?v=2a22ef8a46">
 </head>
 <body>
+<a class="skip-link" href="#results">跳到车次列表</a>
 <div class="page">
   <div class="data-notice" id="dataNotice" role="status" hidden></div>
+  <noscript><div class="noscript" role="alert">本页面需要启用 JavaScript 才能显示车次与筛选。</div></noscript>
   <div class="sr-only" id="liveStatus" aria-live="polite"></div>
 
   <!-- ===== 控制卡 ===== -->
   <section class="control-card" id="controlCard" aria-label="筛选条件">
-    <div class="control-top">
-      <div class="control-title">京沪高铁运行查询</div>
+    <header class="control-top">
+      <h1 class="control-title">京沪高铁运行查询</h1>
       <div class="header-right">
         <div class="emu-refresh-wrap" id="emuRefreshWrap" hidden>
           <div class="emu-status">
@@ -38,21 +40,21 @@
           </button>
         </div>
       </div>
-    </div>
+    </header>
 
     <!-- 手机端折叠摘要 -->
     <div class="mobile-summary">
       <div class="station-picker">
-        <button class="select-btn" id="mobileStationBtn" aria-haspopup="listbox" aria-expanded="false">
+        <button class="select-btn" id="mobileStationBtn" aria-haspopup="dialog" aria-controls="mobileStationMenu" aria-expanded="false">
           <span id="mobileStationLabel">南京南</span>
           <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </button>
-        <div class="station-menu" id="mobileStationMenu">
+        <div class="station-menu" id="mobileStationMenu" role="dialog" aria-label="选择车站">
           <div class="time-menu-head">
             <span>选择车站</span>
             <button type="button" class="time-menu-close" id="mobileStationMenuClose">完成</button>
           </div>
-          <input class="station-search" id="mobileStationSearch" placeholder="输入车站名" autocomplete="off">
+          <input class="station-search" id="mobileStationSearch" placeholder="输入车站名" aria-label="搜索车站" autocomplete="off">
           <div class="time-picker">
             <div class="station-list" id="mobileStationList"></div>
             <div class="time-scroll" data-scroll="mobileStationList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
@@ -74,11 +76,11 @@
             <button type="button" class="date-step" id="datePrevBtn" title="前一天" aria-label="前一天"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.25 7.5 6 3.75 9.75 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <button type="button" class="date-step" id="dateNextBtn" title="后一天" aria-label="后一天"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
-          <button type="button" class="select-btn date-btn" id="dateBtn" aria-haspopup="dialog" aria-expanded="false">
+          <button type="button" class="select-btn date-btn" id="dateBtn" aria-haspopup="dialog" aria-controls="dateMenu" aria-expanded="false">
             <span id="dateLabel">12-09</span>
             <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </button>
-          <div class="date-menu" id="dateMenu" hidden>
+          <div class="date-menu" id="dateMenu" role="dialog" aria-label="选择日期" hidden>
             <div class="time-menu-head">
               <span>选择日期</span>
               <button type="button" class="time-menu-close" id="dateMenuClose">完成</button>
@@ -105,16 +107,16 @@
         <div class="field station-field">
           <label>车站</label>
           <div class="station-picker">
-            <button class="select-btn" id="stationBtn" aria-haspopup="listbox" aria-expanded="false">
+            <button class="select-btn" id="stationBtn" aria-haspopup="dialog" aria-controls="stationMenu" aria-expanded="false">
               <span id="stationLabel">南京南</span>
               <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </button>
-            <div class="station-menu" id="stationMenu">
+            <div class="station-menu" id="stationMenu" role="dialog" aria-label="选择车站">
               <div class="time-menu-head">
                 <span>选择车站</span>
                 <button type="button" class="time-menu-close" id="stationMenuClose">完成</button>
               </div>
-              <input class="station-search" id="stationSearch" placeholder="输入车站名" autocomplete="off">
+              <input class="station-search" id="stationSearch" placeholder="输入车站名" aria-label="搜索车站" autocomplete="off">
               <div class="time-picker">
                 <div class="station-list" id="stationList"></div>
                 <div class="time-scroll" data-scroll="stationList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
@@ -179,16 +181,16 @@
               <button type="button" class="now-btn" id="sortDescBtn" aria-pressed="false">倒序</button>
             </div>
             <div class="time-range">
-              <button type="button" class="time-btn" id="timeStartBtn" aria-haspopup="dialog" aria-expanded="false">
+              <button type="button" class="time-btn" id="timeStartBtn" aria-haspopup="dialog" aria-controls="timeMenu" aria-expanded="false">
                 <span class="time-kind">开始</span><span class="time-value" id="timeStartLabel">00:00</span>
               </button>
               <span class="dash">—</span>
-              <button type="button" class="time-btn" id="timeEndBtn" aria-haspopup="dialog" aria-expanded="false">
+              <button type="button" class="time-btn" id="timeEndBtn" aria-haspopup="dialog" aria-controls="timeMenu" aria-expanded="false">
                 <span class="time-kind">结束</span><span class="time-value" id="timeEndLabel">23:59</span>
               </button>
             </div>
           </div>
-          <div class="time-menu" id="timeMenu" hidden>
+          <div class="time-menu" id="timeMenu" role="dialog" aria-label="选择时间" hidden>
             <div class="time-menu-head">
               <span id="timeMenuTitle">开始时间</span>
               <button type="button" class="time-menu-close" id="timeMenuClose">完成</button>
@@ -216,11 +218,11 @@
           <label>车次查询</label>
           <div class="train-search">
             <div class="station-picker train-prefix-picker">
-              <button type="button" class="select-btn train-prefix-btn" id="trainPrefixBtn" aria-haspopup="listbox" aria-expanded="false">
+              <button type="button" class="select-btn train-prefix-btn" id="trainPrefixBtn" aria-haspopup="dialog" aria-controls="trainPrefixMenu" aria-expanded="false">
                 <span id="trainPrefixLabel">G</span>
                 <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               </button>
-              <div class="station-menu train-prefix-menu" id="trainPrefixMenu">
+              <div class="station-menu train-prefix-menu" id="trainPrefixMenu" role="dialog" aria-label="选择车次前缀">
                 <button type="button" class="station-option active" data-prefix="G">G</button>
                 <button type="button" class="station-option" data-prefix="D">D</button>
                 <button type="button" class="station-option" data-prefix="C">C</button>
@@ -254,7 +256,7 @@
   </section>
 
   <!-- ===== 结果 ===== -->
-  <section class="results">
+  <main class="results" id="results" tabindex="-1">
     <div class="next-board" id="nextBoard"></div>
 
     <div class="list" id="list"></div>
@@ -270,7 +272,7 @@
       <button type="button" class="empty-direct" id="emptyDirect" hidden></button>
       <button type="button" class="reset-btn" id="emptyReset">重置筛选</button>
     </div>
-  </section>
+  </main>
 
   <footer class="footer">
     <div class="sources">数据来源：中国铁路12306、OpenCRHTracker、RailGo、客里表里程</div>
@@ -278,7 +280,7 @@
 </div>
 
 <!-- ===== 车次详情抽屉 ===== -->
-<aside class="drawer" id="drawer" aria-hidden="true" aria-label="车次详情">
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="车次详情" inert>
   <div class="drawer-head">
     <div class="drawer-top">
       <div class="drawer-code" id="drawerCode"></div>
@@ -369,6 +371,6 @@
 <script>
 const DATA = window.__PAGE_DATA__;
 </script>
-<script src="./assets/app.js?v=9623655f13"></script>
+<script src="./assets/app.js?v=2a22ef8a46"></script>
 </body>
 </html>
