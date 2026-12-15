@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://miaoda.feishu.cn">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="./assets/app.css?v=d6502355fd">
+<link rel="stylesheet" href="./assets/app.css?v=86ef208b87">
 </head>
 <body>
 <div class="page">
@@ -118,47 +118,43 @@
 
         <div class="field stop-field">
           <label>类型</label>
-          <div class="seg" id="stopSeg">
-            <button type="button" data-value="all" class="active">全部</button>
-            <button type="button" data-value="stop">停站</button>
-            <button type="button" data-value="pass">跨站</button>
+          <div class="seg" id="stopSeg" role="group" aria-label="类型筛选">
+            <button type="button" data-value="stop" aria-pressed="false" title="再次点击取消筛选">停站</button>
+            <button type="button" data-value="pass" aria-pressed="false" title="再次点击取消筛选">跨站</button>
           </div>
         </div>
 
         <div class="field direction-field">
           <label>方向</label>
-          <div class="seg" id="directionSeg">
-            <button type="button" data-value="all" class="active">全部</button>
-            <button type="button" data-value="up">上行</button>
-            <button type="button" data-value="down">下行</button>
+          <div class="seg" id="directionSeg" role="group" aria-label="方向筛选">
+            <button type="button" data-value="up" aria-pressed="false" title="再次点击取消筛选">上行</button>
+            <button type="button" data-value="down" aria-pressed="false" title="再次点击取消筛选">下行</button>
           </div>
         </div>
 
         <div class="field type-field">
           <label>车种</label>
           <div class="chips" id="trainTypeChips">
-            <button type="button" class="chip active" data-value="G">G</button>
-            <button type="button" class="chip active" data-value="D">D</button>
-            <button type="button" class="chip active" data-value="C">C</button>
+            <button type="button" class="chip active" data-value="G" aria-pressed="true">G</button>
+            <button type="button" class="chip active" data-value="D" aria-pressed="true">D</button>
+            <button type="button" class="chip active" data-value="C" aria-pressed="true">C</button>
           </div>
         </div>
 
         <div class="field benchmark-field">
           <label>标杆</label>
-          <div class="seg seg-compact" id="benchmarkSeg">
-            <button type="button" data-value="all" class="active">全部</button>
-            <button type="button" data-value="great">大标杆</button>
-            <button type="button" data-value="benchmark">标杆</button>
-            <button type="button" data-value="non">非标杆</button>
+          <div class="seg" id="benchmarkSeg" role="group" aria-label="标杆筛选">
+            <button type="button" data-value="great" aria-pressed="false" title="再次点击取消筛选">大标杆</button>
+            <button type="button" data-value="benchmark" aria-pressed="false" title="再次点击取消筛选">标杆</button>
+            <button type="button" data-value="non" aria-pressed="false" title="再次点击取消筛选">非标杆</button>
           </div>
         </div>
 
         <div class="field line-field">
           <label>线路</label>
-          <div class="seg seg-compact" id="lineSeg">
-            <button type="button" data-value="all" class="active">全部</button>
-            <button type="button" data-value="本线">本线</button>
-            <button type="button" data-value="跨线">跨线</button>
+          <div class="seg" id="lineSeg" role="group" aria-label="线路筛选">
+            <button type="button" data-value="本线" aria-pressed="false" title="再次点击取消筛选">本线</button>
+            <button type="button" data-value="跨线" aria-pressed="false" title="再次点击取消筛选">跨线</button>
           </div>
         </div>
       </div>
@@ -334,7 +330,7 @@
         <div class="help-caption">列表上方的“当日停靠 / 当日跨越”就是按当前站分的两组。</div>
         <div class="help-caption">线路条上方数字是累计里程（km，北京南起算）。</div>
         <div class="help-caption"><strong>卡片标签：</strong>“大标杆 / 标杆”是全程标杆判定；“本线”表示全程只在京沪高铁 23 个车站范围内运行，“跨线”表示全程还有非京沪区段。两枚标签同时出现时，标杆标签在前，线路标签在后。</div>
-        <div class="help-caption"><strong>标杆/线路筛选：</strong>“标杆”筛可按大标杆、标杆、非标杆过滤；“线路”筛可按本线、跨线过滤。“非标杆”包含未参与全程标杆判定的车次。</div>
+        <div class="help-caption"><strong>类型、方向、标杆、线路：</strong>点一个条件即可筛选；再次点击当前选中的条件可取消，恢复为全部。“标杆”筛可按大标杆、标杆、非标杆过滤，“线路”筛可按本线、跨线过滤；“非标杆”包含未参与全程标杆判定的车次。</div>
         <div class="help-grid">
           <div class="help-term"><strong>同向邻车</strong><span>同方向、时间挨得近的车。</span></div>
           <div class="help-term"><strong>踩车/待避</strong><span>同方向后车超过前车；本车让后车先过叫待避。</span></div>
@@ -368,6 +364,6 @@
 <script>
 const DATA = window.__PAGE_DATA__;
 </script>
-<script src="./assets/app.js?v=d6502355fd"></script>
+<script src="./assets/app.js?v=86ef208b87"></script>
 </body>
 </html>
