@@ -1952,8 +1952,16 @@ async function refreshDates() {
 
   function setSegmentActive(container, value) {
     container.querySelectorAll("button").forEach((button) => {
-      button.classList.toggle("active", button.dataset.value === value);
+      const active = button.dataset.value === value;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
     });
+  }
+
+  function toggleSegment(container, stateKey, value) {
+    state[stateKey] = state[stateKey] === value ? "all" : value;
+    setSegmentActive(container, state[stateKey]);
+    render();
   }
 
   function setSortOrder(order) {
@@ -2059,33 +2067,25 @@ async function refreshDates() {
   $("directionSeg").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-value]");
     if (!button) return;
-    state.direction = button.dataset.value;
-    setSegmentActive($("directionSeg"), state.direction);
-    render();
+    toggleSegment($("directionSeg"), "direction", button.dataset.value);
   });
 
   $("stopSeg").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-value]");
     if (!button) return;
-    state.stopType = button.dataset.value;
-    setSegmentActive($("stopSeg"), state.stopType);
-    render();
+    toggleSegment($("stopSeg"), "stopType", button.dataset.value);
   });
 
   $("benchmarkSeg").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-value]");
     if (!button) return;
-    state.benchmarkFilter = button.dataset.value;
-    setSegmentActive($("benchmarkSeg"), state.benchmarkFilter);
-    render();
+    toggleSegment($("benchmarkSeg"), "benchmarkFilter", button.dataset.value);
   });
 
   $("lineSeg").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-value]");
     if (!button) return;
-    state.lineFilter = button.dataset.value;
-    setSegmentActive($("lineSeg"), state.lineFilter);
-    render();
+    toggleSegment($("lineSeg"), "lineFilter", button.dataset.value);
   });
 
   $("trainTypeChips").addEventListener("click", (event) => {
@@ -2095,6 +2095,7 @@ async function refreshDates() {
     if (state.trainTypes.has(value)) state.trainTypes.delete(value);
     else state.trainTypes.add(value);
     button.classList.toggle("active", state.trainTypes.has(value));
+    button.setAttribute("aria-pressed", String(state.trainTypes.has(value)));
     if (state.trainTypes.size === 0) {
       render();
     } else if (!state.trainTypes.has(state.trainPrefix)) {
@@ -2186,7 +2187,10 @@ async function refreshDates() {
     setSegmentActive($("stopSeg"), "all");
     setSegmentActive($("benchmarkSeg"), "all");
     setSegmentActive($("lineSeg"), "all");
-    $("trainTypeChips").querySelectorAll(".chip").forEach((button) => button.classList.add("active"));
+    $("trainTypeChips").querySelectorAll(".chip").forEach((button) => {
+      button.classList.add("active");
+      button.setAttribute("aria-pressed", "true");
+    });
     $("trainPrefixLabel").textContent = "G";
     $("trainPrefixMenu").querySelectorAll(".station-option").forEach((button) => {
       button.classList.toggle("active", button.dataset.prefix === "G");
