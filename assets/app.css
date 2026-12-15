@@ -82,9 +82,8 @@
     grid-column:3;
     justify-self:end;
     display:flex;
-    flex-direction:column;
-    align-items:flex-end;
-    gap:6px;
+    align-items:center;
+    gap:8px;
     min-width:0;
   }
   .emu-refresh-wrap{
@@ -973,7 +972,7 @@
       margin-bottom:10px;
     }
     .control-title{grid-column:auto;grid-row:auto;align-self:center;}
-    .header-right{grid-column:auto;grid-row:auto;justify-self:auto;align-items:flex-end;gap:6px;}
+    .header-right{grid-column:auto;grid-row:auto;justify-self:auto;align-items:center;gap:8px;}
     .emu-refresh-wrap{justify-content:flex-end;}
     .emu-updated{max-width:calc(100vw - 120px);}
     .emu-status{align-items:flex-end;}
