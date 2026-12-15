@@ -1767,6 +1767,7 @@ async function refreshDates() {
     renderDrawerBack();
 
     drawer.classList.add("open");
+    drawer.inert = false;
     drawer.setAttribute("aria-hidden", "false");
     document.body.classList.add("drawer-open");
     requestAnimationFrame(layoutTimelineSegments);
@@ -1786,13 +1787,22 @@ async function refreshDates() {
     const drawer = $("drawer");
     const wasOpen = drawer.classList.contains("open");
     const depth = drawerStack.length;
+    const closingCode = state.selected;
     drawer.classList.remove("open");
+    drawer.inert = true;
     drawer.setAttribute("aria-hidden", "true");
     document.body.classList.remove("drawer-open");
     state.selected = null;
     drawerStack = [];
     renderDrawerBack();
     render();
+    if (wasOpen) {
+      const backToCard = closingCode
+        ? [...document.querySelectorAll(".train-card")].find((card) => card.dataset.code === closingCode)
+        : null;
+      const target = backToCard || $("results");
+      if (target) target.focus({ preventScroll: true });
+    }
     if (!fromPopState && wasOpen && drawerHistoryActive) {
       drawerHistoryActive = false;
       if (depth > 0) {
@@ -2308,6 +2318,35 @@ async function refreshDates() {
       closeDateMenu();
       closeTimePicker();
     }
+    if (event.key === "Tab" && $("drawer").classList.contains("open")) {
+      const drawer = $("drawer");
+      const focusables = [...drawer.querySelectorAll('button:not([disabled]):not([hidden]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden");
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (!drawer.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  $("lineScroll").addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const scroll = $("lineScroll");
+    if (event.key === "ArrowLeft") scroll.scrollLeft -= 132;
+    else if (event.key === "ArrowRight") scroll.scrollLeft += 132;
+    else if (event.key === "Home") scroll.scrollLeft = 0;
+    else scroll.scrollLeft = scroll.scrollWidth;
+    event.preventDefault();
   });
 
   const query = new URLSearchParams(location.search);
