@@ -418,8 +418,56 @@
   .card-top{
     display:flex;
     justify-content:space-between;
-    align-items:baseline;
+    align-items:flex-start;
     gap:16px;
+  }
+  .code-block{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:4px;
+    min-width:0;
+  }
+  .train-tags{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    flex-wrap:wrap;
+  }
+  .train-tag{
+    display:inline-flex;
+    align-items:center;
+    height:18px;
+    padding:0 6px;
+    border:1px solid transparent;
+    border-radius:3px;
+    font-family:var(--sans);
+    font-size:10.5px;
+    font-weight:600;
+    line-height:1;
+    letter-spacing:.02em;
+    white-space:nowrap;
+  }
+  .train-tag.benchmark{
+    background:#F1F7F4;
+    border-color:#B9DAD3;
+    color:var(--accent);
+  }
+  .train-tag.benchmark.great{
+    background:#FFF4E0;
+    border-color:#E8C58A;
+    color:#8A4B00;
+  }
+  .train-tag.line{
+    background:#FAFBF8;
+    border-color:var(--line);
+    color:var(--muted);
+    font-weight:400;
+  }
+  .train-tag.line.cross{
+    background:transparent;
+    border-style:dashed;
+    color:var(--faint);
   }
   .code{
     font-family:var(--mono);
