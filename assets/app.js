@@ -77,11 +77,11 @@ async function refreshDates() {
   const state = {
     date: defaultDate(),
     station: "南京南",
-    direction: "all",
+    direction: new Set(["up", "down"]),
     trainTypes: new Set(["G", "D", "C"]),
-    stopType: "all",
-    benchmarkFilter: "all",
-    lineFilter: "all",
+    stopType: new Set(["stop", "pass"]),
+    benchmarkFilter: new Set(["great", "benchmark", "non"]),
+    lineFilter: new Set(["本线", "跨线"]),
     start: "00:00",
     end: "23:59",
     sortOrder: "asc",
@@ -1293,15 +1293,15 @@ async function refreshDates() {
   }
 
   function matchesBenchmarkFilter(train) {
-    if (state.benchmarkFilter === "all") return true;
-    if (state.benchmarkFilter === "great") return train.benchmark === "great";
-    if (state.benchmarkFilter === "benchmark") return train.benchmark === "benchmark";
-    return train.benchmark !== "great" && train.benchmark !== "benchmark";
+    if (state.benchmarkFilter.size === 3) return true;
+    if (train.benchmark === "great") return state.benchmarkFilter.has("great");
+    if (train.benchmark === "benchmark") return state.benchmarkFilter.has("benchmark");
+    return state.benchmarkFilter.has("non");
   }
 
   function matchesLineFilter(train) {
-    if (state.lineFilter === "all") return true;
-    return train.lineScope === state.lineFilter;
+    if (state.lineFilter.size === 2) return true;
+    return state.lineFilter.has(train.lineScope);
   }
 
   function passesFilters(train) {
@@ -1309,12 +1309,12 @@ async function refreshDates() {
     const at = atFor(train, state.station);
     if (!at) return false;
     if (!onJinghuAt(train, state.station)) return false;
-    if (state.direction !== "all" && train.dir !== state.direction) return false;
+    if (!state.direction.has(train.dir)) return false;
     if (!state.trainTypes.has(train.type)) return false;
     if (!matchesBenchmarkFilter(train)) return false;
     if (!matchesLineFilter(train)) return false;
     if (!matchesTrainNo(train)) return false;
-    if (state.stopType !== "all" && at.status !== state.stopType) return false;
+    if (!state.stopType.has(at.status)) return false;
 
     const noTimeFilter = (!state.start && !state.end) ||
       (state.start === "00:00" && state.end === "23:59");
@@ -1369,9 +1369,10 @@ async function refreshDates() {
       if (!matchesBenchmarkFilter(train)) return;
       if (!matchesLineFilter(train)) return;
       if (!matchesTrainNo(train)) return;
-      if (state.direction !== "all" && train.dir !== state.direction) return;
+      if (!state.direction.has(train.dir)) return;
       const at = atFor(train, state.station);
       if (!at) return;
+      if (!state.stopType.has(at.status)) return;
       if (!onJinghuAt(train, state.station)) return;
       let time = null;
       if (at.status === "stop") {
@@ -1952,15 +1953,17 @@ async function refreshDates() {
 
   function setSegmentActive(container, value) {
     container.querySelectorAll("button").forEach((button) => {
-      const active = button.dataset.value === value;
+      const active = value instanceof Set ? value.has(button.dataset.value) : button.dataset.value === value;
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     });
   }
 
   function toggleSegment(container, stateKey, value) {
-    state[stateKey] = state[stateKey] === value ? "all" : value;
-    setSegmentActive(container, state[stateKey]);
+    const selected = state[stateKey];
+    if (selected.has(value)) selected.delete(value);
+    else selected.add(value);
+    setSegmentActive(container, selected);
     render();
   }
 
@@ -2157,11 +2160,11 @@ async function refreshDates() {
 
   function resetFilters() {
     state.date = defaultDate();    state.station = "南京南";
-    state.direction = "all";
+    state.direction = new Set(["up", "down"]);
     state.trainTypes = new Set(["G", "D", "C"]);
-    state.stopType = "all";
-    state.benchmarkFilter = "all";
-    state.lineFilter = "all";
+    state.stopType = new Set(["stop", "pass"]);
+    state.benchmarkFilter = new Set(["great", "benchmark", "non"]);
+    state.lineFilter = new Set(["本线", "跨线"]);
     state.start = "00:00";
     state.end = "23:59";
     state.sortOrder = "asc";
@@ -2183,10 +2186,10 @@ async function refreshDates() {
     closeDateMenu();
     closeTimePicker();
     closeTrainPrefixMenu();
-    setSegmentActive($("directionSeg"), "all");
-    setSegmentActive($("stopSeg"), "all");
-    setSegmentActive($("benchmarkSeg"), "all");
-    setSegmentActive($("lineSeg"), "all");
+    setSegmentActive($("directionSeg"), state.direction);
+    setSegmentActive($("stopSeg"), state.stopType);
+    setSegmentActive($("benchmarkSeg"), state.benchmarkFilter);
+    setSegmentActive($("lineSeg"), state.lineFilter);
     $("trainTypeChips").querySelectorAll(".chip").forEach((button) => {
       button.classList.add("active");
       button.setAttribute("aria-pressed", "true");
