@@ -280,6 +280,8 @@
     white-space:nowrap;
   }
   .seg button:last-child{border-right:0;}
+  .seg button:focus:not(:focus-visible){outline:none;}
+  .seg button:focus-visible{outline-offset:-2px;}
   .seg button.active{
     background:var(--accent-soft);
     color:var(--accent);
