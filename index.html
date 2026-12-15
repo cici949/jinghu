@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://miaoda.feishu.cn">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="./assets/app.css?v=4e5495578a">
+<link rel="stylesheet" href="./assets/app.css?v=5cf9438e74">
 </head>
 <body>
 <div class="page">
@@ -22,19 +22,21 @@
   <!-- ===== 控制卡 ===== -->
   <section class="control-card" id="controlCard" aria-label="筛选条件">
     <div class="control-top">
-      <div class="top-actions">
-        <button type="button" class="help-btn" id="helpBtn" aria-haspopup="dialog" aria-controls="helpDialog" aria-label="打开使用说明" title="使用说明">?</button>
-        <button type="button" class="help-btn reset-icon-btn" id="resetBtn" aria-label="重置筛选" title="重置筛选">
-          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 3v3h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
       <div class="control-title">京沪高铁运行查询</div>
-      <div class="emu-refresh-wrap" id="emuRefreshWrap" hidden>
-        <div class="emu-status">
-          <span class="emu-updated" id="emuUpdated">车底未更新</span>
-          <span class="emu-updated" id="dataUpdated"></span>
+      <div class="header-right">
+        <div class="emu-refresh-wrap" id="emuRefreshWrap" hidden>
+          <div class="emu-status">
+            <span class="emu-updated" id="emuUpdated">车底未更新</span>
+            <span class="emu-updated" id="dataUpdated"></span>
+          </div>
+          <button type="button" class="emu-refresh-btn" id="emuRefreshBtn">更新车底</button>
         </div>
-        <button type="button" class="emu-refresh-btn" id="emuRefreshBtn">更新车底</button>
+        <div class="top-actions">
+          <button type="button" class="help-btn" id="helpBtn" aria-haspopup="dialog" aria-controls="helpDialog" aria-label="打开使用说明" title="使用说明">?</button>
+          <button type="button" class="help-btn reset-icon-btn" id="resetBtn" aria-label="重置筛选" title="重置筛选">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 3v3h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -367,6 +369,6 @@
 <script>
 const DATA = window.__PAGE_DATA__;
 </script>
-<script src="./assets/app.js?v=4e5495578a"></script>
+<script src="./assets/app.js?v=5cf9438e74"></script>
 </body>
 </html>
