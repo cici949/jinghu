@@ -80,6 +80,8 @@ async function refreshDates() {
     direction: "all",
     trainTypes: new Set(["G", "D", "C"]),
     stopType: "all",
+    benchmarkFilter: "all",
+    lineFilter: "all",
     start: "00:00",
     end: "23:59",
     sortOrder: "asc",
@@ -1290,6 +1292,18 @@ async function refreshDates() {
     return null;
   }
 
+  function matchesBenchmarkFilter(train) {
+    if (state.benchmarkFilter === "all") return true;
+    if (state.benchmarkFilter === "great") return train.benchmark === "great";
+    if (state.benchmarkFilter === "benchmark") return train.benchmark === "benchmark";
+    return train.benchmark !== "great" && train.benchmark !== "benchmark";
+  }
+
+  function matchesLineFilter(train) {
+    if (state.lineFilter === "all") return true;
+    return train.lineScope === state.lineFilter;
+  }
+
   function passesFilters(train) {
     if (!DATA_DATES.includes(state.date)) return false;
     const at = atFor(train, state.station);
@@ -1297,6 +1311,8 @@ async function refreshDates() {
     if (!onJinghuAt(train, state.station)) return false;
     if (state.direction !== "all" && train.dir !== state.direction) return false;
     if (!state.trainTypes.has(train.type)) return false;
+    if (!matchesBenchmarkFilter(train)) return false;
+    if (!matchesLineFilter(train)) return false;
     if (!matchesTrainNo(train)) return false;
     if (state.stopType !== "all" && at.status !== state.stopType) return false;
 
@@ -1350,6 +1366,8 @@ async function refreshDates() {
     TRAINS.forEach((train) => {
       if (!DATA_DATES.includes(state.date)) return;
       if (!state.trainTypes.has(train.type)) return;
+      if (!matchesBenchmarkFilter(train)) return;
+      if (!matchesLineFilter(train)) return;
       if (!matchesTrainNo(train)) return;
       if (state.direction !== "all" && train.dir !== state.direction) return;
       const at = atFor(train, state.station);
@@ -1398,8 +1416,7 @@ async function refreshDates() {
   function trainTagsHTML(train) {
     const tags = [];
     if (train.benchmarkLabel) {
-      const kind = train.benchmark === "great" ? " great" : "";
-      tags.push(`<span class="train-tag benchmark${kind}">${train.benchmarkLabel}</span>`);
+      tags.push(`<span class="train-tag benchmark">${train.benchmarkLabel}</span>`);
     }
     if (train.lineScope) {
       const kind = train.lineScope === "跨线" ? " cross" : " native";
@@ -2055,6 +2072,22 @@ async function refreshDates() {
     render();
   });
 
+  $("benchmarkSeg").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-value]");
+    if (!button) return;
+    state.benchmarkFilter = button.dataset.value;
+    setSegmentActive($("benchmarkSeg"), state.benchmarkFilter);
+    render();
+  });
+
+  $("lineSeg").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-value]");
+    if (!button) return;
+    state.lineFilter = button.dataset.value;
+    setSegmentActive($("lineSeg"), state.lineFilter);
+    render();
+  });
+
   $("trainTypeChips").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-value]");
     if (!button) return;
@@ -2126,6 +2159,8 @@ async function refreshDates() {
     state.direction = "all";
     state.trainTypes = new Set(["G", "D", "C"]);
     state.stopType = "all";
+    state.benchmarkFilter = "all";
+    state.lineFilter = "all";
     state.start = "00:00";
     state.end = "23:59";
     state.sortOrder = "asc";
@@ -2149,6 +2184,8 @@ async function refreshDates() {
     closeTrainPrefixMenu();
     setSegmentActive($("directionSeg"), "all");
     setSegmentActive($("stopSeg"), "all");
+    setSegmentActive($("benchmarkSeg"), "all");
+    setSegmentActive($("lineSeg"), "all");
     $("trainTypeChips").querySelectorAll(".chip").forEach((button) => button.classList.add("active"));
     $("trainPrefixLabel").textContent = "G";
     $("trainPrefixMenu").querySelectorAll(".station-option").forEach((button) => {
