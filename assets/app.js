@@ -1395,6 +1395,19 @@ async function refreshDates() {
     el.innerHTML = rowHTML(stopLabel, "stop", "stop") + rowHTML(passLabel, "pass", "pass");
   }
 
+  function trainTagsHTML(train) {
+    const tags = [];
+    if (train.benchmarkLabel) {
+      const kind = train.benchmark === "great" ? " great" : "";
+      tags.push(`<span class="train-tag benchmark${kind}">${train.benchmarkLabel}</span>`);
+    }
+    if (train.lineScope) {
+      const kind = train.lineScope === "跨线" ? " cross" : " native";
+      tags.push(`<span class="train-tag line${kind}">${train.lineScope}</span>`);
+    }
+    return tags.length ? `<div class="train-tags">${tags.join("")}</div>` : "";
+  }
+
   function cardHTML(train) {
     const at = atFor(train, state.station);
     if (!at) return "";
@@ -1422,7 +1435,10 @@ async function refreshDates() {
     return `
       <article class="train-card${selected}" data-code="${train.code}" tabindex="0" role="button" aria-label="${shownCode} ${train.origin}到${train.dest}，${at.station}${statusText}">
         <div class="card-top">
-          <div class="code${shownCode.length > 12 ? " code-long" : ""}">${shownCode}</div>
+          <div class="code-block">
+            <div class="code${shownCode.length > 12 ? " code-long" : ""}">${shownCode}</div>
+            ${trainTagsHTML(train)}
+          </div>
           <div class="od">${train.origin} <span class="t">${fmtTime(train.originTime, train.originDay)}</span><span class="arrow">→</span>${train.dest} <span class="t">${fmtTime(train.destTime, train.destDay)}</span></div>
         </div>
         <div class="card-mid">
