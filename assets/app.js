@@ -630,7 +630,36 @@ async function refreshDates() {
     updateTimeScrollbars();
   }
 
+  function layoutFilterMenus() {
+    const dateField = $("dateField");
+    const stationField = document.querySelector(".station-field");
+    const dateMenu = $("dateMenu");
+    const stationMenu = $("stationMenu");
+    if (!dateField || !stationField || !dateMenu || !stationMenu) return;
+    const minWidth = 206;
+    const d = dateField.getBoundingClientRect();
+    const s = stationField.getBoundingClientRect();
+    const visible = s.width > 0 && getComputedStyle(stationField).display !== "none";
+    const combined = visible ? Math.round(s.right - d.left) : 0;
+    const dateWidth = d.width >= minWidth ? Math.round(d.width) : (combined || minWidth);
+    dateMenu.style.width = dateWidth + "px";
+    if (!visible) return;
+    const picker = stationField.querySelector(".station-picker");
+    if (!picker) return;
+    const p = picker.getBoundingClientRect();
+    if (s.width >= minWidth) {
+      stationMenu.style.left = "0px";
+      stationMenu.style.right = "auto";
+      stationMenu.style.width = Math.round(s.width) + "px";
+    } else {
+      stationMenu.style.left = Math.round(d.left - p.left) + "px";
+      stationMenu.style.right = "auto";
+      stationMenu.style.width = combined + "px";
+    }
+  }
+
   function openDateMenu() {
+    layoutFilterMenus();
     const parts = state.date.split("-").map(Number);
     dateYear = parts[0];
     dateMonth = parts[1];
@@ -1804,6 +1833,7 @@ async function refreshDates() {
   window.addEventListener("resize", () => {
     if ($("drawer").classList.contains("open")) layoutTimelineSegments();
     scrollLineStripToActive();
+    if (!$("dateMenu").hidden || $("stationMenu").classList.contains("open")) layoutFilterMenus();
   });
 
   function buildStationMenus() {
@@ -1874,6 +1904,7 @@ async function refreshDates() {
   }
 
   function openStationMenu(menu, button, search) {
+    if (menu === $("stationMenu")) layoutFilterMenus();
     closeStationMenus();
     menu.classList.add("open");
     button.setAttribute("aria-expanded", "true");
