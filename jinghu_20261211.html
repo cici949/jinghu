@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://miaoda.feishu.cn">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="./assets/app.css?v=8088a43c3f">
+<link rel="stylesheet" href="./assets/app.css?v=4da28ca7e3">
 </head>
 <body>
 <div class="page">
@@ -143,27 +143,22 @@
           </div>
         </div>
 
-        <div class="field train-field">
-          <label>车次查询</label>
-          <div class="train-search">
-            <div class="station-picker train-prefix-picker">
-              <button type="button" class="select-btn train-prefix-btn" id="trainPrefixBtn" aria-haspopup="listbox" aria-expanded="false">
-                <span id="trainPrefixLabel">G</span>
-                <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              </button>
-              <div class="station-menu train-prefix-menu" id="trainPrefixMenu">
-                <button type="button" class="station-option active" data-prefix="G">G</button>
-                <button type="button" class="station-option" data-prefix="D">D</button>
-                <button type="button" class="station-option" data-prefix="C">C</button>
-              </div>
-            </div>
-            <input class="train-number" id="trainNumber" inputmode="numeric" maxlength="4" placeholder="车次号" autocomplete="off" aria-label="车次号">
-            <button type="button" class="train-confirm" id="trainConfirm" aria-label="确认车次筛选">
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <button type="button" class="train-clear" id="trainClear" aria-label="清空车次查询">
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4 4 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-            </button>
+        <div class="field benchmark-field">
+          <label>标杆</label>
+          <div class="seg seg-compact" id="benchmarkSeg">
+            <button type="button" data-value="all" class="active">全部</button>
+            <button type="button" data-value="great">大标杆</button>
+            <button type="button" data-value="benchmark">标杆</button>
+            <button type="button" data-value="non">非标杆</button>
+          </div>
+        </div>
+
+        <div class="field line-field">
+          <label>线路</label>
+          <div class="seg seg-compact" id="lineSeg">
+            <button type="button" data-value="all" class="active">全部</button>
+            <button type="button" data-value="本线">本线</button>
+            <button type="button" data-value="跨线">跨线</button>
           </div>
         </div>
       </div>
@@ -211,6 +206,30 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <div class="field train-field">
+          <label>车次查询</label>
+          <div class="train-search">
+            <div class="station-picker train-prefix-picker">
+              <button type="button" class="select-btn train-prefix-btn" id="trainPrefixBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span id="trainPrefixLabel">G</span>
+                <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </button>
+              <div class="station-menu train-prefix-menu" id="trainPrefixMenu">
+                <button type="button" class="station-option active" data-prefix="G">G</button>
+                <button type="button" class="station-option" data-prefix="D">D</button>
+                <button type="button" class="station-option" data-prefix="C">C</button>
+              </div>
+            </div>
+            <input class="train-number" id="trainNumber" inputmode="numeric" maxlength="4" placeholder="车次号" autocomplete="off" aria-label="车次号">
+            <button type="button" class="train-confirm" id="trainConfirm" aria-label="确认车次筛选">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="train-clear" id="trainClear" aria-label="清空车次查询">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4 4 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
           </div>
         </div>
 
@@ -315,6 +334,7 @@
         <div class="help-caption">列表上方的“当日停靠 / 当日跨越”就是按当前站分的两组。</div>
         <div class="help-caption">线路条上方数字是累计里程（km，北京南起算）。</div>
         <div class="help-caption"><strong>卡片标签：</strong>“大标杆 / 标杆”是全程标杆判定；“本线”表示全程只在京沪高铁 23 个车站范围内运行，“跨线”表示全程还有非京沪区段。两枚标签同时出现时，标杆标签在前，线路标签在后。</div>
+        <div class="help-caption"><strong>标杆/线路筛选：</strong>“标杆”筛可按大标杆、标杆、非标杆过滤；“线路”筛可按本线、跨线过滤。“非标杆”包含未参与全程标杆判定的车次。</div>
         <div class="help-grid">
           <div class="help-term"><strong>同向邻车</strong><span>同方向、时间挨得近的车。</span></div>
           <div class="help-term"><strong>踩车/待避</strong><span>同方向后车超过前车；本车让后车先过叫待避。</span></div>
@@ -348,6 +368,6 @@
 <script>
 const DATA = window.__PAGE_DATA__;
 </script>
-<script src="./assets/app.js?v=8088a43c3f"></script>
+<script src="./assets/app.js?v=4da28ca7e3"></script>
 </body>
 </html>
