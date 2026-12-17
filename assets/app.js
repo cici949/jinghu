@@ -80,7 +80,7 @@ async function refreshDates() {
     direction: new Set(["up", "down"]),
     trainTypes: new Set(["G", "D", "C"]),
     stopType: new Set(["stop", "pass"]),
-    benchmarkFilter: new Set(["great", "benchmark"]),
+    benchmarkFilter: new Set(["great", "benchmark", "non"]),
     lineFilter: new Set(["本线", "跨线"]),
     start: "00:00",
     end: "23:59",
@@ -1322,10 +1322,10 @@ async function refreshDates() {
   }
 
   function matchesBenchmarkFilter(train) {
-    if (state.benchmarkFilter.size === 2) return true;
+    if (state.benchmarkFilter.size === 3) return true;
     if (train.benchmark === "great") return state.benchmarkFilter.has("great");
     if (train.benchmark === "benchmark") return state.benchmarkFilter.has("benchmark");
-    return false;
+    return state.benchmarkFilter.has("non");
   }
 
   function matchesLineFilter(train) {
@@ -2204,7 +2204,7 @@ async function refreshDates() {
     state.direction = new Set(["up", "down"]);
     state.trainTypes = new Set(["G", "D", "C"]);
     state.stopType = new Set(["stop", "pass"]);
-    state.benchmarkFilter = new Set(["great", "benchmark"]);
+    state.benchmarkFilter = new Set(["great", "benchmark", "non"]);
     state.lineFilter = new Set(["本线", "跨线"]);
     state.start = "00:00";
     state.end = "23:59";
@@ -2356,11 +2356,11 @@ async function refreshDates() {
   buildLineStrip();
   [$("stationList"), $("mobileStationList")].forEach(bindStationWheel);
   refreshStationMenus();
-  buildDateLists();
   buildTimeLists();
-  syncDateLabels();
   syncTimeLabels();
   await refreshDates();
+  buildDateLists();
+  syncDateLabels();
   updateDataNotice();
   render();
   scrollLineStripToActive();
