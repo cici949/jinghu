@@ -1581,7 +1581,7 @@
     .time-presets,.order-presets{gap:4px;}
   }
   @media (max-width:360px){
-    .seg button{font-size:12.5px;}
+    .seg button{font-size:12px;padding:0 2px;}
     .time-presets{flex:0 0 34px;}
     .order-presets{flex:0 0 34px;}
     .now-btn{width:34px;font-size:10px;}
