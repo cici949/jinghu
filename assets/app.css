@@ -999,7 +999,7 @@
     }
     .mobile-summary .station-menu{
       right:auto;
-      width:100%;
+      width:206px;
       min-width:206px;
       max-width:calc(100vw - 44px);
     }
@@ -1194,11 +1194,11 @@
   .date-btn .chev{width:14px;height:14px;}
   .date-menu{
     position:absolute;
-    top:calc(100% + 7px);
+    top:calc(100% + 6px);
     left:0;
     z-index:130;
     width:206px;
-    padding:10px 10px 8px;
+    padding:8px;
     border:1px solid var(--line);
     border-radius:8px;
     background:var(--surface);
@@ -1207,7 +1207,7 @@
   .date-menu[hidden]{display:none;}
   .date-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
   .date-list{
-    height:180px;
+    height:221px;
     overflow-y:auto;
     overscroll-behavior:contain;
     padding:4px 12px 6px 0;
