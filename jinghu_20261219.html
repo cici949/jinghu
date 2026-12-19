@@ -1,0 +1,377 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>京沪高铁运行查询</title>
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+<meta name="description" content="京沪高铁23个正线车站的停站、通过、同向邻车与车底查询；通过时刻为推算值，仅供查询参考。">
+<meta name="theme-color" content="#F3F4F0">
+<meta property="og:title" content="京沪高铁运行查询">
+<meta property="og:description" content="京沪高铁23个正线车站的停站、通过、同向邻车与车底查询。">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="./assets/app.css?v=1bddcf4784">
+</head>
+<body>
+<a class="skip-link" href="#results">跳到车次列表</a>
+<div class="page">
+  <div class="data-notice" id="dataNotice" role="status" hidden></div>
+  <noscript><div class="noscript" role="alert">本页面需要启用 JavaScript 才能显示车次与筛选。</div></noscript>
+  <div class="sr-only" id="liveStatus" aria-live="polite"></div>
+
+  <!-- ===== 控制卡 ===== -->
+  <section class="control-card" id="controlCard" aria-label="筛选条件">
+    <header class="control-top">
+      <h1 class="control-title">京沪高铁运行查询</h1>
+      <div class="header-right">
+        <div class="emu-refresh-wrap" id="emuRefreshWrap" hidden>
+          <div class="emu-status">
+            <span class="emu-updated" id="emuUpdated">车底未更新</span>
+            <span class="emu-updated" id="dataUpdated"></span>
+          </div>
+          <button type="button" class="emu-refresh-btn" id="emuRefreshBtn">更新车底</button>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="help-btn" id="helpBtn" aria-haspopup="dialog" aria-controls="helpDialog" aria-label="打开使用说明" title="使用说明">?</button>
+          <button type="button" class="help-btn reset-icon-btn" id="resetBtn" aria-label="重置筛选" title="重置筛选">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 3v3h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 手机端折叠摘要 -->
+    <div class="mobile-summary">
+      <div class="station-picker">
+        <button class="select-btn" id="mobileStationBtn" aria-haspopup="dialog" aria-controls="mobileStationMenu" aria-expanded="false">
+          <span id="mobileStationLabel">南京南</span>
+          <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <div class="station-menu" id="mobileStationMenu" role="dialog" aria-label="选择车站">
+          <div class="time-menu-head">
+            <span>选择车站</span>
+            <button type="button" class="time-menu-close" id="mobileStationMenuClose">完成</button>
+          </div>
+          <input class="station-search" id="mobileStationSearch" placeholder="输入车站名" aria-label="搜索车站" autocomplete="off">
+          <div class="time-picker">
+            <div class="station-list" id="mobileStationList"></div>
+            <div class="time-scroll" data-scroll="mobileStationList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="mobile-stats">
+        <strong id="mobileTotal">加载中…</strong>
+        <span id="mobileDetail">正在读取数据</span>
+      </div>
+      <button class="filter-toggle" id="filterToggle" aria-expanded="false">筛选</button>
+    </div>
+
+    <div class="filters-wrap" id="filtersWrap">
+      <div class="control-grid primary">
+        <div class="field date-field" id="dateField">
+          <label>日期</label>
+          <div class="date-steps" aria-label="切换前后一天">
+            <button type="button" class="date-step" id="datePrevBtn" title="前一天" aria-label="前一天"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.25 7.5 6 3.75 9.75 7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button type="button" class="date-step" id="dateNextBtn" title="后一天" aria-label="后一天"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <button type="button" class="select-btn date-btn" id="dateBtn" aria-haspopup="dialog" aria-controls="dateMenu" aria-expanded="false">
+            <span id="dateLabel">12-19</span>
+            <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>
+          <div class="date-menu" id="dateMenu" role="dialog" aria-label="选择日期" hidden>
+            <div class="time-menu-head">
+              <span>选择日期</span>
+              <button type="button" class="time-menu-close" id="dateMenuClose">完成</button>
+            </div>
+            <div class="date-cols">
+              <div>
+                <div class="time-col-head">月</div>
+                <div class="time-picker">
+                  <div class="date-list" id="monthList" role="listbox" aria-label="月份"></div>
+                  <div class="time-scroll" data-scroll="monthList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+                </div>
+              </div>
+              <div>
+                <div class="time-col-head">日</div>
+                <div class="time-picker">
+                  <div class="date-list" id="dayList" role="listbox" aria-label="日期"></div>
+                  <div class="time-scroll" data-scroll="dayList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field station-field">
+          <label>车站</label>
+          <div class="station-picker">
+            <button class="select-btn" id="stationBtn" aria-haspopup="dialog" aria-controls="stationMenu" aria-expanded="false">
+              <span id="stationLabel">南京南</span>
+              <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+            <div class="station-menu" id="stationMenu" role="dialog" aria-label="选择车站">
+              <div class="time-menu-head">
+                <span>选择车站</span>
+                <button type="button" class="time-menu-close" id="stationMenuClose">完成</button>
+              </div>
+              <input class="station-search" id="stationSearch" placeholder="输入车站名" aria-label="搜索车站" autocomplete="off">
+              <div class="time-picker">
+                <div class="station-list" id="stationList"></div>
+                <div class="time-scroll" data-scroll="stationList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field stop-field">
+          <label>类型</label>
+          <div class="seg" id="stopSeg" role="group" aria-label="类型筛选">
+            <button type="button" data-value="stop" class="active" aria-pressed="true" title="点击切换筛选">停站</button>
+            <button type="button" data-value="pass" class="active" aria-pressed="true" title="点击切换筛选">跨站</button>
+          </div>
+        </div>
+
+        <div class="field direction-field">
+          <label>方向</label>
+          <div class="seg" id="directionSeg" role="group" aria-label="方向筛选">
+            <button type="button" data-value="up" class="active" aria-pressed="true" title="点击切换筛选">上行</button>
+            <button type="button" data-value="down" class="active" aria-pressed="true" title="点击切换筛选">下行</button>
+          </div>
+        </div>
+
+        <div class="field type-field">
+          <label>车种</label>
+          <div class="chips" id="trainTypeChips">
+            <button type="button" class="chip active" data-value="G" aria-pressed="true">G</button>
+            <button type="button" class="chip active" data-value="D" aria-pressed="true">D</button>
+            <button type="button" class="chip active" data-value="C" aria-pressed="true">C</button>
+          </div>
+        </div>
+
+        <div class="field benchmark-field">
+          <label>标杆</label>
+          <div class="seg" id="benchmarkSeg" role="group" aria-label="标杆筛选">
+            <button type="button" data-value="great" class="active" aria-pressed="true" title="点击切换筛选">大标杆</button>
+            <button type="button" data-value="benchmark" class="active" aria-pressed="true" title="点击切换筛选">标杆</button>
+            <button type="button" data-value="non" class="active" aria-pressed="true" title="点击切换筛选">非标杆</button>
+          </div>
+        </div>
+
+        <div class="field line-field">
+          <label>线路</label>
+          <div class="seg" id="lineSeg" role="group" aria-label="线路筛选">
+            <button type="button" data-value="本线" class="active" aria-pressed="true" title="点击切换筛选">本线</button>
+            <button type="button" data-value="跨线" class="active" aria-pressed="true" title="点击切换筛选">跨线</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-grid secondary">
+        <div class="field time-field" id="timeField">
+          <div class="field-head"><span>时间</span></div>
+          <div class="time-layout">
+            <div class="time-presets">
+              <button type="button" class="now-btn" id="nowBtn">现在</button>
+              <button type="button" class="now-btn" id="allDayBtn">全天</button>
+            </div>
+            <div class="order-presets" aria-label="时间排序">
+              <button type="button" class="now-btn active" id="sortAscBtn" aria-pressed="true">正序</button>
+              <button type="button" class="now-btn" id="sortDescBtn" aria-pressed="false">倒序</button>
+            </div>
+            <div class="time-range">
+              <button type="button" class="time-btn" id="timeStartBtn" aria-haspopup="dialog" aria-controls="timeMenu" aria-expanded="false">
+                <span class="time-kind">开始</span><span class="time-value" id="timeStartLabel">00:00</span>
+              </button>
+              <span class="dash">—</span>
+              <button type="button" class="time-btn" id="timeEndBtn" aria-haspopup="dialog" aria-controls="timeMenu" aria-expanded="false">
+                <span class="time-kind">结束</span><span class="time-value" id="timeEndLabel">23:59</span>
+              </button>
+            </div>
+          </div>
+          <div class="time-menu" id="timeMenu" role="dialog" aria-label="选择时间" hidden>
+            <div class="time-menu-head">
+              <span id="timeMenuTitle">开始时间</span>
+              <button type="button" class="time-menu-close" id="timeMenuClose">完成</button>
+            </div>
+            <div class="time-cols">
+              <div class="time-col">
+                <div class="time-col-head">小时</div>
+                <div class="time-picker">
+                  <div class="time-list" id="hourList" role="listbox" aria-label="小时"></div>
+                  <div class="time-scroll" data-scroll="hourList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+                </div>
+              </div>
+              <div class="time-col">
+                <div class="time-col-head">分钟</div>
+                <div class="time-picker">
+                  <div class="time-list" id="minuteList" role="listbox" aria-label="分钟"></div>
+                  <div class="time-scroll" data-scroll="minuteList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field train-field">
+          <label>车次查询</label>
+          <div class="train-search">
+            <div class="station-picker train-prefix-picker">
+              <button type="button" class="select-btn train-prefix-btn" id="trainPrefixBtn" aria-haspopup="dialog" aria-controls="trainPrefixMenu" aria-expanded="false">
+                <span id="trainPrefixLabel">G</span>
+                <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </button>
+              <div class="station-menu train-prefix-menu" id="trainPrefixMenu" role="dialog" aria-label="选择车次前缀">
+                <button type="button" class="station-option active" data-prefix="G">G</button>
+                <button type="button" class="station-option" data-prefix="D">D</button>
+                <button type="button" class="station-option" data-prefix="C">C</button>
+              </div>
+            </div>
+            <input class="train-number" id="trainNumber" inputmode="numeric" maxlength="4" placeholder="输入车次号" autocomplete="off" aria-label="输入车次号">
+            <button type="button" class="train-confirm" id="trainConfirm" aria-label="确认车次筛选">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="train-clear" id="trainClear" aria-label="清空车次查询">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4 4 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-field">
+          <div class="stats-main">
+            <strong id="statTotal">加载中…</strong>
+            <span class="stats-sub" id="statDetail">正在读取数据</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 线路条 ===== -->
+  <section class="line-strip" id="lineStrip" aria-label="京沪高铁线路车站">
+    <div class="line-scroll" id="lineScroll" tabindex="0" role="group" aria-label="京沪高铁线路车站，可左右滚动" title="左右滑动查看更多车站">
+      <div class="line-track" id="lineTrack"></div>
+    </div>
+  </section>
+
+  <!-- ===== 结果 ===== -->
+  <main class="results" id="results" tabindex="-1">
+    <div class="next-board" id="nextBoard"></div>
+
+    <div class="list" id="list"></div>
+
+    <div class="empty" id="empty" hidden>
+      <svg class="empty-icon" viewBox="0 0 76 30" aria-hidden="true">
+        <line x1="8" y1="15" x2="68" y2="15" stroke="#D9DED8" stroke-width="1"/>
+        <circle cx="8" cy="15" r="3.5" fill="#FFFFFF" stroke="#858C86" stroke-width="1"/>
+        <circle cx="38" cy="15" r="3.5" fill="#FFFFFF" stroke="#858C86" stroke-width="1"/>
+        <circle cx="68" cy="15" r="3.5" fill="#FFFFFF" stroke="#0B7A6E" stroke-width="1"/>
+      </svg>
+      <div class="empty-title">当前筛选没有车次</div>
+      <button type="button" class="empty-direct" id="emptyDirect" hidden></button>
+      <button type="button" class="reset-btn" id="emptyReset">重置筛选</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="sources">数据来源：中国铁路12306、OpenCRHTracker、RailGo、客里表里程</div>
+  </footer>
+</div>
+
+<!-- ===== 车次详情抽屉 ===== -->
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="车次详情" inert>
+  <div class="drawer-head">
+    <div class="drawer-top">
+      <div class="drawer-code" id="drawerCode"></div>
+      <button type="button" class="close-btn" id="drawerClose" aria-label="关闭详情">×</button>
+    </div>
+    <button type="button" class="drawer-back" id="drawerBack" hidden></button>
+    <div class="drawer-od" id="drawerOd"></div>
+    <div class="drawer-emu" id="drawerEmu"></div>
+    <div class="drawer-ops" id="drawerOps"></div>
+    <div class="drawer-meet" id="drawerMeet">
+      <button type="button" class="drawer-meet-btn" id="drawerMeetBtn" aria-expanded="false">
+        <span class="meet-label"><span class="meet-text">交会详情</span><span class="meet-count" id="meetCount"></span></span>
+        <span class="chev meet-chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none"><path d="M2.25 4.5 6 8.25 9.75 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+      <div class="drawer-meet-list" id="meetList" hidden></div>
+    </div>
+  </div>
+  <div class="drawer-body" id="drawerBody">
+    <div class="timeline-head">
+      <span>车站序列</span>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+</aside>
+
+<!-- ===== 使用说明 ===== -->
+<dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
+  <div class="help-head">
+    <div>
+      <div class="help-kicker">京沪高铁运行查询</div>
+      <h2 id="helpTitle">使用说明</h2>
+      <p class="help-sub">选好日期和车站，就能看到当天经过这里的车。</p>
+    </div>
+    <button type="button" class="help-close" id="helpClose" aria-label="关闭使用说明">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="help-body">
+    <div class="help-lede"><strong>本页不是官方时刻表。</strong> 停站时间是计划时刻，跨站通过时间是根据前后站估算的；实际运行请以车站公告和 12306 为准。</div>
+
+    <div class="help-steps">
+      <div class="help-step"><span class="help-step-no">01</span><div><strong>选日期和车站</strong><span>先选日期；日期框左边的上下箭头可以切换前后一天。再选车站，或直接点线路条上的站名。</span></div></div>
+      <div class="help-step"><span class="help-step-no">02</span><div><strong>选时间范围</strong><span>看全天就选“全天”；只想看此刻之后的车选“现在”（仅今天可用）。正序/倒序只改变排列顺序。</span></div></div>
+      <div class="help-step"><span class="help-step-no">03</span><div><strong>点开车次看详情</strong><span>点任意车次，能看到它在这站是停还是通过、到发时间，以及同方向前后车和交会车。</span></div></div>
+    </div>
+
+    <details class="help-section">
+      <summary>怎么看结果</summary>
+      <div class="help-section-body">
+        <div class="help-legend">
+          <div class="help-legend-item"><span class="help-legend-dot" aria-hidden="true"></span><span><strong>停站</strong>：在这站上下客，显示到站和发车时间。</span></div>
+          <div class="help-legend-item"><span class="help-legend-dot pass" aria-hidden="true"></span><span><strong>跨站（通过）</strong>：在这站不停车，时间是根据前后站估算的。</span></div>
+        </div>
+        <div class="help-caption">列表上方的“当日停靠 / 当日跨越”就是按当前站分的两组。</div>
+        <div class="help-caption">线路条上方数字是累计里程（km，北京南起算）。</div>
+        <div class="help-caption"><strong>卡片标签：</strong>“大标杆 / 标杆”是全程标杆判定；没有标杆标签的车次为未达到标杆标准或未参与判定。“本线”表示全程只在京沪高铁 23 个车站范围内运行，“跨线”表示全程还有非京沪区段。两枚标签同时出现时，标杆标签在前，线路标签在后。</div>
+        <div class="help-caption"><strong>类型、方向、标杆、线路：</strong>默认全部选中，表示不限制；点一下可取消该条件，再点恢复。全部取消时没有车次，可用顶部重置按钮恢复。“非标杆”包含未达到标杆标准、未参与全程标杆判定的车次。</div>
+        <div class="help-grid">
+          <div class="help-term"><strong>同向邻车</strong><span>同方向、时间挨得近的车。</span></div>
+          <div class="help-term"><strong>踩车/待避</strong><span>同方向后车超过前车；本车让后车先过叫待避。</span></div>
+          <div class="help-term"><strong>交会</strong><span>对向列车在这附近相遇。</span></div>
+          <div class="help-term"><strong>车底</strong><span>列车使用的动车组编号；暂无信息时显示 UNKNOWN。</span></div>
+          <div class="help-term"><strong>车站序列</strong><span>这趟车全程经过的站，可能不止京沪高铁。</span></div>
+        </div>
+        <div class="help-callout">列表只显示当前选中的京沪高铁车站；详情里的“车站序列”可能包含更多站。</div>
+      </div>
+    </details>
+
+    <details class="help-section">
+      <summary>常见问题</summary>
+      <div class="help-section-body">
+        <p>顶部提示“今日数据还没生成”时，页面会显示最近可用日期，不是打不开。</p>
+        <ul class="help-list">
+          <li><strong>搜不到某趟车</strong>：可能当天停运，或它只经过部分京沪高铁车站；也可能被时间、车站筛选挡住。</li>
+          <li><strong>车次变少</strong>：检查日期、车站、方向、车种和时间范围。</li>
+          <li><strong>刚更新后还是旧内容</strong>：刷新页面即可。</li>
+          <li><strong>车底显示 UNKNOWN</strong>：只是暂无车底信息，不影响查车次和时刻。</li>
+          <li><strong>手机上找不到筛选</strong>：点顶部“筛选”展开日期、车站和时间。</li>
+        </ul>
+      </div>
+    </details>
+
+    <div class="help-foot">数据来自公开铁路信息，仅供查询参考；实际运行以车站公告和 12306 为准。</div>
+  </div>
+</dialog>
+
+<script id="dataPackage" src="./DATA_20261219.js?v=b27853f1"></script>
+<script>
+const DATA = window.__PAGE_DATA__;
+</script>
+<script src="./assets/app.js?v=1bddcf4784"></script>
+</body>
+</html>
