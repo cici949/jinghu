@@ -602,6 +602,18 @@ async function refreshDates() {
       const button = event.target.closest(".date-option");
       if (button) selectDatePart("day", Number(button.dataset.value));
     });
+    ["pointerover", "focusin"].forEach((evt) => {
+      $("monthList").addEventListener(evt, (event) => {
+        const button = event.target.closest(".date-option");
+        if (!button || button.disabled) return;
+        prefetchDateParts(dateYear, Number(button.dataset.value), dateDay);
+      }, { passive: true });
+      $("dayList").addEventListener(evt, (event) => {
+        const button = event.target.closest(".date-option");
+        if (!button || button.disabled) return;
+        prefetchDateParts(dateYear, dateMonth, Number(button.dataset.value));
+      }, { passive: true });
+    });
     bindDateWheel($("monthList"), "month");
     bindDateWheel($("dayList"), "day");
   }
@@ -692,12 +704,14 @@ async function refreshDates() {
       buildDayList();
       markDateOptions();
       scrollDateLists();
+      prefetchDateParts(dateYear, dateMonth, dateDay, true);
       return;
     }
     if (!availableDays(dateYear, dateMonth).includes(value)) return;
     dateDay = value;
     markDateOptions();
     scrollDateLists();
+    prefetchDateParts(dateYear, dateMonth, dateDay, true);
   }
 
   function passMinutes(at) {
@@ -1902,7 +1916,7 @@ async function refreshDates() {
     scroll.scrollLeft = Math.max(0, left);
   }
 
-  function prefetchDate(dateKey) {
+  function prefetchDate(dateKey, high = false) {
     if (!dateKey) return;
     const conn = navigator.connection;
     if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""))) return;
@@ -1913,12 +1927,22 @@ async function refreshDates() {
     page.rel = "prefetch";
     page.href = `./jinghu_${tag}.html`;
     page.dataset.prefetchDate = tag;
+    if (high) page.setAttribute("fetchpriority", "high");
     document.head.appendChild(page);
     const data = document.createElement("link");
     data.rel = "prefetch";
     data.href = `./DATA_${tag}.js`;
     data.dataset.prefetchDate = `${tag}-data`;
+    if (high) data.setAttribute("fetchpriority", "high");
     document.head.appendChild(data);
+  }
+
+  function prefetchDateParts(year, month, day, high = false) {
+    const days = availableDays(year, month);
+    if (!days.length) return;
+    const targetDay = days.includes(day) ? day : nearestDay(days, day);
+    const key = `${year}-${pad2(month)}-${pad2(targetDay)}`;
+    if (DATA_DATES.includes(key)) prefetchDate(key, high);
   }
 
   function prefetchStep(delta) {
@@ -2069,14 +2093,19 @@ async function refreshDates() {
     $("datePrevBtn").addEventListener(evt, () => prefetchStep(-1), { passive: true });
     $("dateNextBtn").addEventListener(evt, () => prefetchStep(1), { passive: true });
   });
-  $("dateMenuClose").addEventListener("click", () => {
+  $("dateMenuClose").addEventListener("click", (event) => {
     const tag = `${dateYear}${pad2(dateMonth)}${pad2(dateDay)}`;
-    state.date = `${dateYear}-${pad2(dateMonth)}-${pad2(dateDay)}`;
+    const target = `${dateYear}-${pad2(dateMonth)}-${pad2(dateDay)}`;
+    if (tag !== DATA_DATE.replace(/-/g, "")) {
+      prefetchDateParts(dateYear, dateMonth, dateDay, true);
+      event.currentTarget.disabled = true;
+      event.currentTarget.textContent = "正在加载…";
+      location.href = "./jinghu_" + tag + ".html";
+      return;
+    }
+    state.date = target;
     syncDateLabels();
     closeDateMenu();
-    if (tag !== DATA_DATE.replace(/-/g, "")) {
-      location.href = "./jinghu_" + tag + ".html";
-    }
   });
 
   $("stationBtn").addEventListener("click", (event) => {
