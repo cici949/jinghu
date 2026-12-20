@@ -1890,6 +1890,7 @@
   }
   /* ===== 线路条 ===== */
   .line-strip{margin:12px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 6px 6px;overflow:hidden;}
+  .line-strip[hidden]{display:none;}
   .line-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);}
   .line-scroll::-webkit-scrollbar{display:none;}
   .line-track{--line-pad:8px;position:relative;display:flex;justify-content:center;width:max-content;min-width:100%;padding:0 var(--line-pad);}
