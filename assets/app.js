@@ -42,8 +42,9 @@
 
 async function refreshDates() {
   try {
+    const before = DATA_DATES.join("|") + "|" + DATA_LATEST;
     const r = await fetch("./dates.json", { cache: "no-store" });
-    if (!r.ok) return;
+    if (!r.ok) return false;
     const j = await r.json();
     if (Array.isArray(j.dates) && j.dates.length) {
       const keys = j.dates.map((x) => {
@@ -58,13 +59,11 @@ async function refreshDates() {
           ? `${rawLatest.slice(0, 4)}-${rawLatest.slice(4, 6)}-${rawLatest.slice(6, 8)}`
           : "";
         DATA_LATEST = DATA_DATES.includes(latestKey) ? latestKey : DATA_DATES[DATA_DATES.length - 1];
-        // 页面自带的 DATA.dates 可能只到构建日；dates.json 拿到完整窗口后，
-        // 同步刷新日期选择器，避免首页/历史页看不到后续日期。
-        buildMonthList();
-        buildDayList();
+        return (DATA_DATES.join("|") + "|" + DATA_LATEST) !== before;
       }
     }
   } catch (e) {}
+  return false;
 }
   const latestDate = () => (DATA_DATES.includes(DATA_LATEST) ? DATA_LATEST : DATA_DATES[DATA_DATES.length - 1] || DATA_DATE);
   const shortDate = (key) => key.slice(5);
@@ -1880,6 +1879,8 @@ async function refreshDates() {
     track.querySelectorAll(".line-station").forEach((button) => {
       button.addEventListener("click", () => setStation(button.dataset.station));
     });
+    const strip = $("lineStrip");
+    if (strip) strip.hidden = false;
   }
 
   function refreshLineStrip(scroll = false) {
@@ -1899,6 +1900,36 @@ async function refreshDates() {
     if (!active) return;
     const left = active.offsetLeft - (scroll.clientWidth - active.offsetWidth) / 2;
     scroll.scrollLeft = Math.max(0, left);
+  }
+
+  function prefetchDate(dateKey) {
+    if (!dateKey) return;
+    const conn = navigator.connection;
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""))) return;
+    const tag = dateKey.replace(/-/g, "");
+    if (!/^\d{8}$/.test(tag) || tag === DATA_DATE.replace(/-/g, "")) return;
+    if (document.querySelector(`link[data-prefetch-date="${tag}"]`)) return;
+    const page = document.createElement("link");
+    page.rel = "prefetch";
+    page.href = `./jinghu_${tag}.html`;
+    page.dataset.prefetchDate = tag;
+    document.head.appendChild(page);
+    const data = document.createElement("link");
+    data.rel = "prefetch";
+    data.href = `./DATA_${tag}.js`;
+    data.dataset.prefetchDate = `${tag}-data`;
+    document.head.appendChild(data);
+  }
+
+  function prefetchStep(delta) {
+    const index = DATA_DATES.indexOf(state.date);
+    prefetchDate(DATA_DATES[index + delta]);
+  }
+
+  function prefetchNearbyDates() {
+    const index = DATA_DATES.indexOf(state.date);
+    prefetchDate(DATA_DATES[index - 1]);
+    prefetchDate(DATA_DATES[index + 1]);
   }
 
   function setStation(station) {
@@ -2033,6 +2064,10 @@ async function refreshDates() {
   $("dateNextBtn").addEventListener("click", (event) => {
     event.stopPropagation();
     stepDate(1);
+  });
+  ["pointerenter", "focus"].forEach((evt) => {
+    $("datePrevBtn").addEventListener(evt, () => prefetchStep(-1), { passive: true });
+    $("dateNextBtn").addEventListener(evt, () => prefetchStep(1), { passive: true });
   });
   $("dateMenuClose").addEventListener("click", () => {
     const tag = `${dateYear}${pad2(dateMonth)}${pad2(dateDay)}`;
@@ -2352,20 +2387,34 @@ async function refreshDates() {
   const query = new URLSearchParams(location.search);
   const initialStation = query.get("station");
   if (initialStation && STATIONS.includes(initialStation)) state.station = initialStation;
+  const datesRefresh = refreshDates();
   buildStationMenus();
   buildLineStrip();
   [$("stationList"), $("mobileStationList")].forEach(bindStationWheel);
   refreshStationMenus();
   buildTimeLists();
   syncTimeLabels();
-  await refreshDates();
   buildDateLists();
   syncDateLabels();
   updateDataNotice();
   render();
   scrollLineStripToActive();
   setTimeout(scrollLineStripToActive, 120);
-  await initEmuRefresh();
+  datesRefresh.then((changed) => {
+    if (!changed) return;
+    buildMonthList();
+    buildDayList();
+    syncDateLabels();
+    updateDataNotice();
+    render();
+    scrollLineStripToActive();
+  });
+  initEmuRefresh().catch(() => {});
+  if ("requestIdleCallback" in window) {
+    requestIdleCallback(prefetchNearbyDates, { timeout: 2200 });
+  } else {
+    setTimeout(prefetchNearbyDates, 1200);
+  }
   const initialOpen = query.get("open");
   if (initialOpen) openDrawer(initialOpen, { fresh: true });
 
