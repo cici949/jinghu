@@ -246,7 +246,7 @@
   }
   .station-search::placeholder{text-align:center;color:var(--faint);}
   .station-list{
-    max-height:221px;
+    max-height:204px;
     overflow-y:auto;
     overscroll-behavior:contain;
     padding:4px 12px 6px 0;
