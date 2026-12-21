@@ -325,7 +325,7 @@
     font-weight:600;
   }
 
-  .time-range{display:flex;align-items:center;gap:8px;min-width:0;}
+  .time-range{position:relative;display:flex;align-items:center;gap:8px;min-width:0;}
   .time-range input[type="time"]{
     width:106px;
     height:36px;
@@ -1138,8 +1138,11 @@
     position:absolute;
     top:calc(100% + 7px);
     left:0;
+    right:auto;
     z-index:80;
-    width:266px;
+    width:auto;
+    min-width:0;
+    overscroll-behavior:contain;
     padding:10px 10px 8px;
     border:1px solid var(--line);
     border-radius:8px;
@@ -1198,6 +1201,7 @@
     left:0;
     z-index:130;
     width:206px;
+    overscroll-behavior:contain;
     padding:8px;
     border:1px solid var(--line);
     border-radius:8px;
@@ -1210,6 +1214,7 @@
     height:221px;
     overflow-y:auto;
     overscroll-behavior:contain;
+    overflow-anchor:none;
     padding:4px 12px 6px 0;
     border-top:1px solid var(--line);
     scrollbar-width:none;
@@ -1268,9 +1273,10 @@
   }
   .time-list{
     position:relative;
-    height:196px;
+    height:197px;
     overflow-y:auto;
     overscroll-behavior:contain;
+    overflow-anchor:none;
     scrollbar-width:none;
     -ms-overflow-style:none;
     padding:4px 12px 6px 0;
@@ -1333,7 +1339,6 @@
     }
     .results-head .date{white-space:nowrap;}
     .sort-note{text-align:left;}
-    .time-menu{width:250px;}
   }
   .field-head{
     display:flex;
@@ -1594,7 +1599,7 @@
     .time-btn{padding:0 2px;gap:2px;}
     .time-kind{font-size:10.5px;}
     .time-value{font-size:12px;}
-    .time-menu{width:calc(100vw - 36px);max-width:250px;}
+    .time-menu{padding:8px 8px 6px;}
     .train-search{gap:4px;}
     .train-prefix-picker{flex:0 0 52px;}
     .train-prefix-btn{width:52px;font-size:12.5px;}
