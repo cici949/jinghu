@@ -341,7 +341,7 @@
     font-weight:600;
   }
 
-  .time-range{display:flex;align-items:center;gap:8px;min-width:0;}
+  .time-range{position:relative;display:flex;align-items:center;gap:8px;min-width:0;}
   .time-range input[type="time"]{
     width:106px;
     height:36px;
@@ -1154,8 +1154,11 @@
     position:absolute;
     top:calc(100% + 7px);
     left:0;
+    right:auto;
     z-index:80;
-    width:266px;
+    width:auto;
+    min-width:0;
+    overscroll-behavior:contain;
     padding:10px 10px 8px;
     border:1px solid var(--line);
     border-radius:8px;
@@ -1214,6 +1217,7 @@
     left:0;
     z-index:130;
     width:206px;
+    overscroll-behavior:contain;
     padding:8px;
     border:1px solid var(--line);
     border-radius:8px;
@@ -1226,6 +1230,7 @@
     height:221px;
     overflow-y:auto;
     overscroll-behavior:contain;
+    overflow-anchor:none;
     padding:4px 12px 6px 0;
     border-top:1px solid var(--line);
     scrollbar-width:none;
@@ -1284,9 +1289,10 @@
   }
   .time-list{
     position:relative;
-    height:196px;
+    height:197px;
     overflow-y:auto;
     overscroll-behavior:contain;
+    overflow-anchor:none;
     scrollbar-width:none;
     -ms-overflow-style:none;
     padding:4px 12px 6px 0;
@@ -1349,7 +1355,6 @@
     }
     .results-head .date{white-space:nowrap;}
     .sort-note{text-align:left;}
-    .time-menu{width:250px;}
   }
   .field-head{
     display:flex;
@@ -1610,7 +1615,7 @@
     .time-btn{padding:0 2px;gap:2px;}
     .time-kind{font-size:10.5px;}
     .time-value{font-size:12px;}
-    .time-menu{width:calc(100vw - 36px);max-width:250px;}
+    .time-menu{padding:8px 8px 6px;}
     .train-search{gap:4px;}
     .train-prefix-picker{flex:0 0 52px;}
     .train-prefix-btn{width:52px;font-size:12.5px;}
@@ -2100,26 +2105,26 @@
               <button type="button" class="time-btn" id="timeEndBtn" aria-haspopup="dialog" aria-controls="timeMenu" aria-expanded="false">
                 <span class="time-kind">结束</span><span class="time-value" id="timeEndLabel">23:59</span>
               </button>
-            </div>
-          </div>
-          <div class="time-menu" id="timeMenu" role="dialog" aria-label="选择时间" hidden>
-            <div class="time-menu-head">
-              <span id="timeMenuTitle">开始时间</span>
-              <button type="button" class="time-menu-close" id="timeMenuClose">完成</button>
-            </div>
-            <div class="time-cols">
-              <div class="time-col">
-                <div class="time-col-head">小时</div>
-                <div class="time-picker">
-                  <div class="time-list" id="hourList" role="listbox" aria-label="小时"></div>
-                  <div class="time-scroll" data-scroll="hourList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+              <div class="time-menu" id="timeMenu" role="dialog" aria-label="选择时间" hidden>
+                <div class="time-menu-head">
+                  <span id="timeMenuTitle">开始时间</span>
+                  <button type="button" class="time-menu-close" id="timeMenuClose">完成</button>
                 </div>
-              </div>
-              <div class="time-col">
-                <div class="time-col-head">分钟</div>
-                <div class="time-picker">
-                  <div class="time-list" id="minuteList" role="listbox" aria-label="分钟"></div>
-                  <div class="time-scroll" data-scroll="minuteList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+                <div class="time-cols">
+                  <div class="time-col">
+                    <div class="time-col-head">小时</div>
+                    <div class="time-picker">
+                      <div class="time-list" id="hourList" role="listbox" aria-label="小时"></div>
+                      <div class="time-scroll" data-scroll="hourList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+                    </div>
+                  </div>
+                  <div class="time-col">
+                    <div class="time-col-head">分钟</div>
+                    <div class="time-picker">
+                      <div class="time-list" id="minuteList" role="listbox" aria-label="分钟"></div>
+                      <div class="time-scroll" data-scroll="minuteList" aria-hidden="true"><span class="time-scroll-thumb"></span></div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2283,6 +2288,6 @@
 <script>
 const DATA = window.__PAGE_DATA__;
 </script>
-<script src="./assets/app.js?v=6e9af0e796"></script>
+<script src="./assets/app.js?v=2227021486"></script>
 </body>
 </html>
