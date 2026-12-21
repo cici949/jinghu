@@ -1143,7 +1143,7 @@
     width:auto;
     min-width:0;
     overscroll-behavior:contain;
-    padding:10px 10px 8px;
+    padding:10px 10px 6px;
     border:1px solid var(--line);
     border-radius:8px;
     background:var(--surface);
@@ -1273,7 +1273,7 @@
   }
   .time-list{
     position:relative;
-    height:197px;
+    height:221px;
     overflow-y:auto;
     overscroll-behavior:contain;
     overflow-anchor:none;
