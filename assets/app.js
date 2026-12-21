@@ -651,22 +651,23 @@ async function refreshDates() {
     const d = dateField.getBoundingClientRect();
     const s = stationField.getBoundingClientRect();
     const visible = s.width > 0 && getComputedStyle(stationField).display !== "none";
-    const combined = visible ? Math.round(s.right - d.left) : 0;
-    const dateWidth = d.width >= minWidth ? Math.round(d.width) : (combined || minWidth);
-    dateMenu.style.width = dateWidth + "px";
+    const px = (v) => `${Math.round(v * 1000) / 1000}px`;
+    const combined = visible ? s.right - d.left : 0;
+    const eachWideEnough = visible && d.width >= minWidth && s.width >= minWidth;
+    const sharedWidth = visible
+      ? (eachWideEnough ? (d.width + s.width) / 2 : combined)
+      : Math.max(d.width || 0, minWidth);
+    // 两个下拉框共用同一宽度与左边界；保留小数像素，避免 Math.round 造成来回切换时约 0.5px 偏移。
+    dateMenu.style.left = "0px";
+    dateMenu.style.right = "auto";
+    dateMenu.style.width = px(sharedWidth);
     if (!visible) return;
     const picker = stationField.querySelector(".station-picker");
     if (!picker) return;
     const p = picker.getBoundingClientRect();
-    if (s.width >= minWidth) {
-      stationMenu.style.left = "0px";
-      stationMenu.style.right = "auto";
-      stationMenu.style.width = Math.round(s.width) + "px";
-    } else {
-      stationMenu.style.left = Math.round(d.left - p.left) + "px";
-      stationMenu.style.right = "auto";
-      stationMenu.style.width = combined + "px";
-    }
+    stationMenu.style.left = px(d.left - p.left);
+    stationMenu.style.right = "auto";
+    stationMenu.style.width = px(sharedWidth);
   }
 
   function openDateMenu() {
