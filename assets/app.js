@@ -374,8 +374,25 @@ async function refreshDates() {
       const row = list.querySelector(`.time-option[data-value="${value}"]`);
       if (!row) return;
       const top = row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
-      list.scrollTop = Math.max(0, Math.min(list.scrollHeight - list.clientHeight, top));
+      list.scrollTop = Math.max(0, Math.min(list.scrollHeight - list.clientHeight, Math.round(top)));
+      list.scrollTop = Math.round(list.scrollTop);
     });
+  }
+
+  function layoutTimeMenu() {
+    const start = $("timeStartBtn");
+    const end = $("timeEndBtn");
+    const menu = $("timeMenu");
+    if (!start || !end || !menu) return;
+    const range = start.closest(".time-range");
+    if (!range) return;
+    const rr = range.getBoundingClientRect();
+    const sr = start.getBoundingClientRect();
+    const er = end.getBoundingClientRect();
+    const px = (v) => `${Math.round(v * 1000) / 1000}px`;
+    menu.style.left = px(sr.left - rr.left);
+    menu.style.right = "auto";
+    menu.style.width = px(er.right - sr.left);
   }
 
   function openTimePicker(kind) {
@@ -396,6 +413,7 @@ async function refreshDates() {
     $("timeEndBtn").classList.toggle("active", kind === "end");
     $("timeStartBtn").setAttribute("aria-expanded", String(kind === "start"));
     $("timeEndBtn").setAttribute("aria-expanded", String(kind === "end"));
+    layoutTimeMenu();
     menu.hidden = false;
     markTimeOptions();
     setTimeout(async () => {
@@ -476,12 +494,13 @@ async function refreshDates() {
       const track = scrollbar.clientHeight;
       const maxThumb = Math.max(1, track - thumb.offsetHeight);
       const next = startScroll + (event.clientY - startY) / maxThumb * maxScroll;
-      list.scrollTop = Math.max(0, Math.min(maxScroll, next));
+      list.scrollTop = Math.round(Math.max(0, Math.min(maxScroll, next)));
     });
 
     const endDrag = (event) => {
       if (!dragging) return;
       dragging = false;
+      list.scrollTop = Math.round(list.scrollTop);
       thumb.classList.remove("dragging");
       if (thumb.hasPointerCapture(event.pointerId)) thumb.releasePointerCapture(event.pointerId);
     };
@@ -493,7 +512,7 @@ async function refreshDates() {
       const rect = scrollbar.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
       const maxScrollNow = Math.max(0, list.scrollHeight - list.clientHeight);
-      list.scrollTop = Math.max(0, ratio * maxScrollNow - list.clientHeight / 2);
+      list.scrollTop = Math.round(Math.max(0, ratio * maxScrollNow - list.clientHeight / 2));
     });
 
     list.addEventListener("scroll", updateTimeScrollbars, { passive: true });
@@ -505,6 +524,7 @@ async function refreshDates() {
     list.addEventListener("wheel", (event) => {
       if (!event.deltaY) return;
       event.preventDefault();
+      event.stopPropagation();
       accumulated += event.deltaY;
       if (Math.abs(accumulated) < 25) return;
       const direction = accumulated > 0 ? 1 : -1;
@@ -512,7 +532,7 @@ async function refreshDates() {
       const rowHeight = list.querySelector(".time-option")?.offsetHeight || 30;
       const step = part === "minute" ? 5 : 1;
       const maxTop = list.scrollHeight - list.clientHeight;
-      list.scrollTop = Math.max(0, Math.min(maxTop, list.scrollTop + direction * rowHeight * step));
+      list.scrollTop = Math.round(Math.max(0, Math.min(maxTop, list.scrollTop + direction * rowHeight * step)));
     }, { passive: false });
     list.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
@@ -587,7 +607,7 @@ async function refreshDates() {
       const rowHeight = list.querySelector(".date-option")?.offsetHeight || 30;
       const step = part === "month" ? 1 : 3;
       const maxTop = list.scrollHeight - list.clientHeight;
-      list.scrollTop = Math.max(0, Math.min(maxTop, list.scrollTop + direction * rowHeight * step));
+      list.scrollTop = Math.round(Math.max(0, Math.min(maxTop, list.scrollTop + direction * rowHeight * step)));
     }, { passive: false });
   }
 
@@ -636,7 +656,7 @@ async function refreshDates() {
       const option = list.querySelector(`.date-option[data-value="${selected}"]`);
       if (!option) return;
       const top = option.offsetTop - (list.clientHeight - option.offsetHeight) / 2;
-      list.scrollTop = Math.max(0, Math.min(list.scrollHeight - list.clientHeight, top));
+      list.scrollTop = Math.round(Math.max(0, Math.min(list.scrollHeight - list.clientHeight, top)));
     });
     updateTimeScrollbars();
   }
@@ -1858,6 +1878,7 @@ async function refreshDates() {
     if ($("drawer").classList.contains("open")) layoutTimelineSegments();
     scrollLineStripToActive();
     if (!$("dateMenu").hidden || $("stationMenu").classList.contains("open")) layoutFilterMenus();
+    if (!$("timeMenu").hidden) layoutTimeMenu();
   });
 
   function buildStationMenus() {
