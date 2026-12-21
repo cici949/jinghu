@@ -530,7 +530,7 @@ async function refreshDates() {
       const direction = accumulated > 0 ? 1 : -1;
       accumulated = 0;
       const rowHeight = list.querySelector(".time-option")?.offsetHeight || 30;
-      const step = part === "minute" ? 5 : 1;
+      const step = part === "minute" ? 3 : 1;
       const maxTop = list.scrollHeight - list.clientHeight;
       list.scrollTop = Math.round(Math.max(0, Math.min(maxTop, list.scrollTop + direction * rowHeight * step)));
     }, { passive: false });
