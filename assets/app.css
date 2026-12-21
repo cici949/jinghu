@@ -154,7 +154,7 @@
   .control-grid{width:100%;max-width:100%;min-width:0;}
   .primary{
     display:grid;
-    grid-template-columns:minmax(84px,1.2fr) 1.35fr 1.65fr 1.65fr 2.4fr 2.4fr 1.65fr;
+    grid-template-columns:minmax(84px,1.3fr) minmax(84px,1.3fr) 1.65fr 1.65fr 2.4fr 2.4fr 1.65fr;
     align-items:end;
     gap:12px 10px;
     width:100%;
