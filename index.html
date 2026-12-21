@@ -47,7 +47,7 @@
     overflow-x:hidden;
   }
   button,input{font:inherit;}
-  button{color:inherit;}
+  button{color:inherit;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
   button:focus-visible,input:focus-visible,[tabindex]:focus-visible{
     outline:2px solid var(--accent);
     outline-offset:2px;
@@ -330,6 +330,8 @@
   .chip:last-child{border-right:0;}
   .seg button:hover,
   .chip:hover{background:#F6F8F5;color:var(--ink);}
+  .seg button:active,
+  .chip:active{background:var(--accent-soft);color:var(--accent);}
   .seg button:focus:not(:focus-visible),
   .chip:focus:not(:focus-visible){outline:none;}
   .seg button:focus-visible,
@@ -2288,6 +2290,6 @@
 <script>
 const DATA = window.__PAGE_DATA__;
 </script>
-<script src="./assets/app.js?v=3f20a6297d"></script>
+<script src="./assets/app.js?v=79192dbfde"></script>
 </body>
 </html>
