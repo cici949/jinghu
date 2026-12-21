@@ -325,6 +325,15 @@ async function refreshDates() {
     notice.hidden = false;
   }
 
+  let renderFrame = 0;
+  function scheduleRender() {
+    if (renderFrame) return;
+    renderFrame = requestAnimationFrame(() => {
+      renderFrame = 0;
+      render();
+    });
+  }
+
   function scheduleTimeRender() {
     clearTimeout(timeRenderTimer);
     timeRenderTimer = setTimeout(() => render(), 80);
@@ -2082,7 +2091,7 @@ async function refreshDates() {
     if (selected.has(value)) selected.delete(value);
     else selected.add(value);
     setSegmentActive(container, selected);
-    render();
+    scheduleRender();
   }
 
   function setSortOrder(order) {
@@ -2092,7 +2101,7 @@ async function refreshDates() {
     $("sortDescBtn").classList.toggle("active", !asc);
     $("sortAscBtn").setAttribute("aria-pressed", String(asc));
     $("sortDescBtn").setAttribute("aria-pressed", String(!asc));
-    render();
+    scheduleRender();
   }
 
   $("sortAscBtn").addEventListener("click", () => setSortOrder("asc"));
@@ -2227,11 +2236,11 @@ async function refreshDates() {
     button.classList.toggle("active", state.trainTypes.has(value));
     button.setAttribute("aria-pressed", String(state.trainTypes.has(value)));
     if (state.trainTypes.size === 0) {
-      render();
+      scheduleRender();
     } else if (!state.trainTypes.has(state.trainPrefix)) {
       setTrainPrefix([...state.trainTypes][0]);
     } else {
-      render();
+      scheduleRender();
     }
   });
 
