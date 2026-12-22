@@ -1488,12 +1488,12 @@ async function refreshDates() {
 
   function trainTagsHTML(train) {
     const tags = [];
-    if (train.benchmarkLabel) {
-      tags.push(`<span class="train-tag benchmark">${train.benchmarkLabel}</span>`);
-    }
     if (train.lineScope) {
       const kind = train.lineScope === "跨线" ? " cross" : " native";
       tags.push(`<span class="train-tag line${kind}">${train.lineScope}</span>`);
+    }
+    if (train.benchmarkLabel) {
+      tags.push(`<span class="train-tag benchmark">${train.benchmarkLabel}</span>`);
     }
     return tags.length ? `<div class="train-tags">${tags.join("")}</div>` : "";
   }
