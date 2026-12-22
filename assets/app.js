@@ -240,13 +240,14 @@ async function refreshDates() {
     return match ? { prefix: match[1], number: match[2] } : null;
   };
   function matchesTrainNo(train) {
-    const query = state.trainNumber.trim().replace(/[^0-9]/g, "");
-    if (!query) return true;
+    const raw = state.trainNumber.trim().replace(/[^0-9]/g, "");
+    if (!raw) return true;
+    const query = raw.replace(/^0+/, "") || "0";
     const codes = allCodes(train);
     return codes.some((code) => {
       const parts = trainNoParts(code);
       if (!parts || parts.prefix !== state.trainPrefix) return false;
-      return parts.number === query;
+      return (parts.number.replace(/^0+/, "") || "0") === query;
     });
   }
 
@@ -2178,6 +2179,8 @@ async function refreshDates() {
     const value = event.target.value.replace(/[^0-9]/g, "").slice(0, 4);
     event.target.value = value;
     state.trainDraft = value;
+    state.trainNumber = value;
+    scheduleRender();
   });
 
   $("trainNumber").addEventListener("keydown", (event) => {
