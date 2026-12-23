@@ -620,12 +620,6 @@
     font-size:12px;
     line-height:1.7;
   }
-  .footer-note{
-    margin-top:3px;
-    color:var(--faint);
-    font-size:11.5px;
-    line-height:1.65;
-  }
 
   /* ===== 抽屉 ===== */
   .drawer{
