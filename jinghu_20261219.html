@@ -8,8 +8,23 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=round20261220">
 <meta name="description" content="京沪高铁23个正线车站的停站、通过、同向邻车与车底查询；通过时刻为推算值，仅供查询参考。">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#F3F4F0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1411" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="themeColorMeta" content="#F3F4F0">
+<script>
+(function(){
+  try{
+    var m = localStorage.getItem("jinghu_theme") || "auto";
+    if (m !== "auto" && m !== "light" && m !== "dark") m = "auto";
+    var dark = m === "dark" || (m === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.dataset.theme = m;
+    document.documentElement.dataset.resolved = dark ? "dark" : "light";
+    var meta = document.getElementById("themeColorMeta");
+    if (meta) meta.content = dark ? "#0E1411" : "#F3F4F0";
+  }catch(e){
+    document.documentElement.dataset.theme = "auto";
+    document.documentElement.dataset.resolved = "light";
+  }
+})();
+</script>
 <meta property="og:title" content="京沪高铁运行查询">
 <meta property="og:description" content="京沪高铁23个正线车站的停站、通过、同向邻车与车底查询。">
 <meta property="og:type" content="website">
@@ -637,6 +652,12 @@
     color:var(--muted);
     font-size:12px;
     line-height:1.7;
+  }
+  .footer-note{
+    margin-top:3px;
+    color:var(--faint);
+    font-size:11.5px;
+    line-height:1.65;
   }
 
   /* ===== 抽屉 ===== */
@@ -1658,7 +1679,7 @@
     align-items:center;
     gap:1px;
     padding:1px;
-    width:76px;
+    width:106px;
     height:32px;
     border:1px solid var(--accent-border);
     border-radius:8px;
@@ -1687,6 +1708,14 @@
     outline-offset:1px;
   }
   .reset-icon-btn svg{width:15px;height:15px;display:block;}
+  .theme-btn .theme-ico{display:none;width:15px;height:15px;flex:0 0 auto;}
+  html[data-theme="auto"] .theme-btn .theme-ico-auto,
+  html:not([data-theme]) .theme-btn .theme-ico-auto{display:block;}
+  html[data-theme="light"] .theme-btn .theme-ico-light{display:block;}
+  html[data-theme="dark"] .theme-btn .theme-ico-dark{display:block;}
+  @media (max-width:420px){
+    .header-right{flex-wrap:wrap;row-gap:8px;}
+  }
   .help-dialog{
     width:calc(100vw - 32px);
     max-width:760px;
@@ -1933,50 +1962,52 @@
   .data-notice strong{font-weight:700}
   .data-notice a{color:#7A5200;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 
-  /* ===== 系统深色模式适配 ===== */
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0E1411;
-      --surface:#151D19;
-      --surface-2:#1B2521;
-      --ink:#E7EFEA;
-      --muted:#A7B5AE;
-      --faint:#7E8D85;
-      --line:#2C3933;
-      --line-strong:#42554C;
-      --accent:#67CBBB;
-      --accent-soft:#163832;
-      --accent-border:#2E6A60;
-      --warn:#E2A54B;
-      --pass:#8F9C95;
-      color-scheme:dark;
-    }
-    html,body{background:var(--bg);color:var(--ink);}
-    .control-card{box-shadow:0 1px 2px rgba(0,0,0,.30),0 12px 30px rgba(0,0,0,.22);}
-    .skip-link{background:#0B6E63;color:#F5FBF8;}
-    .emu-refresh-btn:hover{background:var(--accent-soft);}
-    .seg button:hover,.chip:hover{background:#22312B;color:var(--ink);}
-    .train-card:hover{background:#1B2622;}
-    .train-tag.benchmark{background:#3B2B14;border-color:#765929;color:#F0C97A;}
-    .train-tag.line,
-    .train-tag.line.native,
-    .train-tag.line.cross{background:#17352F;border-color:#2E6A60;color:var(--accent);}
-    .card-bottom{border-top-color:var(--line);}
-    .empty{background:rgba(255,255,255,.04);}
-    .tl-row.is-query-station{background:linear-gradient(90deg,rgba(103,203,187,.12),rgba(103,203,187,.03));}
-    .next-item:hover{background:var(--accent-soft);}
-    .top-actions .help-btn:hover{background:var(--accent-soft);}
-    .help-lede{background:#332A16;border-color:#6E5728;color:#E6CC98;}
-    .help-lede strong{color:#F4DFB2;}
-    .help-step-no{color:#0C1A16;}
-    .noscript{background:#332A16;border-color:#6E5728;color:#E6CC98;}
-    .data-notice{background:#332A16;border-color:#6E5728;color:#E6CC98;}
-    .data-notice a{color:#F0C97A;}
-    .date-menu,.station-menu,.time-menu{box-shadow:0 12px 30px rgba(0,0,0,.45);}
-    .drawer{box-shadow:-18px 0 44px rgba(0,0,0,.45);}
-    .help-dialog{box-shadow:0 24px 70px rgba(0,0,0,.55);}
-    .help-dialog::backdrop{background:rgba(0,0,0,.58);}
+  /* ===== 主题模式（自动/浅色/深色） ===== */
+  html[data-resolved="dark"]{
+    --bg:#0E1411;
+    --surface:#151D19;
+    --surface-2:#1B2521;
+    --ink:#E7EFEA;
+    --muted:#A7B5AE;
+    --faint:#7E8D85;
+    --line:#2C3933;
+    --line-strong:#42554C;
+    --accent:#67CBBB;
+    --accent-soft:#163832;
+    --accent-border:#2E6A60;
+    --warn:#E2A54B;
+    --pass:#8F9C95;
+    color-scheme:dark;
   }
+  html[data-resolved="dark"],
+  html[data-resolved="dark"] body{background:var(--bg);color:var(--ink);}
+  html[data-resolved="dark"] .control-card{box-shadow:0 1px 2px rgba(0,0,0,.30),0 12px 30px rgba(0,0,0,.22);}
+  html[data-resolved="dark"] .skip-link{background:#0B6E63;color:#F5FBF8;}
+  html[data-resolved="dark"] .emu-refresh-btn:hover{background:var(--accent-soft);}
+  html[data-resolved="dark"] .seg button:hover,
+  html[data-resolved="dark"] .chip:hover{background:#22312B;color:var(--ink);}
+  html[data-resolved="dark"] .train-card:hover{background:#1B2622;}
+  html[data-resolved="dark"] .train-tag.benchmark{background:#3B2B14;border-color:#765929;color:#F0C97A;}
+  html[data-resolved="dark"] .train-tag.line,
+  html[data-resolved="dark"] .train-tag.line.native,
+  html[data-resolved="dark"] .train-tag.line.cross{background:#17352F;border-color:#2E6A60;color:var(--accent);}
+  html[data-resolved="dark"] .card-bottom{border-top-color:var(--line);}
+  html[data-resolved="dark"] .empty{background:rgba(255,255,255,.04);}
+  html[data-resolved="dark"] .tl-row.is-query-station{background:linear-gradient(90deg,rgba(103,203,187,.12),rgba(103,203,187,.03));}
+  html[data-resolved="dark"] .next-item:hover{background:var(--accent-soft);}
+  html[data-resolved="dark"] .top-actions .help-btn:hover{background:var(--accent-soft);}
+  html[data-resolved="dark"] .help-lede{background:#332A16;border-color:#6E5728;color:#E6CC98;}
+  html[data-resolved="dark"] .help-lede strong{color:#F4DFB2;}
+  html[data-resolved="dark"] .help-step-no{color:#0C1A16;}
+  html[data-resolved="dark"] .noscript{background:#332A16;border-color:#6E5728;color:#E6CC98;}
+  html[data-resolved="dark"] .data-notice{background:#332A16;border-color:#6E5728;color:#E6CC98;}
+  html[data-resolved="dark"] .data-notice a{color:#F0C97A;}
+  html[data-resolved="dark"] .date-menu,
+  html[data-resolved="dark"] .station-menu,
+  html[data-resolved="dark"] .time-menu{box-shadow:0 12px 30px rgba(0,0,0,.45);}
+  html[data-resolved="dark"] .drawer{box-shadow:-18px 0 44px rgba(0,0,0,.45);}
+  html[data-resolved="dark"] .help-dialog{box-shadow:0 24px 70px rgba(0,0,0,.55);}
+  html[data-resolved="dark"] .help-dialog::backdrop{background:rgba(0,0,0,.58);}
 
 </style>
 </head>
@@ -1997,9 +2028,14 @@
             <span class="emu-updated" id="emuUpdated">车底未更新</span>
             <span class="emu-updated" id="dataUpdated"></span>
           </div>
-          <button type="button" class="emu-refresh-btn" id="emuRefreshBtn">更新车底</button>
+          <button type="button" class="emu-refresh-btn" id="emuRefreshBtn" title="重新读取最新车底快照（不重新抓取）" aria-label="刷新车底（重新读取最新车底快照，不重新抓取）">刷新车底</button>
         </div>
         <div class="top-actions">
+          <button type="button" class="help-btn theme-btn" id="themeBtn" aria-label="主题切换：自动" title="主题：自动（点击切换浅色）">
+            <svg class="theme-ico theme-ico-auto" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>
+            <svg class="theme-ico theme-ico-light" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="2.8" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2v1.8M8 13v1.8M1.2 8H3M13 8h1.8M3.2 3.2l1.3 1.3M11.5 11.5l1.3 1.3M12.8 3.2l-1.3 1.3M4.5 11.5l-1.3 1.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <svg class="theme-ico theme-ico-dark" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.2 9.7A5.8 5.8 0 0 1 6.3 2.8 5.8 5.8 0 1 0 13.2 9.7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </button>
           <button type="button" class="help-btn" id="helpBtn" aria-haspopup="dialog" aria-controls="helpDialog" aria-label="打开使用说明" title="使用说明">?</button>
           <button type="button" class="help-btn reset-icon-btn" id="resetBtn" aria-label="重置筛选" title="重置筛选">
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13 3v3h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -2242,6 +2278,8 @@
 
   <footer class="footer">
     <div class="sources">数据来源：中国铁路12306、OpenCRHTracker、RailGo、客里表里程</div>
+    <div class="footer-note">时刻、停站与车底为公开数据整理，通过时刻、跨越与交会为推算值，仅供查询参考，请以铁路12306官方为准。</div>
+    <div class="footer-note">非官方独立项目 · 不提供购票、余票与票价服务 · © 2026 京沪高铁运行查询</div>
   </footer>
 </div>
 
@@ -2304,6 +2342,7 @@
         <div class="help-caption">线路条上方数字是累计里程（km，北京南起算）。</div>
         <div class="help-caption"><strong>卡片标签：</strong>“大标杆 / 标杆”是全程标杆判定；没有标杆标签的车次为未达到标杆标准或未参与判定。“本线”表示全程只在京沪高铁 23 个车站范围内运行，“跨线”表示全程还有非京沪区段。两枚标签同时出现时，线路标签在前，标杆标签在后。</div>
         <div class="help-caption"><strong>车次查询：</strong>选择车次前缀后，输入数字会实时按完整车次号筛选（例如选 G，输入 1 只显示 G1，再输入 2 变成 G12）；点“确认”或按回车可打开被其他筛选条件隐藏的精确车次详情。</div>
+        <div class="help-caption"><strong>外观：</strong>右上角主题按钮可在“自动 → 浅色 → 深色”之间循环切换；自动模式跟随系统设置。</div>
         <div class="help-caption"><strong>类型、方向、标杆、线路：</strong>默认全部选中，表示不限制；点一下可取消该条件，再点恢复。全部取消时没有车次，可用顶部重置按钮恢复。“非标杆”包含未达到标杆标准、未参与全程标杆判定的车次。</div>
         <div class="help-grid">
           <div class="help-term"><strong>同向邻车</strong><span>同方向、时间挨得近的车。</span></div>
@@ -2338,6 +2377,6 @@
 <script>
 const DATA = window.__PAGE_DATA__;
 </script>
-<script src="./assets/app.js?v=cc5a5535ff"></script>
+<script src="./assets/app.js?v=a47db2e4ae"></script>
 </body>
 </html>
