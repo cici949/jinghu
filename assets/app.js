@@ -279,7 +279,6 @@ async function refreshDates() {
 
   function syncDateLabels() {
     $("dateLabel").textContent = shortDate(state.date);
-    document.title = `京沪高铁运行查询 ${state.date}`;
     const index = DATA_DATES.indexOf(state.date);
     const prevBtn = $("datePrevBtn");
     const nextBtn = $("dateNextBtn");
@@ -2531,4 +2530,53 @@ async function refreshDates() {
   if (helpParam === "1" || (!seen && helpParam !== "0" && !params.get("open"))) {
     setTimeout(openHelp, 650);
   }
+})();
+
+(function(){
+  "use strict";
+  const KEY = "jinghu_theme";
+  const MODES = ["auto", "light", "dark"];
+  const LABELS = { auto: "自动", light: "浅色", dark: "深色" };
+  const root = document.documentElement;
+  const meta = document.getElementById("themeColorMeta");
+  const btn = document.getElementById("themeBtn");
+  const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  let mode = "auto";
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (MODES.includes(saved)) mode = saved;
+  } catch (e) {}
+
+  function resolveTheme() {
+    if (mode === "dark") return "dark";
+    if (mode === "light") return "light";
+    return mq && mq.matches ? "dark" : "light";
+  }
+
+  function applyTheme() {
+    const resolved = resolveTheme();
+    root.dataset.theme = mode;
+    root.dataset.resolved = resolved;
+    if (meta) meta.content = resolved === "dark" ? "#0E1411" : "#F3F4F0";
+    if (btn) {
+      const next = LABELS[MODES[(MODES.indexOf(mode) + 1) % MODES.length]];
+      const label = `主题：${LABELS[mode]}（点击切换${next}）`;
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+    }
+  }
+
+  if (btn) {
+    btn.addEventListener("click", () => {
+      mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+      try { localStorage.setItem(KEY, mode); } catch (e) {}
+      applyTheme();
+    });
+  }
+  if (mq) {
+    const onSystemChange = () => { if (mode === "auto") applyTheme(); };
+    if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+    else if (mq.addListener) mq.addListener(onSystemChange);
+  }
+  applyTheme();
 })();
