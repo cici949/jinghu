@@ -192,12 +192,10 @@ async function refreshDates() {
     return changed;
   }
 
-  async function refreshEmu(manual = false) {
+  async function refreshEmu() {
     if (!EMU_URL || emuLoading) return;
     const now = Date.now();
     emuLoading = true;
-    const button = $("emuRefreshBtn");
-    if (button) button.disabled = true;
     setEmuStatus("车底更新中");
     try {
       const sep = EMU_URL.includes("?") ? "&" : "?";
@@ -215,7 +213,6 @@ async function refreshDates() {
       setEmuStatus(location.protocol === "file:" ? "本地文件模式：车底需 HTTP 访问" : "车底快照暂不可用", true);
     } finally {
       emuLoading = false;
-      if (button) button.disabled = false;
     }
   }
 
@@ -225,9 +222,7 @@ async function refreshDates() {
     if (wrap) wrap.hidden = false;
     updateEmuStatus();
     updateDataStatus();
-    const button = $("emuRefreshBtn");
-    if (button) button.addEventListener("click", () => refreshEmu(true));
-    return refreshEmu(false);
+    return refreshEmu();
   }
   const allCodes = (train) => [...new Set(
     [train.code, ...(train.codes || []), ...(train.aliases || [])].filter(Boolean)
