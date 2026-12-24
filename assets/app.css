@@ -566,7 +566,6 @@
     color:var(--muted);
     letter-spacing:.01em;
   }
-  .card-bottom.unknown{letter-spacing:.08em;}
 
   /* ===== 空状态 ===== */
   .empty{
