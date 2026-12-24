@@ -1801,6 +1801,7 @@ async function refreshDates() {
     $("meetCount").textContent = "";
     $("timeline").innerHTML = timelineHTML(train);
     renderMeetPanel(train);
+    drawer.scrollTop = 0;
     $("drawerBody").scrollTop = 0;
     renderDrawerBack();
 
