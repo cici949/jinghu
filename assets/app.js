@@ -1534,7 +1534,7 @@ async function refreshDates() {
           </div>
           <div class="time-line">${timeHTML}</div>
         </div>
-        <div class="card-bottom${emu === "UNKNOWN" ? " unknown" : ""}">
+        <div class="card-bottom">
           <span>${emu}</span>
           <span class="card-note${at.status === "pass" ? " crossing" : ""}">${note}</span>
         </div>
