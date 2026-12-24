@@ -150,22 +150,6 @@
     text-overflow:ellipsis;
     max-width:240px;
   }
-  .emu-refresh-btn{
-    flex:0 0 auto;
-    width:76px;
-    height:32px;
-    padding:0;
-    border:1px solid var(--accent-border);
-    background:var(--accent-soft);
-    color:var(--accent);
-    border-radius:8px;
-    font-size:12px;
-    font-weight:600;
-    cursor:pointer;
-    white-space:nowrap;
-  }
-  .emu-refresh-btn:hover{background:#DCEFEB;}
-  .emu-refresh-btn:disabled{opacity:.55;cursor:wait;}
   .emu-updated.error{color:var(--warn);}
   .snapshot{
     display:flex;
@@ -1821,7 +1805,7 @@
     font-weight:700;
   }
   .help-step strong{display:block;font-size:12px;line-height:1.4;}
-  .help-step span:last-child{display:block;margin-top:2px;color:var(--muted);font-size:11px;line-height:1.5;}
+  .help-step span:last-child{display:block;margin-top:2px;color:var(--muted);font-size:11.5px;line-height:1.55;}
   .help-section{
     border-top:1px solid var(--line);
     margin-top:16px;
@@ -1889,7 +1873,7 @@
   }
   .help-legend-dot.pass{background:transparent;border:1px solid var(--pass);}
   .help-legend strong{color:var(--ink);}
-  .help-caption{color:var(--faint);font-size:10.5px;line-height:1.6;margin:2px 0 4px;}
+  .help-caption{color:var(--muted);font-size:12px;line-height:1.65;margin:6px 0;}
   .help-grid{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -1906,8 +1890,8 @@
   }
   .help-term strong{color:var(--ink);font-size:12px;}
   .help-term span{color:var(--muted);font-size:11.5px;line-height:1.6;}
-  .help-list{margin:5px 0 0;padding-left:18px;}
-  .help-list li{margin:3px 0;}
+  .help-list{margin:6px 0 0;padding-left:18px;}
+  .help-list li{margin:5px 0;line-height:1.7;}
   .help-callout{
     margin-top:9px;
     padding:8px 10px;
@@ -1977,7 +1961,6 @@
   html[data-resolved="dark"] body{background:var(--bg);color:var(--ink);}
   html[data-resolved="dark"] .control-card{box-shadow:0 1px 2px rgba(0,0,0,.30),0 12px 30px rgba(0,0,0,.22);}
   html[data-resolved="dark"] .skip-link{background:#0B6E63;color:#F5FBF8;}
-  html[data-resolved="dark"] .emu-refresh-btn:hover{background:var(--accent-soft);}
   html[data-resolved="dark"] .seg button:hover,
   html[data-resolved="dark"] .chip:hover{background:#22312B;color:var(--ink);}
   html[data-resolved="dark"] .train-card:hover{background:#1B2622;}
@@ -2022,7 +2005,6 @@
             <span class="emu-updated" id="emuUpdated">车底未更新</span>
             <span class="emu-updated" id="dataUpdated"></span>
           </div>
-          <button type="button" class="emu-refresh-btn" id="emuRefreshBtn" title="重新读取最新车底快照（不重新抓取）" aria-label="刷新车底（重新读取最新车底快照，不重新抓取）">刷新车底</button>
         </div>
         <div class="top-actions">
           <button type="button" class="help-btn theme-btn" id="themeBtn" aria-label="主题切换：自动" title="主题：自动（点击切换浅色）">
@@ -2308,60 +2290,85 @@
     <div>
       <div class="help-kicker">京沪高铁运行查询</div>
       <h2 id="helpTitle">使用说明</h2>
-      <p class="help-sub">选好日期和车站，就能看到当天经过这里的车。</p>
+      <p class="help-sub">京沪高铁 23 个正线车站的停站、跨越、同向邻车与交会查询。</p>
     </div>
     <button type="button" class="help-close" id="helpClose" aria-label="关闭使用说明">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
   </div>
   <div class="help-body">
-    <div class="help-lede"><strong>本页不是官方时刻表。</strong> 停站时间是计划时刻，跨站通过时间是根据前后站估算的；实际运行请以车站公告和 12306 为准。</div>
+    <div class="help-lede"><strong>这是非官方查询工具。</strong>停站时刻按计划时刻显示；跨站通过时刻、同向邻车、踩车待避和交会均为推算结果，仅供查询参考。实际运行请以车站公告和铁路 12306 为准。</div>
 
     <div class="help-steps">
-      <div class="help-step"><span class="help-step-no">01</span><div><strong>选日期和车站</strong><span>先选日期；日期框左边的上下箭头可以切换前后一天。再选车站，或直接点线路条上的站名。</span></div></div>
-      <div class="help-step"><span class="help-step-no">02</span><div><strong>选时间范围</strong><span>看全天就选“全天”；只想看此刻之后的车选“现在”（仅今天可用）。正序/倒序只改变排列顺序。</span></div></div>
-      <div class="help-step"><span class="help-step-no">03</span><div><strong>点开车次看详情</strong><span>点任意车次，能看到它在这站是停还是通过、到发时间，以及同方向前后车和交会车。</span></div></div>
+      <div class="help-step"><span class="help-step-no">01</span><div><strong>选日期和车站</strong><span>切换日期后查看当天数据，日期框左侧上下箭头可切换前后一天；车站可直接输入站名搜索，也可点线路条上的站名。</span></div></div>
+      <div class="help-step"><span class="help-step-no">02</span><div><strong>组合筛选</strong><span>按时间、车种、方向、标杆、线路筛选；默认全部选中表示不限制。点“重置”可一次恢复。</span></div></div>
+      <div class="help-step"><span class="help-step-no">03</span><div><strong>点开车次看详情</strong><span>点任意车次查看本站停靠/通过、到发时刻、全程车站序列、同向邻车、踩车待避与交会。</span></div></div>
     </div>
 
+    <details class="help-section" open>
+      <summary>筛选与车次查询</summary>
+      <div class="help-section-body">
+        <ul class="help-list">
+          <li><strong>日期与车站：</strong>日期列表展示目前全部已有日期；切换后立即刷新结果。日期框左侧上下箭头可快速切换前后一天，车站菜单支持直接输入站名搜索。</li>
+          <li><strong>时间范围：</strong>分别选择开始和结束时间；选“全天”表示不限制。点“现在”只保留当前时刻之后的列车，仅今天可用。正序/倒序只改变排列顺序。</li>
+          <li><strong>车次搜索：</strong>先选车次前缀，再输入数字，列表会实时按完整车次号精确筛选。例如选 G 后输入 1 只显示 G1，再输入 2 变成 G12；输入 01 与输入 1 等价。点“确认”或按回车，可在精确车次被其他筛选隐藏时直接打开详情。</li>
+          <li><strong>多选筛选：</strong>车种、方向、标杆、线路默认全选，表示不限制；点一下取消该条件，再点恢复。全部取消时列表为空，用顶部重置按钮恢复。</li>
+        </ul>
+        <div class="help-callout">列表只显示当前选中京沪高铁车站的结果；同一趟车可能同时经停多个车站。</div>
+      </div>
+    </details>
+
     <details class="help-section">
-      <summary>怎么看结果</summary>
+      <summary>标签、结果与术语</summary>
       <div class="help-section-body">
         <div class="help-legend">
-          <div class="help-legend-item"><span class="help-legend-dot" aria-hidden="true"></span><span><strong>停站</strong>：在这站上下客，显示到站和发车时间。</span></div>
-          <div class="help-legend-item"><span class="help-legend-dot pass" aria-hidden="true"></span><span><strong>跨站（通过）</strong>：在这站不停车，时间是根据前后站估算的。</span></div>
+          <div class="help-legend-item"><span class="help-legend-dot" aria-hidden="true"></span><span><strong>停站</strong>：在这站上下客，显示计划到站和发车时间。</span></div>
+          <div class="help-legend-item"><span class="help-legend-dot pass" aria-hidden="true"></span><span><strong>跨站（通过）</strong>：在这站不停车，通过时间由前后站估算。</span></div>
         </div>
-        <div class="help-caption">列表上方的“当日停靠 / 当日跨越”就是按当前站分的两组。</div>
-        <div class="help-caption">线路条上方数字是累计里程（km，北京南起算）。</div>
-        <div class="help-caption"><strong>卡片标签：</strong>“大标杆 / 标杆”是全程标杆判定；没有标杆标签的车次为未达到标杆标准或未参与判定。“本线”表示全程只在京沪高铁 23 个车站范围内运行，“跨线”表示全程还有非京沪区段。两枚标签同时出现时，线路标签在前，标杆标签在后。</div>
-        <div class="help-caption"><strong>车次查询：</strong>选择车次前缀后，输入数字会实时按完整车次号筛选（例如选 G，输入 1 只显示 G1，再输入 2 变成 G12）；点“确认”或按回车可打开被其他筛选条件隐藏的精确车次详情。</div>
-        <div class="help-caption"><strong>外观：</strong>右上角主题按钮可在“自动 → 浅色 → 深色”之间循环切换；自动模式跟随系统设置。</div>
-        <div class="help-caption"><strong>类型、方向、标杆、线路：</strong>默认全部选中，表示不限制；点一下可取消该条件，再点恢复。全部取消时没有车次，可用顶部重置按钮恢复。“非标杆”包含未达到标杆标准、未参与全程标杆判定的车次。</div>
+        <ul class="help-list">
+          <li><strong>大标杆 / 标杆：</strong>按同站对全部实际开行 G 车比较，综合全程用时、停站数、里程等判定，页面只展示这两类标杆标签。没有标杆标签表示未达到标准、样本不足、待核或不在判定范围内。</li>
+          <li><strong>非标杆：</strong>筛选栏中的“非标杆”包含未达到标杆标准、未参与判定以及样本不足等所有无标杆标签的车次。</li>
+          <li><strong>本线 / 跨线：</strong>本线表示全程只在京沪高铁 23 个正线车站范围内运行；跨线表示全程还包含非京沪区段。两枚标签同时出现时，线路标签在前，标杆标签在后。</li>
+          <li><strong>线路条：</strong>站名上方数字是累计里程（km，北京南起算）；点站名可切换查询车站。</li>
+        </ul>
         <div class="help-grid">
-          <div class="help-term"><strong>同向邻车</strong><span>同方向、时间挨得近的车。</span></div>
-          <div class="help-term"><strong>踩车/待避</strong><span>同方向后车超过前车；本车让后车先过叫待避。</span></div>
-          <div class="help-term"><strong>交会</strong><span>对向列车在这附近相遇。</span></div>
-          <div class="help-term"><strong>车底</strong><span>列车使用的动车组编号；暂无信息时显示 UNKNOWN。</span></div>
-          <div class="help-term"><strong>车站序列</strong><span>这趟车全程经过的站，可能不止京沪高铁。</span></div>
+          <div class="help-term"><strong>同向邻车</strong><span>同方向、到发时间相近的列车。</span></div>
+          <div class="help-term"><strong>踩车 / 待避</strong><span>同方向后车超过前车；被超过并在站内等待叫待避。</span></div>
+          <div class="help-term"><strong>交会</strong><span>对向列车在该站或区间附近相遇。</span></div>
+          <div class="help-term"><strong>车底</strong><span>列车使用的动车组编号；暂无数据时显示 UNKNOWN。</span></div>
+          <div class="help-term"><strong>车站序列</strong><span>该车次全程停靠或经过的车站，可能超出京沪 23 站。</span></div>
+          <div class="help-term"><strong>更新时间</strong><span>页面顶部显示车底和页面数据快照的更新时间。</span></div>
         </div>
-        <div class="help-callout">列表只显示当前选中的京沪高铁车站；详情里的“车站序列”可能包含更多站。</div>
+        <div class="help-callout">通过时刻、同向邻车、踩车待避和交会都是模型推算，不是调度实际记录。</div>
+      </div>
+    </details>
+
+    <details class="help-section">
+      <summary>外观与数据更新</summary>
+      <div class="help-section-body">
+        <ul class="help-list">
+          <li><strong>主题切换：</strong>右上角主题按钮按“自动 → 浅色 → 深色 → 自动”循环；自动模式跟随系统设置，选择会保存在当前浏览器。</li>
+          <li><strong>获取最新数据：</strong>页面展示已发布的数据快照，顶部显示更新时间。如果刚发布新一天或车底有更新，直接刷新浏览器页面即可获取最新版。</li>
+          <li><strong>车底显示 UNKNOWN：</strong>说明该车次暂未从数据源获取到车底编号，不影响查停站、时刻、跨越和交会；后续数据更新后刷新页面即可。</li>
+          <li><strong>手机端：</strong>点顶部“筛选”按钮展开日期、车站、时间和标签条件；点车次后详情以全屏抽屉显示。</li>
+        </ul>
       </div>
     </details>
 
     <details class="help-section">
       <summary>常见问题</summary>
       <div class="help-section-body">
-        <p>顶部提示“今日数据还没生成”时，页面会显示最近可用日期，不是打不开。</p>
         <ul class="help-list">
-          <li><strong>搜不到某趟车</strong>：可能当天停运，或它只经过部分京沪高铁车站；也可能被时间、车站筛选挡住。</li>
-          <li><strong>车次变少</strong>：检查日期、车站、方向、车种和时间范围。</li>
-          <li><strong>刚更新后还是旧内容</strong>：刷新页面即可。</li>
-          <li><strong>车底显示 UNKNOWN</strong>：只是暂无车底信息，不影响查车次和时刻。</li>
-          <li><strong>手机上找不到筛选</strong>：点顶部“筛选”展开日期、车站和时间。</li>
+          <li><strong>今天的数据还没出现？</strong>若当日数据尚未发布，页面会显示最近可用日期，不是打不开。</li>
+          <li><strong>搜不到某趟车？</strong>先检查日期、车站、时间、方向、车种和车次号是否输错，也可能是当天停运或只经过部分京沪车站；可点重置后再查。</li>
+          <li><strong>列表数量比预期少？</strong>通常是时间范围、车站或标签筛选共同作用，按需取消条件即可。</li>
+          <li><strong>为什么有的车不停本站？</strong>这类车以“跨站（通过）”显示，通过时间由前后站推算。</li>
+          <li><strong>手机上找不到筛选？</strong>点顶部“筛选”按钮展开；屏幕较宽时筛选栏会直接显示。</li>
         </ul>
       </div>
     </details>
 
-    <div class="help-foot">数据来自公开铁路信息，仅供查询参考；实际运行以车站公告和 12306 为准。</div>
+    <div class="help-foot">数据来源：中国铁路12306、OpenCRHTracker、RailGo、客里表里程。实际运行以车站公告和铁路 12306 为准。</div>
   </div>
 </dialog>
 
@@ -2369,6 +2376,6 @@
 <script>
 const DATA = window.__PAGE_DATA__;
 </script>
-<script src="./assets/app.js?v=2d1ca32688"></script>
+<script src="./assets/app.js?v=642843e594"></script>
 </body>
 </html>
