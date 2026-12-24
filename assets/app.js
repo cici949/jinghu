@@ -1135,7 +1135,7 @@ async function refreshDates() {
     const front = neighbors ? neighbors.front : { before: null, after: null };
     const rear = neighbors ? neighbors.rear : { before: null, after: null };
     return `<div class="drawer-peer-block">
-      <span class="drawer-peer-title">同向邻车</span>
+      <span class="drawer-peer-title">同向邻车：</span>
       <div class="drawer-peer-rows">
         <div class="drawer-peer-row"><span class="drawer-peer-key">前：</span><span class="drawer-peer-chain">${peerChainHTML(front.before, front.after)}</span></div>
         <div class="drawer-peer-row"><span class="drawer-peer-key">后：</span><span class="drawer-peer-chain">${peerChainHTML(rear.before, rear.after)}</span></div>
