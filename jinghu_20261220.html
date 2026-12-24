@@ -746,7 +746,7 @@
     white-space:nowrap;
   }
   .drawer-ops:empty{display:none;}
-  .drawer-ops-label{color:var(--ink);font-size:13.5px;font-weight:700;letter-spacing:.04em;}
+  .drawer-ops-label{color:var(--ink);font-size:13.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap;}
   .drawer-ops-list{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0;}
   .ops-code{
     border:1px solid var(--accent-border);
@@ -767,16 +767,17 @@
   .ops-sep{color:var(--faint);font-size:12px;line-height:1;padding:0 3px;}
   .ops-empty{color:var(--muted);font-size:12px;font-weight:400;}
   .drawer-ops-row{
-    display:flex;
-    flex-wrap:wrap;
+    display:grid;
+    grid-template-columns:5.4em minmax(0,1fr);
     align-items:center;
-    gap:5px 8px;
+    column-gap:8px;
+    row-gap:5px;
     min-height:30px;
   }
   .peer-side{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
   .peer-dir{color:var(--muted);font-size:12px;}
   .peer-time{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;}
-  .drawer-peer-block{display:grid;grid-template-columns:4.8em minmax(0,1fr);column-gap:8px;align-items:center;min-width:0;}
+  .drawer-peer-block{display:grid;grid-template-columns:5.4em minmax(0,1fr);column-gap:8px;align-items:center;min-width:0;}
   .drawer-peer-title{color:var(--ink);font-size:13.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap;}
   .drawer-peer-rows{display:flex;flex-direction:column;gap:4px;min-width:0;}
   .drawer-peer-row{
@@ -802,27 +803,30 @@
     display:flex;
     align-items:center;
     justify-content:flex-start;
+    margin:0;
     padding:0 20px 0 0;
     border:0;
-    border-radius:4px;
+    border-radius:0;
     background:transparent;
     color:var(--ink);
     font-family:inherit;
     font-size:13.5px;
     font-weight:700;
     letter-spacing:.04em;
+    text-align:left;
     cursor:pointer;
-    transition:background .15s ease;
+    -webkit-appearance:none;
+    appearance:none;
   }
-  .drawer-meet-btn:hover{background:var(--surface-2);}
-  .drawer-meet-btn.open{background:transparent;}
+  .drawer-meet-btn:hover,.drawer-meet-btn.open{background:transparent;}
   .drawer-meet-btn .meet-label{
     display:grid;
-    grid-template-columns:5.2em auto;
+    grid-template-columns:5.4em auto;
     align-items:center;
     column-gap:8px;
     pointer-events:none;
   }
+  .drawer-meet-btn .meet-text{justify-self:start;}
   .drawer-meet-btn .meet-chev{
     position:absolute;
     right:4px;
@@ -2362,6 +2366,6 @@
 <script>
 const DATA = window.__PAGE_DATA__;
 </script>
-<script src="./assets/app.js?v=859895a3bf"></script>
+<script src="./assets/app.js?v=2f15829927"></script>
 </body>
 </html>
