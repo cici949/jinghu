@@ -117,22 +117,6 @@
     text-overflow:ellipsis;
     max-width:240px;
   }
-  .emu-refresh-btn{
-    flex:0 0 auto;
-    width:76px;
-    height:32px;
-    padding:0;
-    border:1px solid var(--accent-border);
-    background:var(--accent-soft);
-    color:var(--accent);
-    border-radius:8px;
-    font-size:12px;
-    font-weight:600;
-    cursor:pointer;
-    white-space:nowrap;
-  }
-  .emu-refresh-btn:hover{background:#DCEFEB;}
-  .emu-refresh-btn:disabled{opacity:.55;cursor:wait;}
   .emu-updated.error{color:var(--warn);}
   .snapshot{
     display:flex;
@@ -1788,7 +1772,7 @@
     font-weight:700;
   }
   .help-step strong{display:block;font-size:12px;line-height:1.4;}
-  .help-step span:last-child{display:block;margin-top:2px;color:var(--muted);font-size:11px;line-height:1.5;}
+  .help-step span:last-child{display:block;margin-top:2px;color:var(--muted);font-size:11.5px;line-height:1.55;}
   .help-section{
     border-top:1px solid var(--line);
     margin-top:16px;
@@ -1856,7 +1840,7 @@
   }
   .help-legend-dot.pass{background:transparent;border:1px solid var(--pass);}
   .help-legend strong{color:var(--ink);}
-  .help-caption{color:var(--faint);font-size:10.5px;line-height:1.6;margin:2px 0 4px;}
+  .help-caption{color:var(--muted);font-size:12px;line-height:1.65;margin:6px 0;}
   .help-grid{
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -1873,8 +1857,8 @@
   }
   .help-term strong{color:var(--ink);font-size:12px;}
   .help-term span{color:var(--muted);font-size:11.5px;line-height:1.6;}
-  .help-list{margin:5px 0 0;padding-left:18px;}
-  .help-list li{margin:3px 0;}
+  .help-list{margin:6px 0 0;padding-left:18px;}
+  .help-list li{margin:5px 0;line-height:1.7;}
   .help-callout{
     margin-top:9px;
     padding:8px 10px;
@@ -1944,7 +1928,6 @@
   html[data-resolved="dark"] body{background:var(--bg);color:var(--ink);}
   html[data-resolved="dark"] .control-card{box-shadow:0 1px 2px rgba(0,0,0,.30),0 12px 30px rgba(0,0,0,.22);}
   html[data-resolved="dark"] .skip-link{background:#0B6E63;color:#F5FBF8;}
-  html[data-resolved="dark"] .emu-refresh-btn:hover{background:var(--accent-soft);}
   html[data-resolved="dark"] .seg button:hover,
   html[data-resolved="dark"] .chip:hover{background:#22312B;color:var(--ink);}
   html[data-resolved="dark"] .train-card:hover{background:#1B2622;}
