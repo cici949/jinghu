@@ -754,7 +754,7 @@
     column-gap:6px;
     min-height:27px;
   }
-  .drawer-peer-key{color:var(--muted);font-size:12px;text-align:right;white-space:nowrap;}
+  .drawer-peer-key{color:var(--muted);font-size:12px;text-align:left;white-space:nowrap;}
   .drawer-peer-chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;}
   .peer-arrow{color:var(--faint);font-size:12px;line-height:1;padding:0 1px;}
   .drawer-ops-list .peer-time{margin-left:4px;}
