@@ -23,6 +23,16 @@
   const STATIONS = DATA.stations;
   const STATION_KM = {"北京南":0,"廊坊":60,"天津南":122,"沧州西":210,"德州东":314,"济南西":406,"泰安":465,"曲阜东":535,"滕州东":591,"枣庄":627,"徐州东":692,"宿州东":760,"蚌埠南":848,"定远":902,"滁州":964,"南京南":1023,"镇江南":1088,"丹阳北":1120,"常州北":1153,"无锡东":1210,"苏州北":1237,"昆山南":1268,"上海虹桥":1318};
   const TRAINS = DATA.trains;
+  const TRAIN_TYPE_ORDER = ["G", "T", "K", "D", "C", "S"];
+  const sortTrainType = (a, b) => {
+    const ia = TRAIN_TYPE_ORDER.indexOf(a);
+    const ib = TRAIN_TYPE_ORDER.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || String(a).localeCompare(String(b));
+  };
+  const PAGE_TRAIN_TYPES = [...new Set(TRAINS.map((t) => String(t.type || "").trim()).filter(Boolean))].sort(sortTrainType);
+  const ALL_TRAIN_TYPES = [...new Set(["G", "D", "C", ...PAGE_TRAIN_TYPES])].sort(sortTrainType);
+  const TRAIN_TYPE_SET = new Set(ALL_TRAIN_TYPES);
+  const DEFAULT_PREFIX = PAGE_TRAIN_TYPES.includes("G") || !PAGE_TRAIN_TYPES.length ? "G" : PAGE_TRAIN_TYPES[0];
   const STATION_TRAINS = new Map();
   STATIONS.forEach((name) => STATION_TRAINS.set(name, []));
   TRAINS.forEach((train) => {
@@ -77,14 +87,14 @@ async function refreshDates() {
     date: defaultDate(),
     station: "南京南",
     direction: new Set(["up", "down"]),
-    trainTypes: new Set(["G", "D", "C"]),
+    trainTypes: new Set(ALL_TRAIN_TYPES),
     stopType: new Set(["stop", "pass"]),
     benchmarkFilter: new Set(["great", "benchmark", "non"]),
     lineFilter: new Set(["本线", "跨线"]),
     start: "00:00",
     end: "23:59",
     sortOrder: "asc",
-    trainPrefix: "G",
+    trainPrefix: DEFAULT_PREFIX,
     trainNumber: "",
     trainDraft: "",
     selected: null
@@ -875,7 +885,7 @@ async function refreshDates() {
       if (!corridorRun(other)) return;
       if (other.dir !== train.dir) return;
       if (!sameLineAt(train, other, state.station)) return;
-      if (!["G", "D", "C"].includes(other.type)) return;
+      if (!TRAIN_TYPE_SET.has(other.type)) return;
       if (!onJinghuAt(other, state.station)) return;
       const otherInfo = stationRunInfo(other, state.station);
       if (!otherInfo) return;
@@ -911,7 +921,7 @@ async function refreshDates() {
             if (!corridorRun(other)) return;
             if (other.dir !== train.dir) return;
             if (!sameLineAt(train, other, state.station)) return;
-            if (!["G", "D", "C"].includes(other.type)) return;
+            if (!TRAIN_TYPE_SET.has(other.type)) return;
             if (!onJinghuAt(other, state.station)) return;
             const otherInfo = stationRunInfo(other, state.station);
             const otherNextNode = nextTimelineNode(other, state.station);
@@ -951,7 +961,7 @@ async function refreshDates() {
       if (!corridorRun(other)) return;
       if (other.dir === train.dir) return;
       if (!sameLineAt(train, other, state.station)) return;
-      if (!["G", "D", "C"].includes(other.type)) return;
+      if (!TRAIN_TYPE_SET.has(other.type)) return;
       if (!onJinghuAt(other, state.station)) return;
       const otherInfo = stationRunInfo(other, state.station);
       if (!otherInfo) return;
@@ -1064,7 +1074,7 @@ async function refreshDates() {
     const board = [];
     (STATION_TRAINS.get(stationName) || []).forEach((other) => {
       if (other.dir !== dir) return;
-      if (!["G", "D", "C"].includes(other.type)) return;
+      if (!TRAIN_TYPE_SET.has(other.type)) return;
       if (!onJinghuAt(other, stationName)) return;
       if (!neighborHasSide(other, stationName, side)) return;
       const event = neighborEventAt(other, stationName, phase);
@@ -1290,7 +1300,7 @@ async function refreshDates() {
     const meets = [];
     TRAINS.forEach((other) => {
       if (other === train || other.dir === train.dir) return;
-      if (!["G", "D", "C"].includes(other.type)) return;
+      if (!TRAIN_TYPE_SET.has(other.type)) return;
       const og = corridorGrid(other);
       const odown = other.dir === "down";
       for (let c = 0; c < STATIONS.length - 1; c += 1) {
@@ -2044,6 +2054,40 @@ async function refreshDates() {
     $("trainPrefixBtn").setAttribute("aria-expanded", "false");
   }
 
+  function syncTrainTypeUI() {
+    const chips = $("trainTypeChips");
+    const menu = $("trainPrefixMenu");
+    if (!chips || !menu) return;
+    ALL_TRAIN_TYPES.forEach((type) => {
+      if (!chips.querySelector(`.chip[data-value="${type}"]`)) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip";
+        chip.dataset.value = type;
+        chip.setAttribute("aria-pressed", "true");
+        chip.textContent = type;
+        chips.appendChild(chip);
+      }
+      if (!menu.querySelector(`.station-option[data-prefix="${type}"]`)) {
+        const opt = document.createElement("button");
+        opt.type = "button";
+        opt.className = "station-option";
+        opt.dataset.prefix = type;
+        opt.textContent = type;
+        menu.appendChild(opt);
+      }
+    });
+    chips.querySelectorAll(".chip").forEach((button) => {
+      const active = state.trainTypes.has(button.dataset.value);
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    $("trainPrefixLabel").textContent = state.trainPrefix;
+    menu.querySelectorAll(".station-option").forEach((button) => {
+      button.classList.toggle("active", button.dataset.prefix === state.trainPrefix);
+    });
+  }
+
   function setTrainPrefix(prefix) {
     state.trainPrefix = prefix;
     state.trainNumber = "";
@@ -2295,7 +2339,7 @@ async function refreshDates() {
   function resetFilters() {
     state.date = defaultDate();    state.station = "南京南";
     state.direction = new Set(["up", "down"]);
-    state.trainTypes = new Set(["G", "D", "C"]);
+    state.trainTypes = new Set(ALL_TRAIN_TYPES);
     state.stopType = new Set(["stop", "pass"]);
     state.benchmarkFilter = new Set(["great", "benchmark", "non"]);
     state.lineFilter = new Set(["本线", "跨线"]);
@@ -2306,7 +2350,7 @@ async function refreshDates() {
     $("sortDescBtn").classList.remove("active");
     $("sortAscBtn").setAttribute("aria-pressed", "true");
     $("sortDescBtn").setAttribute("aria-pressed", "false");
-    state.trainPrefix = "G";
+    state.trainPrefix = DEFAULT_PREFIX;
     state.trainNumber = "";
     state.trainDraft = "";
     const resetDateParts = state.date.split("-").map(Number);
@@ -2328,9 +2372,9 @@ async function refreshDates() {
       button.classList.add("active");
       button.setAttribute("aria-pressed", "true");
     });
-    $("trainPrefixLabel").textContent = "G";
+    $("trainPrefixLabel").textContent = DEFAULT_PREFIX;
     $("trainPrefixMenu").querySelectorAll(".station-option").forEach((button) => {
-      button.classList.toggle("active", button.dataset.prefix === "G");
+      button.classList.toggle("active", button.dataset.prefix === DEFAULT_PREFIX);
     });
     $("trainNumber").value = "";
     refreshStationMenus();
@@ -2452,6 +2496,7 @@ async function refreshDates() {
   refreshStationMenus();
   buildTimeLists();
   syncTimeLabels();
+  syncTrainTypeUI();
   buildDateLists();
   syncDateLabels();
   updateDataNotice();
